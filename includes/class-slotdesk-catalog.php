@@ -321,7 +321,7 @@ class Slotdesk_Catalog {
 	public static function delete_term( $table, $id ) {
 		global $wpdb;
 		$column = 'locations' === $table ? 'location_id' : 'category_id';
-		$wpdb->update( Slotdesk_DB::t( 'services' ), array( $column => 0 ), array( $column => (int) $id ) );
+		$wpdb->update( Slotdesk_DB::t( 'services' ), array( $column => 0 ), array( $column => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin's own table.
 		return (bool) Slotdesk_DB::delete( $table, array( 'id' => (int) $id ) );
 	}
 

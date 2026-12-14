@@ -388,11 +388,14 @@ class Slotdesk_Pricing {
 		$label = $svc['name'];
 		if ( 'person' === $unit && $qty > 1 ) {
 			/* translators: 1: service, 2: guests */
+			/* translators: 1: service name, 2: quantity. */
 			$label = sprintf( __( '%1$s × %2$d', 'slotdesk' ), $svc['name'], $qty );
 		} elseif ( 'night' === $unit ) {
 			/* translators: 1: service, 2: nights/days, 3: units */
+			/* translators: 1: service name, 2: length of stay, for example 3 nights. */
 			$label = sprintf( __( '%1$s, %2$s', 'slotdesk' ), $svc['name'], self::nights_label( $nights, $svc ) ) . ( $qty > 1 ? ' × ' . $qty : '' );
 		} elseif ( 'stay' === $unit && $qty > 1 ) {
+			/* translators: 1: service name, 2: quantity. */
 			$label = sprintf( __( '%1$s × %2$d', 'slotdesk' ), $svc['name'], $qty );
 		}
 		$lines[] = self::line( $label, $base, 'base' );
@@ -420,7 +423,9 @@ class Slotdesk_Pricing {
 				'amount' => $amount,
 			);
 			$extra_total += $amount;
-			$lines[]      = self::line( $n > 1 ? sprintf( __( '%1$s × %2$d', 'slotdesk' ), $e['name'], $n ) : $e['name'], $amount, 'extra' );
+			/* translators: 1: extra name, 2: quantity. */
+			$extra_label  = $n > 1 ? sprintf( __( '%1$s × %2$d', 'slotdesk' ), $e['name'], $n ) : $e['name'];
+			$lines[]      = self::line( $extra_label, $amount, 'extra' );
 		}
 
 		$subtotal = round( array_sum( array_column( $lines, 'amount' ) ), 2 );

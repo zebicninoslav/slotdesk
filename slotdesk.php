@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Slotdesk
+ * Plugin Name:       Slotdesk – Booking for Appointments, Events and Rentals
  * Plugin URI:        https://github.com/zebicninoslav/slotdesk
  * Description:       One booking system for appointments with staff, events with seats and rentals by the night or day. Schedules, breaks, time off, buffers, custom booking forms and a full admin calendar.
  * Version:           1.0.0

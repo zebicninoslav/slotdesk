@@ -307,23 +307,19 @@ class Slotdesk_Feeds {
 	 * @return string
 	 */
 	public static function csv( array $rows ) {
-		$h = fopen( 'php://temp', 'r+' );
+		$csv = '';
 		foreach ( $rows as $row ) {
-			$row = array_map(
-				function ( $v ) {
-					$v = (string) $v;
-					// Text starting with = + - @ could run as a formula in a spreadsheet.
-					// Numbers and phone numbers (+381 64 …) are left alone.
-					$risky = preg_match( '/^[=+\-@\t\r]/', $v ) && ! is_numeric( $v ) && ! preg_match( '/^\+?[\d\s().\/-]+$/', $v );
-					return $risky ? "'" . $v : $v;
-				},
-				$row
-			);
-			fputcsv( $h, $row, ',', '"', '' );
+			$cells = array();
+			foreach ( $row as $v ) {
+				$v = (string) $v;
+				// Text starting with = + - @ could run as a formula in a spreadsheet.
+				// Numbers and phone numbers (+381 64 …) are left alone.
+				$risky   = preg_match( '/^[=+\-@\t\r]/', $v ) && ! is_numeric( $v ) && ! preg_match( '/^\+?[\d\s().\/-]+$/', $v );
+				$v       = $risky ? "'" . $v : $v;
+				$cells[] = preg_match( '/[",\r\n\t ]/', $v ) ? '"' . str_replace( '"', '""', $v ) . '"' : $v;
+			}
+			$csv .= implode( ',', $cells ) . "\r\n";
 		}
-		rewind( $h );
-		$csv = stream_get_contents( $h );
-		fclose( $h );
 		return "\xEF\xBB\xBF" . $csv;
 	}
 }

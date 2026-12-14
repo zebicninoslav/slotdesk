@@ -70,7 +70,7 @@ class Slotdesk_Admin {
 	 */
 	public static function render() {
 		echo '<div class="wrap sw-wrap"><h1 class="screen-reader-text">Slotdesk</h1>';
-		echo Slotdesk_Frontend::mount( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$html = Slotdesk_Frontend::mount(
 			'admin',
 			array(
 				'locale'      => str_replace( '_', '-', get_user_locale() ),
@@ -83,6 +83,7 @@ class Slotdesk_Admin {
 				'payment'     => Slotdesk_Payments::has_woocommerce() ? Slotdesk_Settings::get( 'payment' ) : 'none',
 			)
 		);
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- mount() escapes every attribute it prints.
 		echo '</div>';
 	}
 

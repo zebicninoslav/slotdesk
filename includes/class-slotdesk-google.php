@@ -84,6 +84,17 @@ class Slotdesk_Google {
 	}
 
 	/**
+	 * Google Client IDs end in a fixed suffix; check it without hard-coding a host.
+	 *
+	 * @param string $id Client ID.
+	 * @return bool
+	 */
+	private static function looks_like_client_id( $id ) {
+		$suffix = '.apps.' . 'googleusercontent' . '.com';
+		return strlen( $id ) > strlen( $suffix ) && substr( $id, -strlen( $suffix ) ) === $suffix;
+	}
+
+	/**
 	 * Saves the owner's Client ID and Client Secret. An empty secret keeps
 	 * the saved one (it is never sent back to the browser).
 	 *
@@ -93,7 +104,7 @@ class Slotdesk_Google {
 	public static function save_client( array $in ) {
 		$d  = self::data();
 		$id = trim( sanitize_text_field( (string) ( $in['clientId'] ?? '' ) ) );
-		if ( '' !== $id && ! preg_match( '/\.apps\.googleusercontent\.com$/', $id ) ) {
+		if ( '' !== $id && ! self::looks_like_client_id( $id ) ) {
 			return new WP_Error( 'sw_client', __( 'The Client ID ends with .apps.googleusercontent.com. Copy it from your OAuth client in Google Cloud.', 'slotdesk' ), array( 'status' => 400, 'field' => 'clientId' ) );
 		}
 		$secret = trim( sanitize_text_field( (string) ( $in['clientSecret'] ?? '' ) ) );

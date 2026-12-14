@@ -42,7 +42,7 @@ class Slotdesk_DB {
 	 */
 	public static function find( $table, $id ) {
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t( $table ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t( $table ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- plugin's own tables; names are fixed, values are prepared.
 	}
 
 	/**
@@ -55,7 +55,7 @@ class Slotdesk_DB {
 	public static function rows( $sql, array $args = array() ) {
 		global $wpdb;
 		$sql = self::expand( $sql );
-		return $wpdb->get_results( $args ? $wpdb->prepare( $sql, $args ) : $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $wpdb->get_results( $args ? $wpdb->prepare( $sql, $args ) : $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- plugin's own tables; names are fixed, values are prepared.
 	}
 
 	/**
@@ -68,7 +68,7 @@ class Slotdesk_DB {
 	public static function value( $sql, array $args = array() ) {
 		global $wpdb;
 		$sql = self::expand( $sql );
-		return $wpdb->get_var( $args ? $wpdb->prepare( $sql, $args ) : $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return $wpdb->get_var( $args ? $wpdb->prepare( $sql, $args ) : $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- plugin's own tables; names are fixed, values are prepared.
 	}
 
 	/**
@@ -81,7 +81,7 @@ class Slotdesk_DB {
 	public static function exec( $sql, array $args = array() ) {
 		global $wpdb;
 		$sql = self::expand( $sql );
-		return (int) $wpdb->query( $args ? $wpdb->prepare( $sql, $args ) : $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return (int) $wpdb->query( $args ? $wpdb->prepare( $sql, $args ) : $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- plugin's own tables; names are fixed, values are prepared.
 	}
 
 	/**
@@ -103,7 +103,7 @@ class Slotdesk_DB {
 	 */
 	public static function insert( $table, array $data ) {
 		global $wpdb;
-		$wpdb->insert( self::t( $table ), $data );
+		$wpdb->insert( self::t( $table ), $data ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- plugin's own tables; names are fixed, values are prepared.
 		return (int) $wpdb->insert_id;
 	}
 
@@ -116,7 +116,7 @@ class Slotdesk_DB {
 	 */
 	public static function update( $table, $id, array $data ) {
 		global $wpdb;
-		$wpdb->update( self::t( $table ), $data, array( 'id' => (int) $id ) );
+		$wpdb->update( self::t( $table ), $data, array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- plugin's own tables; names are fixed, values are prepared.
 	}
 
 	/**
@@ -128,7 +128,7 @@ class Slotdesk_DB {
 	 */
 	public static function delete( $table, array $where ) {
 		global $wpdb;
-		return (int) $wpdb->delete( self::t( $table ), $where );
+		return (int) $wpdb->delete( self::t( $table ), $where ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- plugin's own tables; names are fixed, values are prepared.
 	}
 
 	/**
