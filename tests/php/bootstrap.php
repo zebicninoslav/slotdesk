@@ -124,6 +124,7 @@ function sw_http( $method, $url, $args ) {
 	return $r instanceof WP_Error ? $r : array( 'response' => array( 'code' => $r[0] ), 'body' => $r[1] );
 }
 function wp_remote_post( $url, $args = array() ) { return sw_http( 'POST', $url, $args ); }
+function wp_safe_remote_post( $url, $args = array() ) { return sw_http( 'POST', $url, $args ); }
 function wp_remote_request( $url, $args = array() ) { return sw_http( $args['method'] ?? 'GET', $url, $args ); }
 function wp_remote_retrieve_response_code( $r ) { return $r['response']['code']; }
 function wp_remote_retrieve_body( $r ) { return $r['body']; }

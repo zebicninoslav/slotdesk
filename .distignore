@@ -1,0 +1,12 @@
+/.git
+/.github
+/.gitignore
+/.distignore
+/node_modules
+/playground
+/scripts
+/tests
+/package.json
+/package-lock.json
+/README.md
+/slotwise.zip

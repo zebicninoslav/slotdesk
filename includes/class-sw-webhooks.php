@@ -157,7 +157,7 @@ class SW_Webhooks {
 			return array( 'ok' => false, 'status' => 0, 'error' => 'gone' );
 		}
 		$body = wp_json_encode( $payload );
-		$res  = wp_remote_post(
+		$res  = wp_safe_remote_post(
 			$hook['url'],
 			array(
 				'timeout'     => 8,

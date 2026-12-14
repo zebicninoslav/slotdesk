@@ -18,6 +18,8 @@ class SW_Rest {
 	 * Routes.
 	 */
 	public static function register() {
+		// These routes are public on purpose: guests book without an account. Changes to an existing
+		// booking need its private reference and key, and actions that save or send email are rate limited.
 		$open = '__return_true';
 		foreach (
 			array(

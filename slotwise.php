@@ -3,7 +3,7 @@
  * Plugin Name:       Slotwise
  * Plugin URI:        https://github.com/zebicninoslav/slotwise
  * Description:       One booking system for appointments with staff, events with seats and rentals by the night or day. Schedules, breaks, time off, buffers, custom booking forms and a full admin calendar.
- * Version:           0.4.0
+ * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Ninoslav Zebic
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SLOTWISE_VERSION', '0.4.0' );
+define( 'SLOTWISE_VERSION', '1.0.0' );
 define( 'SLOTWISE_DB_VERSION', '4' );
 define( 'SLOTWISE_FILE', __FILE__ );
 define( 'SLOTWISE_DIR', plugin_dir_path( __FILE__ ) );
