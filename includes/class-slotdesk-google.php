@@ -105,7 +105,7 @@ class Slotdesk_Google {
 		$d  = self::data();
 		$id = trim( sanitize_text_field( (string) ( $in['clientId'] ?? '' ) ) );
 		if ( '' !== $id && ! self::looks_like_client_id( $id ) ) {
-			return new WP_Error( 'sw_client', __( 'The Client ID ends with .apps.googleusercontent.com. Copy it from your OAuth client in Google Cloud.', 'slotdesk' ), array( 'status' => 400, 'field' => 'clientId' ) );
+			return new WP_Error( 'sw_client', __( 'This does not look like a Google OAuth Client ID. Copy it from your OAuth client in Google Cloud.', 'slotdesk' ), array( 'status' => 400, 'field' => 'clientId' ) );
 		}
 		$secret = trim( sanitize_text_field( (string) ( $in['clientSecret'] ?? '' ) ) );
 		if ( $id !== $d['clientId'] && $d['connections'] ) {
