@@ -38,7 +38,8 @@ class Slotdesk_Admin {
 	 * Menu with shortcuts into the app.
 	 */
 	public static function menu() {
-		add_menu_page( 'Slotdesk', 'Slotdesk', Slotdesk_Install::CAP, self::SLUG, array( __CLASS__, 'render' ), 'dashicons-calendar-alt', 3 );
+		// Placed after the content and WooCommerce menus, with a fraction so no other menu is replaced.
+		add_menu_page( 'Slotdesk', 'Slotdesk', Slotdesk_Install::CAP, self::SLUG, array( __CLASS__, 'render' ), 'dashicons-calendar-alt', '58.6' );
 		$items = array(
 			''         => __( 'Dashboard', 'slotdesk' ),
 			'calendar' => __( 'Calendar', 'slotdesk' ),
