@@ -227,7 +227,7 @@ class Slotdesk_Install {
 				internal_note text NULL,
 				source varchar(10) NOT NULL DEFAULT 'online',
 				hold_until datetime NULL,
-				lines longtext NULL,
+				price_lines longtext NULL,
 				extras longtext NULL,
 				discount decimal(12,2) NOT NULL DEFAULT 0,
 				coupon_id bigint(20) unsigned NOT NULL DEFAULT 0,

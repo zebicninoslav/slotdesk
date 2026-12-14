@@ -13,7 +13,7 @@ if ( defined( 'SLOTDESK_KEEP_DATA' ) && SLOTDESK_KEEP_DATA ) {
 
 global $wpdb;
 foreach ( array( 'services', 'categories', 'locations', 'staff', 'service_staff', 'schedules', 'time_off', 'sessions', 'customers', 'bookings', 'coupons', 'price_rules', 'messages', 'waitlist' ) as $slotdesk_table ) {
-	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}sw_{$slotdesk_table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}slotdesk_{$slotdesk_table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 }
 
 foreach ( array( 'slotdesk_page_id', 'slotdesk_account_page_id' ) as $slotdesk_option ) {

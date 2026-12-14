@@ -30,7 +30,7 @@ class Slotdesk_DB {
 	 */
 	public static function t( $name ) {
 		global $wpdb;
-		return $wpdb->prefix . 'sw_' . $name;
+		return $wpdb->prefix . 'slotdesk_' . $name;
 	}
 
 	/**

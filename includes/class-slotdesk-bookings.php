@@ -67,7 +67,7 @@ class Slotdesk_Bookings {
 			'bookings',
 			$plan + array(
 				'price'          => $quote['total'],
-				'lines'          => wp_json_encode( $quote['lines'] ),
+				'price_lines'    => wp_json_encode( $quote['lines'] ),
 				'extras'         => wp_json_encode( $quote['extras'] ),
 				'discount'       => $quote['discount'],
 				'coupon_id'      => $quote['couponId'],
@@ -361,20 +361,20 @@ class Slotdesk_Bookings {
 			$quote = Slotdesk_Pricing::quote( $svc, $plan, self::stored_extras( $row ), '', array( 'coupon_id' => (int) $row['coupon_id'] ) );
 			$data  = $plan + array(
 				'price'    => $quote['total'],
-				'lines'    => wp_json_encode( $quote['lines'] ),
+				'price_lines' => wp_json_encode( $quote['lines'] ),
 				'discount' => $quote['discount'],
 				'deposit'  => $quote['deposit'],
 			);
 		}
 		if ( isset( $in['price'] ) && is_numeric( $in['price'] ) ) {
 			$data['price'] = round( max( 0, (float) $in['price'] ), 2 );
-			$lines         = Slotdesk_DB::json( $row['lines'] );
+			$lines         = Slotdesk_DB::json( $row['price_lines'] );
 			$lines[]       = array(
 				'label'  => __( 'Price changed by staff', 'slotdesk' ),
 				'amount' => round( $data['price'] - (float) $row['price'], 2 ),
 				'kind'   => 'manual',
 			);
-			$data['lines'] = wp_json_encode( $lines );
+			$data['price_lines'] = wp_json_encode( $lines );
 		}
 		if ( isset( $in['internalNote'] ) ) {
 			$data['internal_note'] = sanitize_textarea_field( (string) $in['internalNote'] );
@@ -427,7 +427,7 @@ class Slotdesk_Bookings {
 			$id,
 			$plan + array(
 				'price'       => $quote['total'],
-				'lines'       => wp_json_encode( $quote['lines'] ),
+				'price_lines' => wp_json_encode( $quote['lines'] ),
 				'discount'    => $quote['discount'],
 				'deposit'     => $quote['deposit'],
 				'reschedules' => (int) $row['reschedules'] + 1,
@@ -577,7 +577,7 @@ class Slotdesk_Bookings {
 			'fields'    => Slotdesk_DB::json( $r['fields'] ),
 			'note'      => (string) $r['note'],
 			'customer'  => array( 'name' => $c ? $c['name'] : '' ),
-			'lines'     => Slotdesk_DB::json( $r['lines'] ),
+			'lines'     => Slotdesk_DB::json( $r['price_lines'] ),
 			'extras'    => Slotdesk_DB::json( $r['extras'] ),
 			'discount'  => (float) $r['discount'],
 			'deposit'   => (float) $r['deposit'],

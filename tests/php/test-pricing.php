@@ -91,7 +91,7 @@ $fixed = Slotdesk_Pricing::save_coupon( array( 'code' => 'FIFTY', 'kind' => 'fix
 sw_check( 0.0 === Slotdesk_Pricing::quote( $cut, $friday, array(), 'FIFTY' )['total'], 'fixed discount never below zero' );
 $b1 = Slotdesk_Bookings::create( array( 'serviceId' => $cut['id'], 'date' => '2027-03-05', 'time' => '10:00', 'coupon' => 'spring10', 'extras' => array( $wash => 1 ) ) + $person );
 sw_check( 27.0 === (float) $b1['price'] && (int) $b1['coupon_id'] === $spring['id'] && 3.0 === (float) $b1['discount'], 'booking stores the discounted price and coupon' );
-sw_check( 'Hair wash' === Slotdesk_DB::json( $b1['extras'] )[0]['name'] && 3 === count( Slotdesk_DB::json( $b1['lines'] ) ), 'booking stores extras and lines' );
+sw_check( 'Hair wash' === Slotdesk_DB::json( $b1['extras'] )[0]['name'] && 3 === count( Slotdesk_DB::json( $b1['price_lines'] ) ), 'booking stores extras and lines' );
 Slotdesk_Bookings::create( array( 'serviceId' => $cut['id'], 'date' => '2027-03-05', 'time' => '11:00', 'coupon' => 'SPRING10', 'extras' => array( $wash => 1 ) ) + $person );
 $used = Slotdesk_Bookings::create( array( 'serviceId' => $cut['id'], 'date' => '2027-03-05', 'time' => '12:00', 'coupon' => 'SPRING10', 'extras' => array( $wash => 1 ) ) + $person );
 sw_check( 400 === $err( $used ) && 'This code has been used up.' === $used->message, 'max 2 uses' );
@@ -187,9 +187,9 @@ $GLOBALS['sw_can'] = true;
 $mv = Slotdesk_Bookings::create( array( 'serviceId' => $cut['id'], 'date' => '2027-03-05', 'time' => '15:00', 'extras' => array( $wash => 1 ) ) + $person, true );
 sw_check( 30.0 === (float) $mv['price'], 'Friday 30' );
 $mv = Slotdesk_Bookings::update( $mv['id'], array( 'date' => '2027-03-06', 'time' => '10:00' ) );
-sw_check( 35.0 === (float) $mv['price'] && 'Saturday price' === Slotdesk_DB::json( $mv['lines'] )[1]['label'], 'moved to Saturday: 35 with the Saturday line' );
+sw_check( 35.0 === (float) $mv['price'] && 'Saturday price' === Slotdesk_DB::json( $mv['price_lines'] )[1]['label'], 'moved to Saturday: 35 with the Saturday line' );
 $mv = Slotdesk_Bookings::update( $mv['id'], array( 'price' => 32 ) );
-$mv_lines = Slotdesk_DB::json( $mv['lines'] );
+$mv_lines = Slotdesk_DB::json( $mv['price_lines'] );
 sw_check( 32.0 === (float) $mv['price'] && -3.0 === (float) end( $mv_lines )['amount'], 'staff price change shows as a line' );
 
 echo "--- API ---\n";
