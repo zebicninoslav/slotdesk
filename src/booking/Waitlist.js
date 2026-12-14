@@ -8,7 +8,7 @@ import { Button, Field, ErrorBox } from '../shared/ui';
 
 const remembered = () => {
 	try {
-		return JSON.parse( window.localStorage.getItem( 'slotwise_contact' ) || '{}' );
+		return JSON.parse( window.localStorage.getItem( 'slotdesk_contact' ) || '{}' );
 	} catch ( e ) {
 		return {};
 	}
@@ -32,10 +32,10 @@ export default function JoinWaitlist( { request, what, dates, onClose } ) {
 	if ( done ) {
 		return (
 			<div className="sw-wait sw-wait--done" role="status">
-				<strong>{ __( 'You are on the waiting list', 'slotwise' ) }</strong>
-				<p>{ sprintf( __( 'We will email %s as soon as a place opens up. Places go to whoever books first.', 'slotwise' ), c.email ) }</p>
+				<strong>{ __( 'You are on the waiting list', 'slotdesk' ) }</strong>
+				<p>{ sprintf( __( 'We will email %s as soon as a place opens up. Places go to whoever books first.', 'slotdesk' ), c.email ) }</p>
 				<button type="button" className="sw-link-button" onClick={ onClose }>
-					{ __( 'Back to the calendar', 'slotwise' ) }
+					{ __( 'Back to the calendar', 'slotdesk' ) }
 				</button>
 			</div>
 		);
@@ -51,7 +51,7 @@ export default function JoinWaitlist( { request, what, dates, onClose } ) {
 				post( '/waitlist', { ...request, ...( dates ? range : {} ), ...c } )
 					.then( ( r ) => {
 						try {
-							window.localStorage.setItem( 'slotwise_contact', JSON.stringify( { name: c.name, email: c.email, phone: c.phone } ) );
+							window.localStorage.setItem( 'slotdesk_contact', JSON.stringify( { name: c.name, email: c.email, phone: c.phone } ) );
 						} catch ( x ) {}
 						setDone( r );
 					} )
@@ -60,19 +60,19 @@ export default function JoinWaitlist( { request, what, dates, onClose } ) {
 			} }
 		>
 			<div className="sw-wait__head">
-				<strong>{ __( 'Join the waiting list', 'slotwise' ) }</strong>
+				<strong>{ __( 'Join the waiting list', 'slotdesk' ) }</strong>
 				{ what && <span className="sw-muted">{ what }</span> }
 			</div>
-			<p className="sw-muted">{ __( 'Leave your details and we will email you if a place opens up.', 'slotwise' ) }</p>
+			<p className="sw-muted">{ __( 'Leave your details and we will email you if a place opens up.', 'slotdesk' ) }</p>
 			{ dates && (
 				<div className="sw-wait__grid">
-					<Field label={ __( 'From', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required value={ range.from } onChange={ ( e ) => setRange( { ...range, from: e.target.value } ) } /> }</Field>
-					<Field label={ __( 'To', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required min={ range.from } value={ range.to } onChange={ ( e ) => setRange( { ...range, to: e.target.value } ) } /> }</Field>
+					<Field label={ __( 'From', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required value={ range.from } onChange={ ( e ) => setRange( { ...range, from: e.target.value } ) } /> }</Field>
+					<Field label={ __( 'To', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required min={ range.from } value={ range.to } onChange={ ( e ) => setRange( { ...range, to: e.target.value } ) } /> }</Field>
 				</div>
 			) }
 			<div className="sw-wait__grid">
-				<Field label={ __( 'Name', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" required autoComplete="name" value={ c.name } onChange={ ( e ) => setC( { ...c, name: e.target.value } ) } /> }</Field>
-				<Field label={ __( 'Email', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="email" required autoComplete="email" value={ c.email } onChange={ ( e ) => setC( { ...c, email: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'Name', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" required autoComplete="name" value={ c.name } onChange={ ( e ) => setC( { ...c, name: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'Email', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="email" required autoComplete="email" value={ c.email } onChange={ ( e ) => setC( { ...c, email: e.target.value } ) } /> }</Field>
 			</div>
 			<div className="sw-hp" aria-hidden="true">
 				<label>
@@ -82,10 +82,10 @@ export default function JoinWaitlist( { request, what, dates, onClose } ) {
 			{ error && <ErrorBox message={ error } /> }
 			<div className="sw-actions sw-actions--left">
 				<Button type="submit" busy={ busy }>
-					{ __( 'Add me to the list', 'slotwise' ) }
+					{ __( 'Add me to the list', 'slotdesk' ) }
 				</Button>
 				<button type="button" className="sw-link" onClick={ onClose }>
-					{ __( 'Cancel', 'slotwise' ) }
+					{ __( 'Cancel', 'slotdesk' ) }
 				</button>
 			</div>
 		</form>

@@ -6,17 +6,17 @@ import { __ } from '@wordpress/i18n';
 import { initials } from '../shared/format';
 
 export const STATUS = {
-	pending: () => __( 'Pending', 'slotwise' ),
-	approved: () => __( 'Approved', 'slotwise' ),
-	cancelled: () => __( 'Cancelled', 'slotwise' ),
-	rejected: () => __( 'Rejected', 'slotwise' ),
-	no_show: () => __( 'No-show', 'slotwise' ),
+	pending: () => __( 'Pending', 'slotdesk' ),
+	approved: () => __( 'Approved', 'slotdesk' ),
+	cancelled: () => __( 'Cancelled', 'slotdesk' ),
+	rejected: () => __( 'Rejected', 'slotdesk' ),
+	no_show: () => __( 'No-show', 'slotdesk' ),
 };
 
 export const TYPES = {
-	appointment: { label: () => __( 'Appointment', 'slotwise' ), hint: () => __( 'A time with a staff member: haircut, consultation, massage, lesson.', 'slotwise' ) },
-	event: { label: () => __( 'Event', 'slotwise' ), hint: () => __( 'Set dates with a number of seats: class, tour, workshop.', 'slotwise' ) },
-	rental: { label: () => __( 'Rental', 'slotwise' ), hint: () => __( 'Whole nights or days of something you have a few of: room, boat, bike.', 'slotwise' ) },
+	appointment: { label: () => __( 'Appointment', 'slotdesk' ), hint: () => __( 'A time with a staff member: haircut, consultation, massage, lesson.', 'slotdesk' ) },
+	event: { label: () => __( 'Event', 'slotdesk' ), hint: () => __( 'Set dates with a number of seats: class, tour, workshop.', 'slotdesk' ) },
+	rental: { label: () => __( 'Rental', 'slotdesk' ), hint: () => __( 'Whole nights or days of something you have a few of: room, boat, bike.', 'slotdesk' ) },
 };
 
 export function StatusBadge( { status } ) {
@@ -89,7 +89,7 @@ export function ImagePicker( { imageId, image, onChange } ) {
 	const [ preview, setPreview ] = useState( image );
 	const media = window.wp && window.wp.media;
 	const open = () => {
-		const frame = media( { title: __( 'Choose an image', 'slotwise' ), library: { type: 'image' }, multiple: false } );
+		const frame = media( { title: __( 'Choose an image', 'slotdesk' ), library: { type: 'image' }, multiple: false } );
 		frame.on( 'select', () => {
 			const a = frame.state().get( 'selection' ).first().toJSON();
 			setPreview( ( a.sizes && a.sizes.medium ? a.sizes.medium.url : a.url ) || '' );
@@ -99,16 +99,16 @@ export function ImagePicker( { imageId, image, onChange } ) {
 	};
 	return (
 		<div className="sw-image-picker">
-			{ preview && imageId ? <img src={ preview } alt="" /> : <span className="sw-image-picker__empty">{ __( 'No image', 'slotwise' ) }</span> }
+			{ preview && imageId ? <img src={ preview } alt="" /> : <span className="sw-image-picker__empty">{ __( 'No image', 'slotdesk' ) }</span> }
 			<div className="sw-image-picker__actions">
 				{ media && (
 					<button type="button" className="sw-button sw-button--secondary sw-button--small" onClick={ open }>
-						{ imageId ? __( 'Change', 'slotwise' ) : __( 'Choose image', 'slotwise' ) }
+						{ imageId ? __( 'Change', 'slotdesk' ) : __( 'Choose image', 'slotdesk' ) }
 					</button>
 				) }
 				{ !! imageId && (
 					<button type="button" className="sw-link" onClick={ () => onChange( 0 ) }>
-						{ __( 'Remove', 'slotwise' ) }
+						{ __( 'Remove', 'slotdesk' ) }
 					</button>
 				) }
 			</div>
@@ -117,11 +117,11 @@ export function ImagePicker( { imageId, image, onChange } ) {
 }
 
 export const WEEKDAYS = () => [
-	[ 1, __( 'Monday', 'slotwise' ) ],
-	[ 2, __( 'Tuesday', 'slotwise' ) ],
-	[ 3, __( 'Wednesday', 'slotwise' ) ],
-	[ 4, __( 'Thursday', 'slotwise' ) ],
-	[ 5, __( 'Friday', 'slotwise' ) ],
-	[ 6, __( 'Saturday', 'slotwise' ) ],
-	[ 7, __( 'Sunday', 'slotwise' ) ],
+	[ 1, __( 'Monday', 'slotdesk' ) ],
+	[ 2, __( 'Tuesday', 'slotdesk' ) ],
+	[ 3, __( 'Wednesday', 'slotdesk' ) ],
+	[ 4, __( 'Thursday', 'slotdesk' ) ],
+	[ 5, __( 'Friday', 'slotdesk' ) ],
+	[ 6, __( 'Saturday', 'slotdesk' ) ],
+	[ 7, __( 'Sunday', 'slotdesk' ) ],
 ];

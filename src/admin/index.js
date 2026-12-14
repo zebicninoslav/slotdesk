@@ -1,5 +1,5 @@
 /**
- * Slotwise admin app.
+ * Slotdesk admin app.
  */
 import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -81,15 +81,15 @@ function App( { config } ) {
 	}, [ section, a ] );
 
 	const nav = [
-		[ '', __( 'Dashboard', 'slotwise' ) ],
-		[ 'calendar', __( 'Calendar', 'slotwise' ) ],
-		[ 'bookings', __( 'Bookings', 'slotwise' ) ],
-		[ 'services', __( 'Services', 'slotwise' ) ],
-		[ 'staff', __( 'Staff', 'slotwise' ) ],
-		[ 'pricing', __( 'Pricing', 'slotwise' ) ],
-		[ 'customers', __( 'Customers', 'slotwise' ) ],
-		[ 'waitlist', __( 'Waiting list', 'slotwise' ) ],
-		[ 'settings', __( 'Settings', 'slotwise' ) ],
+		[ '', __( 'Dashboard', 'slotdesk' ) ],
+		[ 'calendar', __( 'Calendar', 'slotdesk' ) ],
+		[ 'bookings', __( 'Bookings', 'slotdesk' ) ],
+		[ 'services', __( 'Services', 'slotdesk' ) ],
+		[ 'staff', __( 'Staff', 'slotdesk' ) ],
+		[ 'pricing', __( 'Pricing', 'slotdesk' ) ],
+		[ 'customers', __( 'Customers', 'slotdesk' ) ],
+		[ 'waitlist', __( 'Waiting list', 'slotdesk' ) ],
+		[ 'settings', __( 'Settings', 'slotdesk' ) ],
 	];
 
 	let screen;
@@ -126,9 +126,9 @@ function App( { config } ) {
 					<span className="sw-admin__mark" aria-hidden="true">
 						S
 					</span>
-					Slotwise
+					Slotdesk
 				</a>
-				<nav className="sw-admin__nav" aria-label={ __( 'Slotwise sections', 'slotwise' ) }>
+				<nav className="sw-admin__nav" aria-label={ __( 'Slotdesk sections', 'slotdesk' ) }>
 					{ nav.map( ( [ k, l ] ) => (
 						<a key={ k } href={ '#/' + k } aria-current={ ( section || '' ) === k ? 'page' : undefined }>
 							{ l }
@@ -136,7 +136,7 @@ function App( { config } ) {
 					) ) }
 				</nav>
 				<a className="sw-admin__view" href={ config.bookingPage } target="_blank" rel="noreferrer">
-					{ __( 'Booking page', 'slotwise' ) } ↗
+					{ __( 'Booking page', 'slotdesk' ) } ↗
 				</a>
 			</header>
 			<main className="sw-admin__main">{ screen }</main>
@@ -165,7 +165,7 @@ function App( { config } ) {
 					onClose={ () => setCreating( null ) }
 					onSaved={ ( bk ) => {
 						setCreating( null );
-						toast( __( 'Booking saved.', 'slotwise' ) );
+						toast( __( 'Booking saved.', 'slotdesk' ) );
 						onBookingsChanged.current();
 						setDrawer( bk.id );
 					} }

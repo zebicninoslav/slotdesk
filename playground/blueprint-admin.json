@@ -1,15 +1,15 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
-		"title": "Slotwise demo (admin)",
-		"description": "Booking for appointments with staff, events with seats and rentals by the night or day. The site opens on the booking page; the admin is under Slotwise in wp-admin.",
+		"title": "Slotdesk demo (admin)",
+		"description": "Booking for appointments with staff, events with seats and rentals by the night or day. The site opens on the booking page; the admin is under Slotdesk in wp-admin.",
 		"author": "zebicninoslav",
 		"categories": [
 			"Booking",
 			"Appointments"
 		]
 	},
-	"landingPage": "/wp-admin/admin.php?page=slotwise",
+	"landingPage": "/wp-admin/admin.php?page=slotdesk",
 	"preferredVersions": {
 		"php": "8.3",
 		"wp": "latest"
@@ -27,7 +27,7 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "git:directory",
-				"url": "https://github.com/zebicninoslav/slotwise",
+				"url": "https://github.com/zebicninoslav/slotdesk",
 				"ref": "main",
 				"path": "/"
 			},
@@ -43,7 +43,7 @@
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php require '/wordpress/wp-load.php'; wp_set_current_user( 1 ); foreach ( glob( WP_PLUGIN_DIR . '/*/playground/setup.php' ) as $f ) { if ( false !== strpos( file_get_contents( $f ), '@package Slotwise' ) ) { require $f; } }"
+			"code": "<?php require '/wordpress/wp-load.php'; wp_set_current_user( 1 ); foreach ( glob( WP_PLUGIN_DIR . '/*/playground/setup.php' ) as $f ) { if ( false !== strpos( file_get_contents( $f ), '@package Slotdesk' ) ) { require $f; } }"
 		}
 	]
 }

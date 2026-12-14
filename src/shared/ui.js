@@ -31,7 +31,7 @@ export function Field( { label, hint, children } ) {
 export const Spinner = () => (
 	<div className="sw-loading" role="status">
 		<span className="sw-spinner" />
-		<span className="sw-sr">{ __( 'Loading…', 'slotwise' ) }</span>
+		<span className="sw-sr">{ __( 'Loading…', 'slotdesk' ) }</span>
 	</div>
 );
 
@@ -41,7 +41,7 @@ export function ErrorBox( { message, onRetry, retryLabel } ) {
 			<span>{ message }</span>
 			{ onRetry && (
 				<Button variant="secondary" onClick={ onRetry }>
-					{ retryLabel || __( 'Try again', 'slotwise' ) }
+					{ retryLabel || __( 'Try again', 'slotdesk' ) }
 				</Button>
 			) }
 		</div>
@@ -101,7 +101,7 @@ export function Dialog( { title, onClose, children, footer, wide, drawer, subtit
 						</h2>
 						{ subtitle && <div className="sw-dialog__subtitle">{ subtitle }</div> }
 					</div>
-					<button type="button" className="sw-icon-button" onClick={ onClose } aria-label={ __( 'Close', 'slotwise' ) }>
+					<button type="button" className="sw-icon-button" onClick={ onClose } aria-label={ __( 'Close', 'slotdesk' ) }>
 						×
 					</button>
 				</div>

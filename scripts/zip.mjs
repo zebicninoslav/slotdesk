@@ -1,5 +1,5 @@
 /**
- * Builds slotwise.zip for WordPress.org: the plugin files only, without the
+ * Builds slotdesk.zip for WordPress.org: the plugin files only, without the
  * development files listed in .distignore.
  *
  * npm run build && npm run zip
@@ -10,7 +10,7 @@ import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join( dirname( fileURLToPath( import.meta.url ) ), '..' );
-const slug = 'slotwise';
+const slug = 'slotdesk';
 const out = join( root, `${ slug }.zip` );
 
 const ignore = readFileSync( join( root, '.distignore' ), 'utf8' )
@@ -24,7 +24,7 @@ if ( existsSync( out ) ) {
 
 const exclude = ignore.flatMap( ( entry ) => [ '-x', `${ slug }/${ entry }`, '-x', `${ slug }/${ entry }/*` ] );
 
-// Zip from the parent folder so every path starts with "slotwise/".
+// Zip from the parent folder so every path starts with "slotdesk/".
 execFileSync( 'zip', [ '-r', '-q', out, slug, ...exclude, '-x', '*.DS_Store' ], {
 	cwd: dirname( root ),
 	stdio: 'inherit',

@@ -11,23 +11,23 @@ import { Toggle } from './common';
 import { formatDate } from '../shared/format';
 
 const GROUPS = () => [
-	[ 'booking', __( 'Bookings', 'slotwise' ) ],
-	[ 'self', __( 'Customer changes', 'slotwise' ) ],
-	[ 'reminders', __( 'Reminders', 'slotwise' ) ],
-	[ 'waitlist', __( 'Waiting list', 'slotwise' ) ],
-	[ 'team', __( 'To you and your staff', 'slotwise' ) ],
+	[ 'booking', __( 'Bookings', 'slotdesk' ) ],
+	[ 'self', __( 'Customer changes', 'slotdesk' ) ],
+	[ 'reminders', __( 'Reminders', 'slotdesk' ) ],
+	[ 'waitlist', __( 'Waiting list', 'slotdesk' ) ],
+	[ 'team', __( 'To you and your staff', 'slotdesk' ) ],
 ];
 
 export default function Emails( { ctx } ) {
 	const [ view, setView ] = useState( 'templates' );
 	return (
 		<div className="sw-stack">
-			<div className="sw-segment" role="group" aria-label={ __( 'Show', 'slotwise' ) }>
+			<div className="sw-segment" role="group" aria-label={ __( 'Show', 'slotdesk' ) }>
 				<button type="button" aria-pressed={ view === 'templates' } onClick={ () => setView( 'templates' ) }>
-					{ __( 'Templates', 'slotwise' ) }
+					{ __( 'Templates', 'slotdesk' ) }
 				</button>
 				<button type="button" aria-pressed={ view === 'log' } onClick={ () => setView( 'log' ) }>
-					{ __( 'Sent emails', 'slotwise' ) }
+					{ __( 'Sent emails', 'slotdesk' ) }
 				</button>
 			</div>
 			{ view === 'templates' ? <Templates ctx={ ctx } /> : <Log /> }
@@ -47,7 +47,7 @@ function Templates( { ctx } ) {
 	const tpl = data.templates.find( ( t ) => t.key === key ) || data.templates[ 0 ];
 	return (
 		<div className="sw-mail">
-			<nav className="sw-card sw-mail__list" aria-label={ __( 'Emails', 'slotwise' ) }>
+			<nav className="sw-card sw-mail__list" aria-label={ __( 'Emails', 'slotdesk' ) }>
 				{ GROUPS().map( ( [ g, label ] ) => (
 					<div key={ g } className="sw-mail__group">
 						<span className="sw-mail__group-title">{ label }</span>
@@ -57,8 +57,8 @@ function Templates( { ctx } ) {
 								<button key={ t.key } type="button" className="sw-mail__item" aria-current={ t.key === tpl.key ? 'true' : undefined } onClick={ () => setKey( t.key ) }>
 									<span className={ `sw-dot ${ t.enabled ? 'is-on' : '' }` } aria-hidden="true" />
 									<span className="sw-grow">{ t.label }</span>
-									{ ! t.enabled && <small className="sw-muted">{ __( 'off', 'slotwise' ) }</small> }
-									{ t.custom && <small className="sw-mail__edited">{ __( 'edited', 'slotwise' ) }</small> }
+									{ ! t.enabled && <small className="sw-muted">{ __( 'off', 'slotdesk' ) }</small> }
+									{ t.custom && <small className="sw-mail__edited">{ __( 'edited', 'slotdesk' ) }</small> }
 								</button>
 							) ) }
 					</div>
@@ -126,7 +126,7 @@ function Editor( { tpl, placeholders, sendTo, ctx, onSaved } ) {
 				onSubmit={ ( e ) => {
 					e.preventDefault();
 					run( 'save', put( `/admin/emails/${ tpl.key }`, { subject, body, enabled } ), () => {
-						ctx.toast( __( 'Email saved.', 'slotwise' ) );
+						ctx.toast( __( 'Email saved.', 'slotdesk' ) );
 						onSaved();
 					} );
 				} }
@@ -136,11 +136,11 @@ function Editor( { tpl, placeholders, sendTo, ctx, onSaved } ) {
 						<h3 className="sw-card__title">{ tpl.label }</h3>
 						<p className="sw-muted">{ tpl.description }</p>
 					</div>
-					<span className={ `sw-pill sw-pill--${ tpl.audience }` }>{ tpl.audience === 'team' ? __( 'To your team', 'slotwise' ) : __( 'To the customer', 'slotwise' ) }</span>
+					<span className={ `sw-pill sw-pill--${ tpl.audience }` }>{ tpl.audience === 'team' ? __( 'To your team', 'slotdesk' ) : __( 'To the customer', 'slotdesk' ) }</span>
 				</div>
-				<Toggle checked={ enabled } onChange={ setEnabled } label={ __( 'Send this email', 'slotwise' ) } />
-				<Field label={ __( 'Subject', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ subject } onChange={ ( e ) => setSubject( e.target.value ) } /> }</Field>
-				<Field label={ __( 'Message', 'slotwise' ) } hint={ __( 'Leave an empty line between paragraphs. Placeholders in braces are filled in for each booking; empty ones disappear.', 'slotwise' ) }>
+				<Toggle checked={ enabled } onChange={ setEnabled } label={ __( 'Send this email', 'slotdesk' ) } />
+				<Field label={ __( 'Subject', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ subject } onChange={ ( e ) => setSubject( e.target.value ) } /> }</Field>
+				<Field label={ __( 'Message', 'slotdesk' ) } hint={ __( 'Leave an empty line between paragraphs. Placeholders in braces are filled in for each booking; empty ones disappear.', 'slotdesk' ) }>
 					{ ( id ) => <textarea
 							id={ id }
 							ref={ area }
@@ -151,7 +151,7 @@ function Editor( { tpl, placeholders, sendTo, ctx, onSaved } ) {
 							onSelect={ ( e ) => ( caret.current = [ e.target.selectionStart, e.target.selectionEnd ] ) }
 						/> }
 				</Field>
-				<div className="sw-chips" aria-label={ __( 'Insert a placeholder', 'slotwise' ) }>
+				<div className="sw-chips" aria-label={ __( 'Insert a placeholder', 'slotdesk' ) }>
 					{ shown.map( ( p ) => (
 						<button key={ p } type="button" className="sw-chip" title={ placeholders[ p ] } onClick={ () => insert( p ) }>
 							{ `{${ p }}` }
@@ -160,14 +160,14 @@ function Editor( { tpl, placeholders, sendTo, ctx, onSaved } ) {
 				</div>
 				<div className="sw-mail__actions">
 					<Button type="submit" busy={ busy === 'save' } disabled={ ! dirty }>
-						{ __( 'Save', 'slotwise' ) }
+						{ __( 'Save', 'slotdesk' ) }
 					</Button>
 					<Button
 						variant="secondary"
 						busy={ busy === 'test' }
-						onClick={ () => run( 'test', post( `/admin/emails/${ tpl.key }/test`, { subject, body } ), ( r ) => ctx.toast( sprintf( __( 'Test sent to %s.', 'slotwise' ), r.to ) ) ) }
+						onClick={ () => run( 'test', post( `/admin/emails/${ tpl.key }/test`, { subject, body } ), ( r ) => ctx.toast( sprintf( __( 'Test sent to %s.', 'slotdesk' ), r.to ) ) ) }
 					>
-						{ sprintf( __( 'Send a test to %s', 'slotwise' ), sendTo ) }
+						{ sprintf( __( 'Send a test to %s', 'slotdesk' ), sendTo ) }
 					</Button>
 					<span className="sw-grow" />
 					{ ( tpl.custom || subject !== tpl.defaultSubject || body !== tpl.defaultBody ) && (
@@ -178,32 +178,32 @@ function Editor( { tpl, placeholders, sendTo, ctx, onSaved } ) {
 								run( 'reset', del( `/admin/emails/${ tpl.key }` ), ( r ) => {
 									setSubject( r.subject );
 									setBody( r.body );
-									ctx.toast( __( 'Back to the default wording.', 'slotwise' ) );
+									ctx.toast( __( 'Back to the default wording.', 'slotdesk' ) );
 									onSaved();
 								} )
 							}
 						>
-							{ __( 'Reset to default', 'slotwise' ) }
+							{ __( 'Reset to default', 'slotdesk' ) }
 						</Button>
 					) }
 				</div>
 			</form>
-			<section className="sw-card sw-mail__preview" aria-label={ __( 'Preview', 'slotwise' ) }>
+			<section className="sw-card sw-mail__preview" aria-label={ __( 'Preview', 'slotdesk' ) }>
 				<div className="sw-mail__preview-head">
-					<span className="sw-muted">{ __( 'Preview with your latest booking', 'slotwise' ) }</span>
+					<span className="sw-muted">{ __( 'Preview with your latest booking', 'slotdesk' ) }</span>
 					<strong>{ preview ? preview.subject : '…' }</strong>
 				</div>
 				{ previewError && <ErrorBox message={ previewError } /> }
-				{ preview && <iframe title={ __( 'Email preview', 'slotwise' ) } className="sw-mail__frame" sandbox="" srcDoc={ '<!doctype html><meta charset="utf-8"><body style="margin:0;padding:24px;background:#fff">' + preview.html + '</body>' } /> }
+				{ preview && <iframe title={ __( 'Email preview', 'slotdesk' ) } className="sw-mail__frame" sandbox="" srcDoc={ '<!doctype html><meta charset="utf-8"><body style="margin:0;padding:24px;background:#fff">' + preview.html + '</body>' } /> }
 			</section>
 		</div>
 	);
 }
 
 const MAIL_STATUS = {
-	sent: () => __( 'Sent', 'slotwise' ),
-	failed: () => __( 'Failed', 'slotwise' ),
-	off: () => __( 'Switched off', 'slotwise' ),
+	sent: () => __( 'Sent', 'slotdesk' ),
+	failed: () => __( 'Failed', 'slotdesk' ),
+	off: () => __( 'Switched off', 'slotdesk' ),
 };
 
 export function MailStatus( { status } ) {
@@ -221,7 +221,7 @@ function Log() {
 	if ( ! data.length ) {
 		return (
 			<div className="sw-card sw-empty">
-				<p>{ __( 'No emails yet.', 'slotwise' ) }</p>
+				<p>{ __( 'No emails yet.', 'slotdesk' ) }</p>
 			</div>
 		);
 	}
@@ -230,11 +230,11 @@ function Log() {
 			<table className="sw-table">
 				<thead>
 					<tr>
-						<th>{ __( 'Sent', 'slotwise' ) }</th>
-						<th>{ __( 'Email', 'slotwise' ) }</th>
-						<th>{ __( 'To', 'slotwise' ) }</th>
-						<th>{ __( 'Booking', 'slotwise' ) }</th>
-						<th>{ __( 'Status', 'slotwise' ) }</th>
+						<th>{ __( 'Sent', 'slotdesk' ) }</th>
+						<th>{ __( 'Email', 'slotdesk' ) }</th>
+						<th>{ __( 'To', 'slotdesk' ) }</th>
+						<th>{ __( 'Booking', 'slotdesk' ) }</th>
+						<th>{ __( 'Status', 'slotdesk' ) }</th>
 					</tr>
 				</thead>
 				<tbody>

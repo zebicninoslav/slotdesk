@@ -9,7 +9,7 @@
  * - rental: whole nights or days of a resource with a number of units
  *   (rooms, boats, bikes).
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Catalog.
  */
-class SW_Catalog {
+class Slotdesk_Catalog {
 
 	const TYPES = array( 'appointment', 'event', 'rental' );
 
@@ -41,7 +41,7 @@ class SW_Catalog {
 	 * @return array
 	 */
 	public static function services( $active_only = false ) {
-		$rows = SW_DB::rows( 'SELECT * FROM {services}' . ( $active_only ? " WHERE status = 'active'" : '' ) . ' ORDER BY position ASC, name ASC' );
+		$rows = Slotdesk_DB::rows( 'SELECT * FROM {services}' . ( $active_only ? " WHERE status = 'active'" : '' ) . ' ORDER BY position ASC, name ASC' );
 		$map  = self::service_staff_map();
 		return array_map( fn( $r ) => self::format_service( $r, $map[ $r['id'] ] ?? array() ), $rows );
 	}
@@ -54,7 +54,7 @@ class SW_Catalog {
 	 * @return array|null
 	 */
 	public static function service( $id, $active_only = false ) {
-		$row = SW_DB::find( 'services', (int) $id );
+		$row = Slotdesk_DB::find( 'services', (int) $id );
 		if ( ! $row || ( $active_only && 'active' !== $row['status'] ) ) {
 			return null;
 		}
@@ -68,7 +68,7 @@ class SW_Catalog {
 	 */
 	private static function service_staff_map() {
 		$map = array();
-		foreach ( SW_DB::rows( 'SELECT service_id, staff_id FROM {service_staff}' ) as $r ) {
+		foreach ( Slotdesk_DB::rows( 'SELECT service_id, staff_id FROM {service_staff}' ) as $r ) {
 			$map[ $r['service_id'] ][] = (int) $r['staff_id'];
 		}
 		return $map;
@@ -81,7 +81,7 @@ class SW_Catalog {
 	 * @return int[]
 	 */
 	public static function staff_ids_for( $service_id ) {
-		return array_map( 'intval', array_column( SW_DB::rows( 'SELECT staff_id FROM {service_staff} WHERE service_id = %d', array( $service_id ) ), 'staff_id' ) );
+		return array_map( 'intval', array_column( Slotdesk_DB::rows( 'SELECT staff_id FROM {service_staff} WHERE service_id = %d', array( $service_id ) ), 'staff_id' ) );
 	}
 
 	/**
@@ -92,7 +92,7 @@ class SW_Catalog {
 	 * @return array
 	 */
 	public static function format_service( array $r, array $staff ) {
-		$settings = SW_DB::json( $r['settings'] );
+		$settings = Slotdesk_DB::json( $r['settings'] );
 		$out      = array(
 			'id'            => (int) $r['id'],
 			'type'          => $r['type'],
@@ -121,8 +121,8 @@ class SW_Catalog {
 		if ( 'rental' === $r['type'] ) {
 			$out['rental'] = self::rental_settings( $settings );
 		}
-		$out['extras']  = SW_Pricing::clean_extras( (array) ( $settings['extras'] ?? array() ), $r['type'] );
-		$out['deposit'] = SW_Pricing::clean_deposit( (array) ( $settings['deposit'] ?? array() ) );
+		$out['extras']  = Slotdesk_Pricing::clean_extras( (array) ( $settings['extras'] ?? array() ), $r['type'] );
+		$out['deposit'] = Slotdesk_Pricing::clean_deposit( (array) ( $settings['deposit'] ?? array() ) );
 		$out['payment'] = in_array( $settings['payment'] ?? '', array( 'none', 'online' ), true ) ? $settings['payment'] : '';
 		return $out;
 	}
@@ -140,8 +140,8 @@ class SW_Catalog {
 			'unit'        => 'day' === ( $s['unit'] ?? '' ) ? 'day' : 'night',
 			'minNights'   => $min,
 			'maxNights'   => max( $min, min( 365, (int) ( $s['maxNights'] ?? 30 ) ) ),
-			'checkIn'     => SW_DB::time( $s['checkIn'] ?? '' ) ?? '14:00',
-			'checkOut'    => SW_DB::time( $s['checkOut'] ?? '' ) ?? '10:00',
+			'checkIn'     => Slotdesk_DB::time( $s['checkIn'] ?? '' ) ?? '14:00',
+			'checkOut'    => Slotdesk_DB::time( $s['checkOut'] ?? '' ) ?? '10:00',
 			'checkInDays' => $days ? $days : array( 1, 2, 3, 4, 5, 6, 7 ),
 		);
 	}
@@ -161,11 +161,11 @@ class SW_Catalog {
 		$v    = array_merge( $current ? $current : array(), $in );
 		$type = $current ? $current['type'] : ( $in['type'] ?? '' );
 		if ( ! in_array( $type, self::TYPES, true ) ) {
-			return new WP_Error( 'sw_type', __( 'Choose what kind of service this is.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_type', __( 'Choose what kind of service this is.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$name = sanitize_text_field( (string) ( $v['name'] ?? '' ) );
 		if ( '' === $name ) {
-			return new WP_Error( 'sw_name', __( 'Please give the service a name.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_name', __( 'Please give the service a name.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$units = self::PRICE_UNITS[ $type ];
 		$color = sanitize_hex_color( (string) ( $v['color'] ?? '' ) );
@@ -197,8 +197,8 @@ class SW_Catalog {
 				array_merge(
 					'rental' === $type ? self::rental_settings( (array) ( $v['rental'] ?? array() ) ) : array(),
 					array(
-						'extras'  => SW_Pricing::clean_extras( (array) ( $v['extras'] ?? array() ), $type ),
-						'deposit' => SW_Pricing::clean_deposit( (array) ( $v['deposit'] ?? array() ) ),
+						'extras'  => Slotdesk_Pricing::clean_extras( (array) ( $v['extras'] ?? array() ), $type ),
+						'deposit' => Slotdesk_Pricing::clean_deposit( (array) ( $v['deposit'] ?? array() ) ),
 						'payment' => in_array( $v['payment'] ?? '', array( 'none', 'online' ), true ) ? $v['payment'] : '',
 					)
 				)
@@ -206,10 +206,10 @@ class SW_Catalog {
 		);
 
 		if ( $id ) {
-			SW_DB::update( 'services', $id, $row );
+			Slotdesk_DB::update( 'services', $id, $row );
 		} else {
-			$row['created_at'] = SW_DB::now();
-			$id                = SW_DB::insert( 'services', $row );
+			$row['created_at'] = Slotdesk_DB::now();
+			$id                = Slotdesk_DB::insert( 'services', $row );
 		}
 		if ( isset( $in['staff'] ) || ! $current ) {
 			self::set_service_staff( $id, (array) ( $in['staff'] ?? array() ) );
@@ -224,10 +224,10 @@ class SW_Catalog {
 	 * @param array $staff      Staff IDs.
 	 */
 	public static function set_service_staff( $service_id, array $staff ) {
-		SW_DB::delete( 'service_staff', array( 'service_id' => $service_id ) );
+		Slotdesk_DB::delete( 'service_staff', array( 'service_id' => $service_id ) );
 		foreach ( array_unique( array_map( 'intval', $staff ) ) as $sid ) {
-			if ( $sid && SW_DB::find( 'staff', $sid ) ) {
-				SW_DB::insert( 'service_staff', array( 'service_id' => $service_id, 'staff_id' => $sid ) );
+			if ( $sid && Slotdesk_DB::find( 'staff', $sid ) ) {
+				Slotdesk_DB::insert( 'service_staff', array( 'service_id' => $service_id, 'staff_id' => $sid ) );
 			}
 		}
 	}
@@ -240,17 +240,17 @@ class SW_Catalog {
 	 * @return array|WP_Error { deleted: bool, hidden: bool }
 	 */
 	public static function delete_service( $id ) {
-		if ( ! SW_DB::find( 'services', $id ) ) {
+		if ( ! Slotdesk_DB::find( 'services', $id ) ) {
 			return self::not_found();
 		}
-		if ( (int) SW_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE service_id = %d', array( $id ) ) ) {
-			SW_DB::update( 'services', $id, array( 'status' => 'hidden' ) );
+		if ( (int) Slotdesk_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE service_id = %d', array( $id ) ) ) {
+			Slotdesk_DB::update( 'services', $id, array( 'status' => 'hidden' ) );
 			return array( 'deleted' => false, 'hidden' => true );
 		}
-		SW_DB::delete( 'services', array( 'id' => $id ) );
-		SW_DB::delete( 'service_staff', array( 'service_id' => $id ) );
-		SW_DB::delete( 'sessions', array( 'service_id' => $id ) );
-		SW_DB::delete( 'time_off', array( 'service_id' => $id ) );
+		Slotdesk_DB::delete( 'services', array( 'id' => $id ) );
+		Slotdesk_DB::delete( 'service_staff', array( 'service_id' => $id ) );
+		Slotdesk_DB::delete( 'sessions', array( 'service_id' => $id ) );
+		Slotdesk_DB::delete( 'time_off', array( 'service_id' => $id ) );
 		return array( 'deleted' => true, 'hidden' => false );
 	}
 
@@ -275,7 +275,7 @@ class SW_Catalog {
 				),
 				fn( $v ) => null !== $v
 			),
-			SW_DB::rows( 'SELECT * FROM {' . ( 'locations' === $table ? 'locations' : 'categories' ) . '} ORDER BY position ASC, name ASC' )
+			Slotdesk_DB::rows( 'SELECT * FROM {' . ( 'locations' === $table ? 'locations' : 'categories' ) . '} ORDER BY position ASC, name ASC' )
 		);
 	}
 
@@ -290,7 +290,7 @@ class SW_Catalog {
 	public static function save_term( $table, array $in, $id = 0 ) {
 		$name = sanitize_text_field( (string) ( $in['name'] ?? '' ) );
 		if ( '' === $name ) {
-			return new WP_Error( 'sw_name', __( 'Please enter a name.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_name', __( 'Please enter a name.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$row = array(
 			'name'     => $name,
@@ -300,12 +300,12 @@ class SW_Catalog {
 			$row['address'] = sanitize_text_field( (string) ( $in['address'] ?? '' ) );
 		}
 		if ( $id ) {
-			if ( ! SW_DB::find( $table, $id ) ) {
+			if ( ! Slotdesk_DB::find( $table, $id ) ) {
 				return self::not_found();
 			}
-			SW_DB::update( $table, $id, $row );
+			Slotdesk_DB::update( $table, $id, $row );
 		} else {
-			$id = SW_DB::insert( $table, $row );
+			$id = Slotdesk_DB::insert( $table, $row );
 		}
 		$all = self::terms( $table );
 		return current( array_filter( $all, fn( $t ) => $t['id'] === (int) $id ) );
@@ -321,8 +321,8 @@ class SW_Catalog {
 	public static function delete_term( $table, $id ) {
 		global $wpdb;
 		$column = 'locations' === $table ? 'location_id' : 'category_id';
-		$wpdb->update( SW_DB::t( 'services' ), array( $column => 0 ), array( $column => (int) $id ) );
-		return (bool) SW_DB::delete( $table, array( 'id' => (int) $id ) );
+		$wpdb->update( Slotdesk_DB::t( 'services' ), array( $column => 0 ), array( $column => (int) $id ) );
+		return (bool) Slotdesk_DB::delete( $table, array( 'id' => (int) $id ) );
 	}
 
 	/**
@@ -333,7 +333,7 @@ class SW_Catalog {
 	 * @return int
 	 */
 	private static function exists( $table, $id ) {
-		return $id && SW_DB::find( $table, $id ) ? $id : 0;
+		return $id && Slotdesk_DB::find( $table, $id ) ? $id : 0;
 	}
 
 	// ------------------------------------------------------------------
@@ -347,9 +347,9 @@ class SW_Catalog {
 	 * @return array
 	 */
 	public static function staff( $active_only = false ) {
-		$rows = SW_DB::rows( 'SELECT * FROM {staff}' . ( $active_only ? " WHERE status = 'active'" : '' ) . ' ORDER BY position ASC, name ASC' );
+		$rows = Slotdesk_DB::rows( 'SELECT * FROM {staff}' . ( $active_only ? " WHERE status = 'active'" : '' ) . ' ORDER BY position ASC, name ASC' );
 		$svc  = array();
-		foreach ( SW_DB::rows( 'SELECT service_id, staff_id FROM {service_staff}' ) as $r ) {
+		foreach ( Slotdesk_DB::rows( 'SELECT service_id, staff_id FROM {service_staff}' ) as $r ) {
 			$svc[ $r['staff_id'] ][] = (int) $r['service_id'];
 		}
 		return array_map( fn( $r ) => self::format_staff( $r, $svc[ $r['id'] ] ?? array() ), $rows );
@@ -362,16 +362,16 @@ class SW_Catalog {
 	 * @return array|null
 	 */
 	public static function staff_member( $id ) {
-		$row = SW_DB::find( 'staff', (int) $id );
+		$row = Slotdesk_DB::find( 'staff', (int) $id );
 		if ( ! $row ) {
 			return null;
 		}
-		$services = array_map( 'intval', array_column( SW_DB::rows( 'SELECT service_id FROM {service_staff} WHERE staff_id = %d', array( $id ) ), 'service_id' ) );
+		$services = array_map( 'intval', array_column( Slotdesk_DB::rows( 'SELECT service_id FROM {service_staff} WHERE staff_id = %d', array( $id ) ), 'service_id' ) );
 		$out      = self::format_staff( $row, $services );
-		$week     = SW_Schedule::week( 'staff', (int) $id );
+		$week     = Slotdesk_Schedule::week( 'staff', (int) $id );
 		$out['ownHours'] = (bool) $week;
-		$out['schedule'] = $week ? $week : SW_Schedule::week( 'business', 0 );
-		$out['timeOff']  = SW_Schedule::time_off_list( (int) $id, 0, SW_DB::add_days( SW_DB::today(), -30 ) );
+		$out['schedule'] = $week ? $week : Slotdesk_Schedule::week( 'business', 0 );
+		$out['timeOff']  = Slotdesk_Schedule::time_off_list( (int) $id, 0, Slotdesk_DB::add_days( Slotdesk_DB::today(), -30 ) );
 		return $out;
 	}
 
@@ -413,7 +413,7 @@ class SW_Catalog {
 	 * @return array|WP_Error
 	 */
 	public static function save_staff( array $in, $id = 0 ) {
-		$current = $id ? SW_DB::find( 'staff', $id ) : null;
+		$current = $id ? Slotdesk_DB::find( 'staff', $id ) : null;
 		if ( $id && ! $current ) {
 			return self::not_found();
 		}
@@ -433,11 +433,11 @@ class SW_Catalog {
 		);
 		$name = sanitize_text_field( (string) ( $v['name'] ?? '' ) );
 		if ( '' === $name ) {
-			return new WP_Error( 'sw_name', __( 'Please enter a name.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_name', __( 'Please enter a name.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$email = sanitize_email( (string) ( $v['email'] ?? '' ) );
 		if ( '' !== $email && ! is_email( $email ) ) {
-			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$color = sanitize_hex_color( (string) ( $v['color'] ?? '' ) );
 		$row   = array(
@@ -452,24 +452,24 @@ class SW_Catalog {
 			'user_id'  => max( 0, (int) ( $v['userId'] ?? 0 ) ),
 		);
 		if ( $id ) {
-			SW_DB::update( 'staff', $id, $row );
+			Slotdesk_DB::update( 'staff', $id, $row );
 		} else {
-			$row['created_at'] = SW_DB::now();
-			$id                = SW_DB::insert( 'staff', $row );
+			$row['created_at'] = Slotdesk_DB::now();
+			$id                = Slotdesk_DB::insert( 'staff', $row );
 		}
 		if ( isset( $in['services'] ) ) {
-			SW_DB::delete( 'service_staff', array( 'staff_id' => $id ) );
+			Slotdesk_DB::delete( 'service_staff', array( 'staff_id' => $id ) );
 			foreach ( array_unique( array_map( 'intval', (array) $in['services'] ) ) as $sid ) {
-				if ( $sid && SW_DB::find( 'services', $sid ) ) {
-					SW_DB::insert( 'service_staff', array( 'service_id' => $sid, 'staff_id' => $id ) );
+				if ( $sid && Slotdesk_DB::find( 'services', $sid ) ) {
+					Slotdesk_DB::insert( 'service_staff', array( 'service_id' => $sid, 'staff_id' => $id ) );
 				}
 			}
 		}
 		if ( array_key_exists( 'ownHours', $in ) ) {
 			if ( empty( $in['ownHours'] ) ) {
-				SW_Schedule::save_week( 'staff', $id, array() );
+				Slotdesk_Schedule::save_week( 'staff', $id, array() );
 			} elseif ( isset( $in['schedule'] ) ) {
-				$saved = SW_Schedule::save_week( 'staff', $id, (array) $in['schedule'] );
+				$saved = Slotdesk_Schedule::save_week( 'staff', $id, (array) $in['schedule'] );
 				if ( is_wp_error( $saved ) ) {
 					return $saved;
 				}
@@ -485,17 +485,17 @@ class SW_Catalog {
 	 * @return array|WP_Error
 	 */
 	public static function delete_staff( $id ) {
-		if ( ! SW_DB::find( 'staff', $id ) ) {
+		if ( ! Slotdesk_DB::find( 'staff', $id ) ) {
 			return self::not_found();
 		}
-		if ( (int) SW_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE staff_id = %d', array( $id ) ) ) {
-			SW_DB::update( 'staff', $id, array( 'status' => 'inactive' ) );
+		if ( (int) Slotdesk_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE staff_id = %d', array( $id ) ) ) {
+			Slotdesk_DB::update( 'staff', $id, array( 'status' => 'inactive' ) );
 			return array( 'deleted' => false, 'inactive' => true );
 		}
-		SW_DB::delete( 'staff', array( 'id' => $id ) );
-		SW_DB::delete( 'service_staff', array( 'staff_id' => $id ) );
-		SW_DB::delete( 'schedules', array( 'owner_type' => 'staff', 'owner_id' => $id ) );
-		SW_DB::delete( 'time_off', array( 'staff_id' => $id ) );
+		Slotdesk_DB::delete( 'staff', array( 'id' => $id ) );
+		Slotdesk_DB::delete( 'service_staff', array( 'staff_id' => $id ) );
+		Slotdesk_DB::delete( 'schedules', array( 'owner_type' => 'staff', 'owner_id' => $id ) );
+		Slotdesk_DB::delete( 'time_off', array( 'staff_id' => $id ) );
 		return array( 'deleted' => true, 'inactive' => false );
 	}
 
@@ -505,6 +505,6 @@ class SW_Catalog {
 	 * @return WP_Error
 	 */
 	public static function not_found() {
-		return new WP_Error( 'sw_not_found', __( 'Not found.', 'slotwise' ), array( 'status' => 404 ) );
+		return new WP_Error( 'sw_not_found', __( 'Not found.', 'slotdesk' ), array( 'status' => 404 ) );
 	}
 }

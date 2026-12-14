@@ -16,7 +16,7 @@
  * "Active" bookings are pending or approved ones that are not an expired
  * payment hold.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Availability.
  */
-class SW_Availability {
+class Slotdesk_Availability {
 
 	/**
 	 * When set, only bookings created before this ID count. Used for the
@@ -41,7 +41,7 @@ class SW_Availability {
 	 * @return string
 	 */
 	public static function active_sql() {
-		$sql = "status IN ('pending','approved') AND ( hold_until IS NULL OR hold_until > '" . esc_sql( SW_DB::now() ) . "' )";
+		$sql = "status IN ('pending','approved') AND ( hold_until IS NULL OR hold_until > '" . esc_sql( Slotdesk_DB::now() ) . "' )";
 		return self::$before ? $sql . ' AND id < ' . (int) self::$before : $sql;
 	}
 
@@ -52,7 +52,7 @@ class SW_Availability {
 	 * @return string Y-m-d H:i:s.
 	 */
 	public static function earliest( array $svc ) {
-		return SW_DB::now( '+' . (int) $svc['minNotice'] . ' hours' );
+		return Slotdesk_DB::now( '+' . (int) $svc['minNotice'] . ' hours' );
 	}
 
 	/**
@@ -62,7 +62,7 @@ class SW_Availability {
 	 * @return string Y-m-d.
 	 */
 	public static function latest( array $svc ) {
-		return SW_DB::add_days( SW_DB::today(), (int) $svc['maxAdvance'] );
+		return Slotdesk_DB::add_days( Slotdesk_DB::today(), (int) $svc['maxAdvance'] );
 	}
 
 	/**
@@ -76,7 +76,7 @@ class SW_Availability {
 		if ( ! $svc['staff'] ) {
 			return array( 0 );
 		}
-		$active = array_map( 'intval', array_column( SW_DB::rows( "SELECT id FROM {staff} WHERE status = 'active' AND id IN (" . SW_DB::in( $svc['staff'] ) . ')', $svc['staff'] ), 'id' ) );
+		$active = array_map( 'intval', array_column( Slotdesk_DB::rows( "SELECT id FROM {staff} WHERE status = 'active' AND id IN (" . Slotdesk_DB::in( $svc['staff'] ) . ')', $svc['staff'] ), 'id' ) );
 		return array_values( array_intersect( $svc['staff'], $active ) );
 	}
 
@@ -97,7 +97,7 @@ class SW_Availability {
 	public static function slots( array $svc, $date, $staff = 0, $qty = 1, array $opts = array() ) {
 		$staff_mode = ! empty( $opts['staff_mode'] );
 		$ignore     = (int) ( $opts['ignore'] ?? 0 );
-		if ( ! $staff_mode && ( $date < SW_DB::today() || $date > self::latest( $svc ) ) ) {
+		if ( ! $staff_mode && ( $date < Slotdesk_DB::today() || $date > self::latest( $svc ) ) ) {
 			return array();
 		}
 		$people = self::staff_for( $svc );
@@ -105,19 +105,19 @@ class SW_Availability {
 			$people = in_array( (int) $staff, $people, true ) ? array( (int) $staff ) : array();
 		}
 		$earliest = $staff_mode ? '' : self::earliest( $svc );
-		$step     = $svc['step'] ? $svc['step'] : (int) SW_Settings::get( 'step' );
+		$step     = $svc['step'] ? $svc['step'] : (int) Slotdesk_Settings::get( 'step' );
 		$dur      = $svc['duration'];
 		$by_time  = array();
 
 		foreach ( $people as $sid ) {
-			$working = SW_Schedule::working( $sid, $date, $svc['id'] );
+			$working = Slotdesk_Schedule::working( $sid, $date, $svc['id'] );
 			if ( ! $working ) {
 				continue;
 			}
 			list( $busy, $groups ) = self::busy( $svc, $sid, $date, $ignore );
 			foreach ( $working as $period ) {
 				for ( $t = $period[0]; $t + $dur <= $period[1]; $t += $step ) {
-					$start = $date . ' ' . SW_DB::hm( $t ) . ':00';
+					$start = $date . ' ' . Slotdesk_DB::hm( $t ) . ':00';
 					if ( $earliest && $start < $earliest ) {
 						continue;
 					}
@@ -137,7 +137,7 @@ class SW_Availability {
 					if ( $left < $qty ) {
 						continue;
 					}
-					$key = SW_DB::hm( $t );
+					$key = Slotdesk_DB::hm( $t );
 					if ( ! isset( $by_time[ $key ] ) ) {
 						$by_time[ $key ] = array(
 							'time'  => $key,
@@ -167,9 +167,9 @@ class SW_Availability {
 	 */
 	private static function busy( array $svc, $sid, $date, $ignore ) {
 		$day_start = $date . ' 00:00:00';
-		$day_end   = SW_DB::add_days( $date, 1 ) . ' 00:00:00';
+		$day_end   = Slotdesk_DB::add_days( $date, 1 ) . ' 00:00:00';
 		$where     = $sid ? 'staff_id = %d' : 'staff_id = 0 AND service_id = %d';
-		$rows      = SW_DB::rows(
+		$rows      = Slotdesk_DB::rows(
 			"SELECT id, service_id, start_at, end_at, buffer_before, buffer_after, quantity FROM {bookings}
 			WHERE $where AND start_at < %s AND end_at > %s AND id <> %d AND type = 'appointment' AND " . self::active_sql(),
 			array( $sid ? $sid : $svc['id'], $day_end, $day_start, $ignore )
@@ -187,7 +187,7 @@ class SW_Availability {
 		}
 		if ( $sid ) {
 			// Sessions this person leads (classes, tours) block their time too.
-			$sessions = SW_DB::rows( "SELECT start_at, end_at FROM {sessions} WHERE staff_id = %d AND status = 'active' AND start_at < %s AND end_at > %s", array( $sid, $day_end, $day_start ) );
+			$sessions = Slotdesk_DB::rows( "SELECT start_at, end_at FROM {sessions} WHERE staff_id = %d AND status = 'active' AND start_at < %s AND end_at > %s", array( $sid, $day_end, $day_start ) );
 			foreach ( $sessions as $s ) {
 				$blocks[] = array( $min( $s['start_at'] ), $min( $s['end_at'] ), 0, -1 );
 			}
@@ -207,7 +207,7 @@ class SW_Availability {
 			return (int) ( $candidates[0] ?? 0 );
 		}
 		$counts = array();
-		foreach ( SW_DB::rows( "SELECT staff_id, COUNT(*) AS n FROM {bookings} WHERE staff_id IN (" . SW_DB::in( $candidates ) . ") AND start_at >= %s AND start_at < %s AND " . self::active_sql() . ' GROUP BY staff_id', array_merge( $candidates, array( $date . ' 00:00:00', SW_DB::add_days( $date, 1 ) . ' 00:00:00' ) ) ) as $r ) {
+		foreach ( Slotdesk_DB::rows( "SELECT staff_id, COUNT(*) AS n FROM {bookings} WHERE staff_id IN (" . Slotdesk_DB::in( $candidates ) . ") AND start_at >= %s AND start_at < %s AND " . self::active_sql() . ' GROUP BY staff_id', array_merge( $candidates, array( $date . ' 00:00:00', Slotdesk_DB::add_days( $date, 1 ) . ' 00:00:00' ) ) ) as $r ) {
 			$counts[ (int) $r['staff_id'] ] = (int) $r['n'];
 		}
 		usort( $candidates, fn( $a, $b ) => ( ( $counts[ $a ] ?? 0 ) <=> ( $counts[ $b ] ?? 0 ) ) ?: $a <=> $b );
@@ -229,16 +229,16 @@ class SW_Availability {
 	 * @return array
 	 */
 	public static function sessions( array $svc, $from, $to, $staff_mode = false, $ignore = 0 ) {
-		$rows = SW_DB::rows(
+		$rows = Slotdesk_DB::rows(
 			"SELECT * FROM {sessions} WHERE service_id = %d AND start_at >= %s AND start_at < %s" . ( $staff_mode ? '' : " AND status = 'active'" ) . ' ORDER BY start_at ASC',
-			array( $svc['id'], $from . ' 00:00:00', SW_DB::add_days( $to, 1 ) . ' 00:00:00' )
+			array( $svc['id'], $from . ' 00:00:00', Slotdesk_DB::add_days( $to, 1 ) . ' 00:00:00' )
 		);
 		if ( ! $rows ) {
 			return array();
 		}
 		$ids  = array_map( 'intval', array_column( $rows, 'id' ) );
 		$used = array();
-		foreach ( SW_DB::rows( 'SELECT session_id, SUM(quantity) AS seats FROM {bookings} WHERE session_id IN (' . SW_DB::in( $ids ) . ') AND id <> %d AND ' . self::active_sql() . ' GROUP BY session_id', array_merge( $ids, array( (int) $ignore ) ) ) as $r ) {
+		foreach ( Slotdesk_DB::rows( 'SELECT session_id, SUM(quantity) AS seats FROM {bookings} WHERE session_id IN (' . Slotdesk_DB::in( $ids ) . ') AND id <> %d AND ' . self::active_sql() . ' GROUP BY session_id', array_merge( $ids, array( (int) $ignore ) ) ) as $r ) {
 			$used[ (int) $r['session_id'] ] = (int) $r['seats'];
 		}
 		$earliest = self::earliest( $svc );
@@ -246,7 +246,7 @@ class SW_Availability {
 		$out      = array();
 		foreach ( $rows as $r ) {
 			$date = substr( $r['start_at'], 0, 10 );
-			if ( ! $staff_mode && ( $r['start_at'] < $earliest || $date > $latest || SW_Schedule::closed_all_day( $svc['id'], $date ) ) ) {
+			if ( ! $staff_mode && ( $r['start_at'] < $earliest || $date > $latest || Slotdesk_Schedule::closed_all_day( $svc['id'], $date ) ) ) {
 				continue;
 			}
 			$out[] = self::format_session( $r, $used[ (int) $r['id'] ] ?? 0 );
@@ -289,15 +289,15 @@ class SW_Availability {
 	 * @return array|WP_Error Session with "left".
 	 */
 	public static function session_left( array $svc, $session_id, $staff_mode = false, $ignore = 0 ) {
-		$r = SW_DB::find( 'sessions', (int) $session_id );
+		$r = Slotdesk_DB::find( 'sessions', (int) $session_id );
 		if ( ! $r || (int) $r['service_id'] !== $svc['id'] || ( 'active' !== $r['status'] && ! $staff_mode ) ) {
-			return new WP_Error( 'sw_session', __( 'Please choose a date for this event.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_session', __( 'Please choose a date for this event.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$date = substr( $r['start_at'], 0, 10 );
-		if ( ! $staff_mode && ( $r['start_at'] < self::earliest( $svc ) || $date > self::latest( $svc ) || SW_Schedule::closed_all_day( $svc['id'], $date ) ) ) {
-			return new WP_Error( 'sw_late', __( 'This date can no longer be booked online.', 'slotwise' ), array( 'status' => 400 ) );
+		if ( ! $staff_mode && ( $r['start_at'] < self::earliest( $svc ) || $date > self::latest( $svc ) || Slotdesk_Schedule::closed_all_day( $svc['id'], $date ) ) ) {
+			return new WP_Error( 'sw_late', __( 'This date can no longer be booked online.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$used = (int) SW_DB::value( 'SELECT COALESCE(SUM(quantity),0) FROM {bookings} WHERE session_id = %d AND id <> %d AND ' . self::active_sql(), array( $r['id'], $ignore ) );
+		$used = (int) Slotdesk_DB::value( 'SELECT COALESCE(SUM(quantity),0) FROM {bookings} WHERE session_id = %d AND id <> %d AND ' . self::active_sql(), array( $r['id'], $ignore ) );
 		return self::format_session( $r, $used );
 	}
 
@@ -315,19 +315,19 @@ class SW_Availability {
 	 * @return array [ 'Y-m-d' => [ left, closed ] ]
 	 */
 	public static function units( array $svc, $from, $to, $ignore = 0 ) {
-		$rows = SW_DB::rows(
+		$rows = Slotdesk_DB::rows(
 			'SELECT start_at, end_at, quantity FROM {bookings} WHERE service_id = %d AND id <> %d AND start_at < %s AND end_at > %s AND ' . self::active_sql(),
-			array( $svc['id'], $ignore, SW_DB::add_days( $to, 1 ) . ' 00:00:00', $from . ' 00:00:00' )
+			array( $svc['id'], $ignore, Slotdesk_DB::add_days( $to, 1 ) . ' 00:00:00', $from . ' 00:00:00' )
 		);
 		$out = array();
-		for ( $d = $from; $d <= $to; $d = SW_DB::add_days( $d, 1 ) ) {
+		for ( $d = $from; $d <= $to; $d = Slotdesk_DB::add_days( $d, 1 ) ) {
 			$used = 0;
 			foreach ( $rows as $r ) {
 				if ( substr( $r['start_at'], 0, 10 ) <= $d && $d < self::rental_end_date( $r['end_at'] ) ) {
 					$used += (int) $r['quantity'];
 				}
 			}
-			$out[ $d ] = array( max( 0, $svc['capacity'] - $used ), SW_Schedule::closed_all_day( $svc['id'], $d ) );
+			$out[ $d ] = array( max( 0, $svc['capacity'] - $used ), Slotdesk_Schedule::closed_all_day( $svc['id'], $d ) );
 		}
 		return $out;
 	}
@@ -357,41 +357,41 @@ class SW_Availability {
 	 */
 	public static function check_stay( array $svc, $from, $until, $qty, $staff_mode = false, $ignore = 0 ) {
 		$r      = $svc['rental'];
-		$nights = SW_DB::nights( $from, $until );
+		$nights = Slotdesk_DB::nights( $from, $until );
 		if ( $nights < 1 ) {
-			return new WP_Error( 'sw_dates', __( 'Please choose your dates.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_dates', __( 'Please choose your dates.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		if ( ! $staff_mode ) {
 			$unit = 'day' === $r['unit'];
 			if ( $nights < $r['minNights'] ) {
 				/* translators: %d: number */
-				return new WP_Error( 'sw_min', sprintf( $unit ? _n( 'The minimum is %d day.', 'The minimum is %d days.', $r['minNights'], 'slotwise' ) : _n( 'The minimum stay is %d night.', 'The minimum stay is %d nights.', $r['minNights'], 'slotwise' ), $r['minNights'] ), array( 'status' => 400 ) );
+				return new WP_Error( 'sw_min', sprintf( $unit ? _n( 'The minimum is %d day.', 'The minimum is %d days.', $r['minNights'], 'slotdesk' ) : _n( 'The minimum stay is %d night.', 'The minimum stay is %d nights.', $r['minNights'], 'slotdesk' ), $r['minNights'] ), array( 'status' => 400 ) );
 			}
 			if ( $nights > $r['maxNights'] ) {
 				/* translators: %d: number */
-				return new WP_Error( 'sw_max', sprintf( $unit ? __( 'The maximum is %d days.', 'slotwise' ) : __( 'The maximum stay is %d nights.', 'slotwise' ), $r['maxNights'] ), array( 'status' => 400 ) );
+				return new WP_Error( 'sw_max', sprintf( $unit ? __( 'The maximum is %d days.', 'slotdesk' ) : __( 'The maximum stay is %d nights.', 'slotdesk' ), $r['maxNights'] ), array( 'status' => 400 ) );
 			}
 			$earliest = self::earliest( $svc );
 			$too_soon = $unit ? $from < substr( $earliest, 0, 10 ) : $from . ' ' . $r['checkIn'] . ':00' < $earliest;
-			if ( $from < SW_DB::today() || $too_soon || $from > self::latest( $svc ) ) {
-				return new WP_Error( 'sw_late', __( 'These dates can no longer be booked online.', 'slotwise' ), array( 'status' => 400 ) );
+			if ( $from < Slotdesk_DB::today() || $too_soon || $from > self::latest( $svc ) ) {
+				return new WP_Error( 'sw_late', __( 'These dates can no longer be booked online.', 'slotdesk' ), array( 'status' => 400 ) );
 			}
-			if ( ! in_array( SW_DB::weekday( $from ), $r['checkInDays'], true ) ) {
-				return new WP_Error( 'sw_checkin', __( 'Arrival is not possible on that day of the week.', 'slotwise' ), array( 'status' => 400 ) );
+			if ( ! in_array( Slotdesk_DB::weekday( $from ), $r['checkInDays'], true ) ) {
+				return new WP_Error( 'sw_checkin', __( 'Arrival is not possible on that day of the week.', 'slotdesk' ), array( 'status' => 400 ) );
 			}
 		}
-		foreach ( self::units( $svc, $from, SW_DB::add_days( $until, -1 ), $ignore ) as $d => $u ) {
+		foreach ( self::units( $svc, $from, Slotdesk_DB::add_days( $until, -1 ), $ignore ) as $d => $u ) {
 			if ( $u[1] && ! $staff_mode ) {
-				return new WP_Error( 'sw_closed', __( 'Some of these dates are not available.', 'slotwise' ), array( 'status' => 409 ) );
+				return new WP_Error( 'sw_closed', __( 'Some of these dates are not available.', 'slotdesk' ), array( 'status' => 409 ) );
 			}
 			if ( $u[0] < $qty ) {
 				return new WP_Error(
 					'sw_full',
 					$u[0] > 0
 						/* translators: 1: units left, 2: date */
-						? sprintf( _n( 'Only %1$d left on %2$s.', 'Only %1$d left on %2$s.', $u[0], 'slotwise' ), $u[0], $d )
+						? sprintf( _n( 'Only %1$d left on %2$s.', 'Only %1$d left on %2$s.', $u[0], 'slotdesk' ), $u[0], $d )
 						/* translators: %s: date */
-						: sprintf( __( 'Fully booked on %s. Please choose other dates.', 'slotwise' ), $d ),
+						: sprintf( __( 'Fully booked on %s. Please choose other dates.', 'slotdesk' ), $d ),
 					array( 'status' => 409, 'date' => $d, 'left' => $u[0] )
 				);
 			}
@@ -416,7 +416,7 @@ class SW_Availability {
 	public static function month( array $svc, $month, $staff = 0, $qty = 1, $ignore = 0 ) {
 		$first = $month . '-01';
 		$last  = gmdate( 'Y-m-t', strtotime( $first . ' 12:00:00 UTC' ) );
-		$today = SW_DB::today();
+		$today = Slotdesk_DB::today();
 		$max   = self::latest( $svc );
 		$days  = array();
 
@@ -425,7 +425,7 @@ class SW_Availability {
 			foreach ( self::sessions( $svc, $first, $last, false, $ignore ) as $s ) {
 				$by_day[ $s['date'] ][] = $s;
 			}
-			for ( $d = $first; $d <= $last; $d = SW_DB::add_days( $d, 1 ) ) {
+			for ( $d = $first; $d <= $last; $d = Slotdesk_DB::add_days( $d, 1 ) ) {
 				$list   = $by_day[ $d ] ?? array();
 				$open   = array_filter( $list, fn( $s ) => $s['left'] >= $qty );
 				$days[] = array(
@@ -446,16 +446,16 @@ class SW_Availability {
 					'date'     => $d,
 					'status'   => ! $bookable ? 'unavailable' : ( $u[1] ? 'closed' : ( $u[0] >= $qty ? 'open' : 'full' ) ),
 					'left'     => $u[0],
-					'checkIn'  => $bookable && ! $u[1] && $u[0] >= $qty && in_array( SW_DB::weekday( $d ), $r['checkInDays'], true ),
+					'checkIn'  => $bookable && ! $u[1] && $u[0] >= $qty && in_array( Slotdesk_DB::weekday( $d ), $r['checkInDays'], true ),
 				);
 			}
 			return $days;
 		}
 
-		for ( $d = $first; $d <= $last; $d = SW_DB::add_days( $d, 1 ) ) {
+		for ( $d = $first; $d <= $last; $d = Slotdesk_DB::add_days( $d, 1 ) ) {
 			$status = 'unavailable';
 			if ( $d >= $today && $d <= $max ) {
-				if ( SW_Schedule::closed_all_day( $svc['id'], $d ) ) {
+				if ( Slotdesk_Schedule::closed_all_day( $svc['id'], $d ) ) {
 					$status = 'closed';
 				} else {
 					$slots  = self::slots( $svc, $d, $staff, $qty, array( 'ignore' => $ignore ) );
@@ -480,7 +480,7 @@ class SW_Availability {
 	 */
 	private static function has_hours( array $svc, $date, $staff ) {
 		foreach ( $staff ? array( $staff ) : self::staff_for( $svc ) as $sid ) {
-			if ( SW_Schedule::working( $sid, $date, $svc['id'] ) ) {
+			if ( Slotdesk_Schedule::working( $sid, $date, $svc['id'] ) ) {
 				return true;
 			}
 		}

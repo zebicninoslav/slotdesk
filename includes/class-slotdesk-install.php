@@ -5,7 +5,7 @@
  * Dates and times are stored in the site's time zone ("2027-05-01 09:30:00"),
  * which is how people think about opening hours and appointments.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -13,9 +13,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Install.
  */
-class SW_Install {
+class Slotdesk_Install {
 
-	const CAP = 'manage_slotwise';
+	const CAP = 'manage_slotdesk';
 
 	/**
 	 * Activation.
@@ -26,17 +26,17 @@ class SW_Install {
 		if ( $role ) {
 			$role->add_cap( self::CAP );
 		}
-		if ( ! SW_Schedule::week( 'business', 0 ) ) {
+		if ( ! Slotdesk_Schedule::week( 'business', 0 ) ) {
 			// Monday to Friday 9–17 with a lunch break, Saturday 9–13.
 			$week = array();
 			foreach ( array( 1, 2, 3, 4, 5 ) as $d ) {
 				$week[ $d ] = array( array( '09:00', '12:00' ), array( '13:00', '17:00' ) );
 			}
 			$week[6] = array( array( '09:00', '13:00' ) );
-			SW_Schedule::save_week( 'business', 0, $week );
+			Slotdesk_Schedule::save_week( 'business', 0, $week );
 		}
-		SW_Frontend::create_page();
-		SW_Frontend::create_account_page();
+		Slotdesk_Frontend::create_page();
+		Slotdesk_Frontend::create_account_page();
 		self::schedule();
 	}
 
@@ -44,9 +44,9 @@ class SW_Install {
 	 * Background jobs: releasing unpaid places, reminders and waiting lists.
 	 */
 	public static function schedule() {
-		foreach ( array( 'slotwise_release_holds', 'slotwise_reminders' ) as $hook ) {
+		foreach ( array( 'slotdesk_release_holds', 'slotdesk_reminders' ) as $hook ) {
 			if ( ! wp_next_scheduled( $hook ) ) {
-				wp_schedule_event( time() + 300, 'slotwise_five_minutes', $hook );
+				wp_schedule_event( time() + 300, 'slotdesk_five_minutes', $hook );
 			}
 		}
 	}
@@ -55,8 +55,8 @@ class SW_Install {
 	 * Deactivation: stop the clean-up job.
 	 */
 	public static function deactivate() {
-		wp_clear_scheduled_hook( 'slotwise_release_holds' );
-		wp_clear_scheduled_hook( 'slotwise_reminders' );
+		wp_clear_scheduled_hook( 'slotdesk_release_holds' );
+		wp_clear_scheduled_hook( 'slotdesk_reminders' );
 	}
 
 	/**
@@ -66,9 +66,9 @@ class SW_Install {
 	 * @return array
 	 */
 	public static function schedules( $schedules ) {
-		$schedules['slotwise_five_minutes'] = array(
+		$schedules['slotdesk_five_minutes'] = array(
 			'interval' => 300,
-			'display'  => __( 'Every five minutes', 'slotwise' ),
+			'display'  => __( 'Every five minutes', 'slotdesk' ),
 		);
 		return $schedules;
 	}
@@ -77,9 +77,9 @@ class SW_Install {
 	 * Table changes after an update.
 	 */
 	public static function maybe_upgrade() {
-		if ( get_option( 'slotwise_db_version' ) !== SLOTWISE_DB_VERSION ) {
+		if ( get_option( 'slotdesk_db_version' ) !== SLOTDESK_DB_VERSION ) {
 			self::create_tables();
-			SW_Frontend::create_account_page();
+			Slotdesk_Frontend::create_account_page();
 			if ( function_exists( 'wp_next_scheduled' ) ) {
 				self::schedule();
 			}
@@ -93,7 +93,7 @@ class SW_Install {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		$c = $wpdb->get_charset_collate();
-		$t = array( 'SW_DB', 't' );
+		$t = array( 'Slotdesk_DB', 't' );
 
 		$sql = array(
 			'CREATE TABLE ' . $t( 'services' ) . " (
@@ -315,6 +315,6 @@ class SW_Install {
 		foreach ( $sql as $q ) {
 			dbDelta( $q );
 		}
-		update_option( 'slotwise_db_version', SLOTWISE_DB_VERSION );
+		update_option( 'slotdesk_db_version', SLOTDESK_DB_VERSION );
 	}
 }

@@ -3,7 +3,7 @@
  * Small database helpers shared by every class. All values go through
  * $wpdb->prepare or $wpdb's insert/update/delete.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * DB helpers.
  */
-class SW_DB {
+class Slotdesk_DB {
 
 	const TABLES = array( 'services', 'categories', 'locations', 'staff', 'service_staff', 'schedules', 'time_off', 'sessions', 'customers', 'bookings', 'coupons', 'price_rules', 'messages', 'waitlist' );
 

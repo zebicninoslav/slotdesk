@@ -10,7 +10,7 @@ import { WeekEditor, TimeOff } from './Hours';
 const summary = ( week ) => {
 	const days = WEEKDAYS().filter( ( [ d ] ) => week[ d ] && week[ d ].length );
 	if ( ! days.length ) {
-		return __( 'No working days', 'slotwise' );
+		return __( 'No working days', 'slotdesk' );
 	}
 	return days.map( ( [ d, l ] ) => `${ l.slice( 0, 3 ) } ${ week[ d ].map( ( r ) => `${ time( r[ 0 ] ) }–${ time( r[ 1 ] ) }` ).join( ', ' ) }` ).join( ' · ' );
 };
@@ -25,13 +25,13 @@ export function StaffList( { ctx } ) {
 	}
 	return (
 		<div className="sw-stack">
-			<PageHead title={ __( 'Staff', 'slotwise' ) } subtitle={ __( 'People customers can book, with their hours and time off.', 'slotwise' ) }>
-				<Button onClick={ () => go( 'staff/new' ) }>+ { __( 'Add staff member', 'slotwise' ) }</Button>
+			<PageHead title={ __( 'Staff', 'slotdesk' ) } subtitle={ __( 'People customers can book, with their hours and time off.', 'slotdesk' ) }>
+				<Button onClick={ () => go( 'staff/new' ) }>+ { __( 'Add staff member', 'slotdesk' ) }</Button>
 			</PageHead>
 			{ ! data.length && (
 				<div className="sw-empty sw-card">
-					<p>{ __( 'Working alone? You can skip this: services without staff use your business hours.', 'slotwise' ) }</p>
-					<Button onClick={ () => go( 'staff/new' ) }>{ __( 'Add staff member', 'slotwise' ) }</Button>
+					<p>{ __( 'Working alone? You can skip this: services without staff use your business hours.', 'slotdesk' ) }</p>
+					<Button onClick={ () => go( 'staff/new' ) }>{ __( 'Add staff member', 'slotdesk' ) }</Button>
 				</div>
 			) }
 			<div className="sw-staff-grid">
@@ -42,8 +42,8 @@ export function StaffList( { ctx } ) {
 							<strong>{ p.name }</strong>
 							<span className="sw-muted sw-sub">{ p.email || p.phone || '—' }</span>
 							<span className="sw-muted sw-sub">
-								{ sprintf( _n( '%d service', '%d services', p.services.length, 'slotwise' ), p.services.length ) }
-								{ p.status !== 'active' && ' · ' + __( 'inactive', 'slotwise' ) }
+								{ sprintf( _n( '%d service', '%d services', p.services.length, 'slotdesk' ), p.services.length ) }
+								{ p.status !== 'active' && ' · ' + __( 'inactive', 'slotdesk' ) }
 							</span>
 						</span>
 					</a>
@@ -88,7 +88,7 @@ export function StaffEditor( { id, ctx } ) {
 		delete body.timeOff;
 		( isNew ? post( '/admin/staff', body ) : put( '/admin/staff/' + p.id, body ) )
 			.then( ( saved ) => {
-				ctx.toast( __( 'Saved.', 'slotwise' ) );
+				ctx.toast( __( 'Saved.', 'slotdesk' ) );
 				ctx.reloadMeta();
 				isNew ? go( 'staff/' + saved.id ) : setP( saved );
 			} )
@@ -98,7 +98,7 @@ export function StaffEditor( { id, ctx } ) {
 	const remove = () =>
 		del( '/admin/staff/' + p.id )
 			.then( ( r ) => {
-				ctx.toast( r.deleted ? __( 'Removed.', 'slotwise' ) : __( 'This person has bookings, so they were set inactive instead.', 'slotwise' ) );
+				ctx.toast( r.deleted ? __( 'Removed.', 'slotdesk' ) : __( 'This person has bookings, so they were set inactive instead.', 'slotdesk' ) );
 				ctx.reloadMeta();
 				go( 'staff' );
 			} )
@@ -107,36 +107,36 @@ export function StaffEditor( { id, ctx } ) {
 	return (
 		<div className="sw-stack">
 			<a className="sw-back-link" href="#/staff">
-				← { __( 'Staff', 'slotwise' ) }
+				← { __( 'Staff', 'slotdesk' ) }
 			</a>
-			<PageHead title={ isNew ? __( 'New staff member', 'slotwise' ) : p.name }>
+			<PageHead title={ isNew ? __( 'New staff member', 'slotdesk' ) : p.name }>
 				{ ! isNew && (
 					<Button variant="danger" onClick={ () => setConfirmDelete( true ) }>
-						{ __( 'Remove', 'slotwise' ) }
+						{ __( 'Remove', 'slotdesk' ) }
 					</Button>
 				) }
 				<Button onClick={ save } busy={ busy }>
-					{ isNew ? __( 'Add staff member', 'slotwise' ) : __( 'Save changes', 'slotwise' ) }
+					{ isNew ? __( 'Add staff member', 'slotdesk' ) : __( 'Save changes', 'slotdesk' ) }
 				</Button>
 			</PageHead>
 			{ error && <ErrorBox message={ error } /> }
 			<div className="sw-two-col">
 				<div className="sw-stack">
 					<section className="sw-card sw-form-card">
-						<h3 className="sw-card__title">{ __( 'Profile', 'slotwise' ) }</h3>
+						<h3 className="sw-card__title">{ __( 'Profile', 'slotdesk' ) }</h3>
 						<div className="sw-form-grid">
-							<Field label={ __( 'Name', 'slotwise' ) }>{ ( fid ) => <input id={ fid } className="sw-input" required value={ p.name } onChange={ ( e ) => set( { name: e.target.value } ) } /> }</Field>
-							<Field label={ __( 'Colour', 'slotwise' ) }>{ ( fid ) => <input id={ fid } className="sw-input sw-input--color" type="color" value={ p.color } onChange={ ( e ) => set( { color: e.target.value } ) } /> }</Field>
-							<Field label={ __( 'Email', 'slotwise' ) } hint={ __( 'Gets an email for each new booking.', 'slotwise' ) }>{ ( fid ) => <input id={ fid } className="sw-input" type="email" value={ p.email } onChange={ ( e ) => set( { email: e.target.value } ) } /> }</Field>
-							<Field label={ __( 'Phone', 'slotwise' ) }>{ ( fid ) => <input id={ fid } className="sw-input" type="tel" value={ p.phone } onChange={ ( e ) => set( { phone: e.target.value } ) } /> }</Field>
+							<Field label={ __( 'Name', 'slotdesk' ) }>{ ( fid ) => <input id={ fid } className="sw-input" required value={ p.name } onChange={ ( e ) => set( { name: e.target.value } ) } /> }</Field>
+							<Field label={ __( 'Colour', 'slotdesk' ) }>{ ( fid ) => <input id={ fid } className="sw-input sw-input--color" type="color" value={ p.color } onChange={ ( e ) => set( { color: e.target.value } ) } /> }</Field>
+							<Field label={ __( 'Email', 'slotdesk' ) } hint={ __( 'Gets an email for each new booking.', 'slotdesk' ) }>{ ( fid ) => <input id={ fid } className="sw-input" type="email" value={ p.email } onChange={ ( e ) => set( { email: e.target.value } ) } /> }</Field>
+							<Field label={ __( 'Phone', 'slotdesk' ) }>{ ( fid ) => <input id={ fid } className="sw-input" type="tel" value={ p.phone } onChange={ ( e ) => set( { phone: e.target.value } ) } /> }</Field>
 						</div>
-						<Field label={ __( 'Short bio', 'slotwise' ) } hint={ __( 'Shown when customers choose who they want.', 'slotwise' ) }>{ ( fid ) => <input id={ fid } className="sw-input" value={ p.bio } onChange={ ( e ) => set( { bio: e.target.value } ) } /> }</Field>
-						<Field label={ __( 'Photo', 'slotwise' ) }>{ () => <ImagePicker imageId={ p.imageId } image={ p.image } onChange={ ( v ) => set( { imageId: v } ) } /> }</Field>
-						<Toggle checked={ p.status === 'active' } onChange={ ( on ) => set( { status: on ? 'active' : 'inactive' } ) } label={ __( 'Active', 'slotwise' ) } hint={ __( 'Inactive people can not be booked.', 'slotwise' ) } />
+						<Field label={ __( 'Short bio', 'slotdesk' ) } hint={ __( 'Shown when customers choose who they want.', 'slotdesk' ) }>{ ( fid ) => <input id={ fid } className="sw-input" value={ p.bio } onChange={ ( e ) => set( { bio: e.target.value } ) } /> }</Field>
+						<Field label={ __( 'Photo', 'slotdesk' ) }>{ () => <ImagePicker imageId={ p.imageId } image={ p.image } onChange={ ( v ) => set( { imageId: v } ) } /> }</Field>
+						<Toggle checked={ p.status === 'active' } onChange={ ( on ) => set( { status: on ? 'active' : 'inactive' } ) } label={ __( 'Active', 'slotdesk' ) } hint={ __( 'Inactive people can not be booked.', 'slotdesk' ) } />
 					</section>
 					<section className="sw-card sw-form-card">
-						<h3 className="sw-card__title">{ __( 'Services', 'slotwise' ) }</h3>
-						{ ! services.length && <p className="sw-muted">{ __( 'No appointment services yet.', 'slotwise' ) }</p> }
+						<h3 className="sw-card__title">{ __( 'Services', 'slotdesk' ) }</h3>
+						{ ! services.length && <p className="sw-muted">{ __( 'No appointment services yet.', 'slotdesk' ) }</p> }
 						<div className="sw-pick-list">
 							{ services.map( ( s ) => (
 								<label key={ s.id } className="sw-pick">
@@ -150,18 +150,18 @@ export function StaffEditor( { id, ctx } ) {
 				</div>
 				<div className="sw-stack">
 					<section className="sw-card sw-form-card">
-						<h3 className="sw-card__title">{ __( 'Working hours', 'slotwise' ) }</h3>
+						<h3 className="sw-card__title">{ __( 'Working hours', 'slotdesk' ) }</h3>
 						<Toggle
 							checked={ p.ownHours }
 							onChange={ ( on ) => set( { ownHours: on, schedule: on ? p.schedule : business } ) }
-							label={ __( 'Own working hours', 'slotwise' ) }
-							hint={ p.ownHours ? '' : sprintf( __( 'Uses business hours: %s', 'slotwise' ), summary( business ) ) }
+							label={ __( 'Own working hours', 'slotdesk' ) }
+							hint={ p.ownHours ? '' : sprintf( __( 'Uses business hours: %s', 'slotdesk' ), summary( business ) ) }
 						/>
 						{ p.ownHours && <WeekEditor week={ p.schedule || {} } onChange={ ( w ) => set( { schedule: w } ) } /> }
 					</section>
 					{ ! isNew && (
 						<section className="sw-card sw-form-card">
-							<h3 className="sw-card__title">{ __( 'Time off', 'slotwise' ) }</h3>
+							<h3 className="sw-card__title">{ __( 'Time off', 'slotdesk' ) }</h3>
 							<TimeOff list={ p.timeOff } owner={ { staffId: p.id } } onChange={ () => get( '/admin/staff/' + p.id ).then( ( x ) => set( { timeOff: x.timeOff } ) ) } toast={ ctx.toast } today={ ctx.today } />
 						</section>
 					) }
@@ -169,20 +169,20 @@ export function StaffEditor( { id, ctx } ) {
 			</div>
 			{ confirmDelete && (
 				<Dialog
-					title={ sprintf( __( 'Remove %s?', 'slotwise' ), p.name ) }
+					title={ sprintf( __( 'Remove %s?', 'slotdesk' ), p.name ) }
 					onClose={ () => setConfirmDelete( false ) }
 					footer={
 						<>
 							<Button variant="secondary" onClick={ () => setConfirmDelete( false ) }>
-								{ __( 'Keep', 'slotwise' ) }
+								{ __( 'Keep', 'slotdesk' ) }
 							</Button>
 							<Button variant="danger" onClick={ remove }>
-								{ __( 'Remove', 'slotwise' ) }
+								{ __( 'Remove', 'slotdesk' ) }
 							</Button>
 						</>
 					}
 				>
-					<p>{ __( 'People with bookings are set inactive instead, so past bookings keep their name.', 'slotwise' ) }</p>
+					<p>{ __( 'People with bookings are set inactive instead, so past bookings keep their name.', 'slotdesk' ) }</p>
 				</Dialog>
 			) }
 		</div>

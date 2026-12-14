@@ -8,7 +8,7 @@
  * saving, counting only earlier bookings: if two people take the last place
  * at the same moment, the second one gets a clear "just taken" answer.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Bookings.
  */
-class SW_Bookings {
+class Slotdesk_Bookings {
 
 	const STATUSES = array( 'pending', 'approved', 'cancelled', 'rejected', 'no_show' );
 	const ACTIVE   = array( 'pending', 'approved' );
@@ -30,15 +30,15 @@ class SW_Bookings {
 	 * @return array|WP_Error Raw row.
 	 */
 	public static function create( array $in, $staff_mode = false ) {
-		$svc = SW_Catalog::service( (int) ( $in['serviceId'] ?? 0 ), ! $staff_mode );
+		$svc = Slotdesk_Catalog::service( (int) ( $in['serviceId'] ?? 0 ), ! $staff_mode );
 		if ( ! $svc ) {
-			return new WP_Error( 'sw_service', __( 'Please choose a service.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_service', __( 'Please choose a service.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$customer = self::customer_input( $in, $staff_mode );
 		if ( is_wp_error( $customer ) ) {
 			return $customer;
 		}
-		$answers = SW_Settings::answers( $svc['id'], (array) ( $in['fields'] ?? array() ) );
+		$answers = Slotdesk_Settings::answers( $svc['id'], (array) ( $in['fields'] ?? array() ) );
 		if ( is_wp_error( $answers ) && ! $staff_mode ) {
 			return $answers;
 		}
@@ -47,12 +47,12 @@ class SW_Bookings {
 			return $plan;
 		}
 
-		$quote = SW_Pricing::quote( $svc, $plan, self::extras_input( $in['extras'] ?? array() ), (string) ( $in['coupon'] ?? '' ) );
+		$quote = Slotdesk_Pricing::quote( $svc, $plan, self::extras_input( $in['extras'] ?? array() ), (string) ( $in['coupon'] ?? '' ) );
 		if ( '' !== $quote['couponError'] ) {
 			return new WP_Error( 'sw_coupon', $quote['couponError'], array( 'status' => 400, 'field' => 'coupon' ) );
 		}
 
-		$approval = $svc['approval'] ? $svc['approval'] : SW_Settings::get( 'approval' );
+		$approval = $svc['approval'] ? $svc['approval'] : Slotdesk_Settings::get( 'approval' );
 		$status   = $staff_mode
 			? ( in_array( $in['status'] ?? '', self::ACTIVE, true ) ? $in['status'] : 'approved' )
 			: ( 'manual' === $approval ? 'pending' : 'approved' );
@@ -63,7 +63,7 @@ class SW_Bookings {
 			$status = 'pending';
 		}
 
-		$id = SW_DB::insert(
+		$id = Slotdesk_DB::insert(
 			'bookings',
 			$plan + array(
 				'price'          => $quote['total'],
@@ -74,37 +74,37 @@ class SW_Bookings {
 				'deposit'        => $quote['deposit'],
 				'payment_status' => $quote['total'] > 0 ? 'unpaid' : 'none',
 				'payment_method' => $pay_online ? 'woocommerce' : ( $quote['total'] > 0 ? 'on_site' : '' ),
-				'hold_until'     => $pay_online ? SW_DB::now( '+' . SW_Settings::get( 'holdMinutes' ) . ' minutes' ) : null,
+				'hold_until'     => $pay_online ? Slotdesk_DB::now( '+' . Slotdesk_Settings::get( 'holdMinutes' ) . ' minutes' ) : null,
 				'ref'           => self::new_ref(),
 				'token'         => wp_generate_password( 32, false ),
 				'service_id'    => $svc['id'],
 				'type'          => $svc['type'],
 				'customer_id'   => self::save_customer( $customer ),
 				'status'        => $status,
-				'currency'      => SW_Settings::get( 'currency' ),
+				'currency'      => Slotdesk_Settings::get( 'currency' ),
 				'fields'        => wp_json_encode( is_wp_error( $answers ) ? array() : $answers ),
 				'note'          => mb_substr( sanitize_textarea_field( (string) ( $in['note'] ?? '' ) ), 0, 2000 ),
 				'internal_note' => $staff_mode ? sanitize_textarea_field( (string) ( $in['internalNote'] ?? '' ) ) : '',
 				'source'        => $staff_mode ? 'admin' : 'online',
-				'created_at'    => SW_DB::now(),
-				'updated_at'    => SW_DB::now(),
+				'created_at'    => Slotdesk_DB::now(),
+				'updated_at'    => Slotdesk_DB::now(),
 			)
 		);
 		if ( ! $id ) {
-			return new WP_Error( 'sw_db', __( 'The booking could not be saved. Please try again.', 'slotwise' ), array( 'status' => 500 ) );
+			return new WP_Error( 'sw_db', __( 'The booking could not be saved. Please try again.', 'slotdesk' ), array( 'status' => 500 ) );
 		}
 
 		// Count again, now only against bookings that were saved before this one.
-		SW_Availability::$before = $id;
+		Slotdesk_Availability::$before = $id;
 		$again                   = self::resolve( $svc, self::request_from_plan( $svc, $plan, $in ), $staff_mode );
-		SW_Availability::$before = 0;
+		Slotdesk_Availability::$before = 0;
 		if ( is_wp_error( $again ) ) {
-			SW_DB::delete( 'bookings', array( 'id' => $id ) );
+			Slotdesk_DB::delete( 'bookings', array( 'id' => $id ) );
 			return self::just_taken( $svc );
 		}
 
-		$row = SW_DB::find( 'bookings', $id );
-		do_action( 'slotwise_booking_created', $row );
+		$row = Slotdesk_DB::find( 'bookings', $id );
+		do_action( 'slotdesk_booking_created', $row );
 		return $row;
 	}
 
@@ -122,7 +122,7 @@ class SW_Bookings {
 		$max = 'rental' === $svc['type'] ? $svc['capacity'] : ( $staff_mode ? $svc['capacity'] : $svc['maxPerBooking'] );
 		if ( $qty > $max ) {
 			/* translators: %d: maximum */
-			return new WP_Error( 'sw_quantity', sprintf( __( 'You can book at most %d at once.', 'slotwise' ), $max ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_quantity', sprintf( __( 'You can book at most %d at once.', 'slotdesk' ), $max ), array( 'status' => 400 ) );
 		}
 		$opts = array(
 			'staff_mode' => $staff_mode,
@@ -130,17 +130,17 @@ class SW_Bookings {
 		);
 
 		if ( 'appointment' === $svc['type'] ) {
-			$date = SW_DB::date( $in['date'] ?? '' );
-			$time = SW_DB::time( $in['time'] ?? '' );
+			$date = Slotdesk_DB::date( $in['date'] ?? '' );
+			$time = Slotdesk_DB::time( $in['time'] ?? '' );
 			if ( ! $date || ! $time ) {
-				return new WP_Error( 'sw_time', __( 'Please choose a date and time.', 'slotwise' ), array( 'status' => 400 ) );
+				return new WP_Error( 'sw_time', __( 'Please choose a date and time.', 'slotdesk' ), array( 'status' => 400 ) );
 			}
 			$staff = (int) ( $in['staffId'] ?? 0 );
-			$slot  = current( array_filter( SW_Availability::slots( $svc, $date, $staff, $qty, $opts ), fn( $s ) => $s['time'] === $time ) );
+			$slot  = current( array_filter( Slotdesk_Availability::slots( $svc, $date, $staff, $qty, $opts ), fn( $s ) => $s['time'] === $time ) );
 			if ( ! $slot ) {
 				return self::just_taken( $svc );
 			}
-			$staff = $staff ? $staff : SW_Availability::pick_staff( $slot['staff'], $date );
+			$staff = $staff ? $staff : Slotdesk_Availability::pick_staff( $slot['staff'], $date );
 			$start = $date . ' ' . $time . ':00';
 			$end   = ( new DateTimeImmutable( $start ) )->modify( '+' . $svc['duration'] . ' minutes' )->format( 'Y-m-d H:i:s' );
 			return array(
@@ -156,14 +156,14 @@ class SW_Bookings {
 		}
 
 		if ( 'event' === $svc['type'] ) {
-			$session = SW_Availability::session_left( $svc, (int) ( $in['sessionId'] ?? 0 ), $staff_mode, $ignore );
+			$session = Slotdesk_Availability::session_left( $svc, (int) ( $in['sessionId'] ?? 0 ), $staff_mode, $ignore );
 			if ( is_wp_error( $session ) ) {
 				return $session;
 			}
 			if ( $session['left'] < $qty ) {
 				return $session['left'] > 0
 					/* translators: %d: seats */
-					? new WP_Error( 'sw_full', sprintf( _n( 'Only %d seat is left.', 'Only %d seats are left.', $session['left'], 'slotwise' ), $session['left'] ), array( 'status' => 409, 'left' => $session['left'] ) )
+					? new WP_Error( 'sw_full', sprintf( _n( 'Only %d seat is left.', 'Only %d seats are left.', $session['left'], 'slotdesk' ), $session['left'] ), array( 'status' => 409, 'left' => $session['left'] ) )
 					: self::just_taken( $svc );
 			}
 			return array(
@@ -180,13 +180,13 @@ class SW_Bookings {
 
 		// Rental.
 		$r     = $svc['rental'];
-		$from  = SW_DB::date( $in['from'] ?? '' );
-		$to    = SW_DB::date( $in['to'] ?? '' );
-		$until = $to && 'day' === $r['unit'] ? SW_DB::add_days( $to, 1 ) : $to;
+		$from  = Slotdesk_DB::date( $in['from'] ?? '' );
+		$to    = Slotdesk_DB::date( $in['to'] ?? '' );
+		$until = $to && 'day' === $r['unit'] ? Slotdesk_DB::add_days( $to, 1 ) : $to;
 		if ( ! $from || ! $until || $until <= $from ) {
-			return new WP_Error( 'sw_dates', __( 'Please choose your dates.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_dates', __( 'Please choose your dates.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$ok = SW_Availability::check_stay( $svc, $from, $until, $qty, $staff_mode, $ignore );
+		$ok = Slotdesk_Availability::check_stay( $svc, $from, $until, $qty, $staff_mode, $ignore );
 		if ( is_wp_error( $ok ) ) {
 			return $ok;
 		}
@@ -222,7 +222,7 @@ class SW_Bookings {
 			'to'        => substr( $plan['end_at'], 0, 10 ),
 		);
 		if ( 'rental' === $svc['type'] && 'day' === $svc['rental']['unit'] ) {
-			$req['to'] = SW_DB::add_days( $req['to'], -1 );
+			$req['to'] = Slotdesk_DB::add_days( $req['to'], -1 );
 		}
 		return array_merge( $in, $req );
 	}
@@ -253,7 +253,7 @@ class SW_Bookings {
 	 */
 	public static function stored_extras( array $row ) {
 		$out = array();
-		foreach ( SW_DB::json( $row['extras'] ) as $e ) {
+		foreach ( Slotdesk_DB::json( $row['extras'] ) as $e ) {
 			$out[ $e['id'] ] = (int) $e['qty'];
 		}
 		return $out;
@@ -267,8 +267,8 @@ class SW_Bookings {
 	 */
 	private static function just_taken( array $svc ) {
 		$msg = 'rental' === $svc['type']
-			? __( 'Sorry, these dates were just booked. Please choose other dates.', 'slotwise' )
-			: __( 'Sorry, that time was just taken. Please pick another one.', 'slotwise' );
+			? __( 'Sorry, these dates were just booked. Please choose other dates.', 'slotdesk' )
+			: __( 'Sorry, that time was just taken. Please pick another one.', 'slotdesk' );
 		return new WP_Error( 'sw_taken', $msg, array( 'status' => 409 ) );
 	}
 
@@ -280,7 +280,7 @@ class SW_Bookings {
 	private static function new_ref() {
 		do {
 			$ref = 'SW-' . strtoupper( substr( str_shuffle( str_repeat( 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 2 ) ), 0, 6 ) );
-		} while ( SW_DB::value( 'SELECT id FROM {bookings} WHERE ref = %s', array( $ref ) ) );
+		} while ( Slotdesk_DB::value( 'SELECT id FROM {bookings} WHERE ref = %s', array( $ref ) ) );
 		return $ref;
 	}
 
@@ -298,34 +298,34 @@ class SW_Bookings {
 	 * @return array|WP_Error Row.
 	 */
 	public static function set_status( $id, $status, $by = 'staff' ) {
-		$row = SW_DB::find( 'bookings', (int) $id );
+		$row = Slotdesk_DB::find( 'bookings', (int) $id );
 		if ( ! $row ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		if ( ! in_array( $status, self::STATUSES, true ) ) {
-			return new WP_Error( 'sw_status', __( 'Unknown status.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_status', __( 'Unknown status.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		if ( $row['status'] === $status ) {
 			return $row;
 		}
 		if ( in_array( $status, self::ACTIVE, true ) && ! in_array( $row['status'], self::ACTIVE, true ) ) {
-			$svc = SW_Catalog::service( (int) $row['service_id'] );
-			$ok  = $svc ? self::resolve( $svc, self::request_from_plan( $svc, $row ), true, (int) $id ) : SW_Catalog::not_found();
+			$svc = Slotdesk_Catalog::service( (int) $row['service_id'] );
+			$ok  = $svc ? self::resolve( $svc, self::request_from_plan( $svc, $row ), true, (int) $id ) : Slotdesk_Catalog::not_found();
 			if ( is_wp_error( $ok ) ) {
-				return new WP_Error( 'sw_taken', __( 'This place has been booked by someone else in the meantime.', 'slotwise' ), array( 'status' => 409 ) );
+				return new WP_Error( 'sw_taken', __( 'This place has been booked by someone else in the meantime.', 'slotdesk' ), array( 'status' => 409 ) );
 			}
 		}
-		SW_DB::update(
+		Slotdesk_DB::update(
 			'bookings',
 			$id,
 			array(
 				'status'     => $status,
 				'hold_until' => null,
-				'updated_at' => SW_DB::now(),
+				'updated_at' => Slotdesk_DB::now(),
 			)
 		);
-		$new = SW_DB::find( 'bookings', $id );
-		do_action( 'slotwise_booking_status', $new, $row['status'], $by );
+		$new = Slotdesk_DB::find( 'bookings', $id );
+		do_action( 'slotdesk_booking_status', $new, $row['status'], $by );
 		return $new;
 	}
 
@@ -339,13 +339,13 @@ class SW_Bookings {
 	 * @return array|WP_Error Row.
 	 */
 	public static function update( $id, array $in ) {
-		$row = SW_DB::find( 'bookings', (int) $id );
+		$row = Slotdesk_DB::find( 'bookings', (int) $id );
 		if ( ! $row ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
-		$svc = SW_Catalog::service( (int) $row['service_id'] );
+		$svc = Slotdesk_Catalog::service( (int) $row['service_id'] );
 		if ( ! $svc ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		$moving = array_intersect( array_keys( $in ), array( 'date', 'time', 'staffId', 'sessionId', 'from', 'to', 'quantity' ) );
 		$data   = array();
@@ -356,9 +356,9 @@ class SW_Bookings {
 				return $plan;
 			}
 			if ( null === $plan ) {
-				return new WP_Error( 'sw_inactive', __( 'Restore the booking before moving it.', 'slotwise' ), array( 'status' => 400 ) );
+				return new WP_Error( 'sw_inactive', __( 'Restore the booking before moving it.', 'slotdesk' ), array( 'status' => 400 ) );
 			}
-			$quote = SW_Pricing::quote( $svc, $plan, self::stored_extras( $row ), '', array( 'coupon_id' => (int) $row['coupon_id'] ) );
+			$quote = Slotdesk_Pricing::quote( $svc, $plan, self::stored_extras( $row ), '', array( 'coupon_id' => (int) $row['coupon_id'] ) );
 			$data  = $plan + array(
 				'price'    => $quote['total'],
 				'lines'    => wp_json_encode( $quote['lines'] ),
@@ -368,9 +368,9 @@ class SW_Bookings {
 		}
 		if ( isset( $in['price'] ) && is_numeric( $in['price'] ) ) {
 			$data['price'] = round( max( 0, (float) $in['price'] ), 2 );
-			$lines         = SW_DB::json( $row['lines'] );
+			$lines         = Slotdesk_DB::json( $row['lines'] );
 			$lines[]       = array(
-				'label'  => __( 'Price changed by staff', 'slotwise' ),
+				'label'  => __( 'Price changed by staff', 'slotdesk' ),
 				'amount' => round( $data['price'] - (float) $row['price'], 2 ),
 				'kind'   => 'manual',
 			);
@@ -383,16 +383,16 @@ class SW_Bookings {
 			$data['note'] = sanitize_textarea_field( (string) $in['note'] );
 		}
 		if ( $data ) {
-			$data['updated_at'] = SW_DB::now();
-			SW_DB::update( 'bookings', $id, $data );
+			$data['updated_at'] = Slotdesk_DB::now();
+			Slotdesk_DB::update( 'bookings', $id, $data );
 			if ( $moving ) {
-				do_action( 'slotwise_booking_moved', SW_DB::find( 'bookings', $id ), $row );
+				do_action( 'slotdesk_booking_moved', Slotdesk_DB::find( 'bookings', $id ), $row );
 			}
 		}
 		if ( isset( $in['status'] ) ) {
 			return self::set_status( $id, (string) $in['status'], 'staff' );
 		}
-		return SW_DB::find( 'bookings', $id );
+		return Slotdesk_DB::find( 'bookings', $id );
 	}
 
 	/**
@@ -404,13 +404,13 @@ class SW_Bookings {
 	 * @return array|WP_Error New row.
 	 */
 	public static function reschedule( $id, array $in ) {
-		$row = SW_DB::find( 'bookings', (int) $id );
+		$row = Slotdesk_DB::find( 'bookings', (int) $id );
 		if ( ! $row ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
-		$svc = SW_Catalog::service( (int) $row['service_id'], true );
+		$svc = Slotdesk_Catalog::service( (int) $row['service_id'], true );
 		if ( ! $svc ) {
-			return new WP_Error( 'sw_service', __( 'This service can no longer be booked online. Please contact us.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_service', __( 'This service can no longer be booked online. Please contact us.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$req             = array_merge( self::request_from_plan( $svc, $row ), array_intersect_key( $in, array_flip( array( 'date', 'time', 'staffId', 'sessionId', 'from', 'to' ) ) ) );
 		$req['quantity'] = (int) $row['quantity'];
@@ -419,10 +419,10 @@ class SW_Bookings {
 			return $plan;
 		}
 		if ( $plan['start_at'] === $row['start_at'] && $plan['end_at'] === $row['end_at'] && (int) $plan['staff_id'] === (int) $row['staff_id'] ) {
-			return new WP_Error( 'sw_same', __( 'That is already your booking. Please choose a different time.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_same', __( 'That is already your booking. Please choose a different time.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$quote = SW_Pricing::quote( $svc, $plan, self::stored_extras( $row ), '', array( 'coupon_id' => (int) $row['coupon_id'] ) );
-		SW_DB::update(
+		$quote = Slotdesk_Pricing::quote( $svc, $plan, self::stored_extras( $row ), '', array( 'coupon_id' => (int) $row['coupon_id'] ) );
+		Slotdesk_DB::update(
 			'bookings',
 			$id,
 			$plan + array(
@@ -431,11 +431,11 @@ class SW_Bookings {
 				'discount'    => $quote['discount'],
 				'deposit'     => $quote['deposit'],
 				'reschedules' => (int) $row['reschedules'] + 1,
-				'updated_at'  => SW_DB::now(),
+				'updated_at'  => Slotdesk_DB::now(),
 			)
 		);
-		$new = SW_DB::find( 'bookings', $id );
-		do_action( 'slotwise_booking_rescheduled', $new, $row );
+		$new = Slotdesk_DB::find( 'bookings', $id );
+		do_action( 'slotdesk_booking_rescheduled', $new, $row );
 		return $new;
 	}
 
@@ -451,7 +451,7 @@ class SW_Bookings {
 	 * @return array|null
 	 */
 	public static function by_token( $ref, $token ) {
-		$row = SW_DB::rows( 'SELECT * FROM {bookings} WHERE ref = %s', array( (string) $ref ) );
+		$row = Slotdesk_DB::rows( 'SELECT * FROM {bookings} WHERE ref = %s', array( (string) $ref ) );
 		$row = $row ? $row[0] : null;
 		return $row && is_string( $token ) && '' !== $token && hash_equals( $row['token'], $token ) ? $row : null;
 	}
@@ -465,13 +465,13 @@ class SW_Bookings {
 	public static function query( array $q ) {
 		$where = array( '1=1' );
 		$args  = array();
-		if ( SW_DB::date( $q['from'] ?? '' ) ) {
+		if ( Slotdesk_DB::date( $q['from'] ?? '' ) ) {
 			$where[] = 'b.end_at >= %s';
 			$args[]  = $q['from'] . ' 00:00:00';
 		}
-		if ( SW_DB::date( $q['to'] ?? '' ) ) {
+		if ( Slotdesk_DB::date( $q['to'] ?? '' ) ) {
 			$where[] = 'b.start_at < %s';
-			$args[]  = SW_DB::add_days( $q['to'], 1 ) . ' 00:00:00';
+			$args[]  = Slotdesk_DB::add_days( $q['to'], 1 ) . ' 00:00:00';
 		}
 		$statuses = array_values( array_intersect( self::STATUSES, explode( ',', (string) ( $q['status'] ?? '' ) ) ) );
 		if ( $statuses ) {
@@ -495,8 +495,8 @@ class SW_Bookings {
 		$page  = max( 1, (int) ( $q['page'] ?? 1 ) );
 		$order = 'desc' === ( $q['order'] ?? '' ) ? 'DESC' : 'ASC';
 		$sql   = ' FROM {bookings} b LEFT JOIN {customers} c ON c.id = b.customer_id WHERE ' . implode( ' AND ', $where );
-		$total = (int) SW_DB::value( 'SELECT COUNT(*)' . $sql, $args );
-		$rows  = SW_DB::rows( 'SELECT b.*' . $sql . " ORDER BY b.start_at $order, b.id $order LIMIT %d OFFSET %d", array_merge( $args, array( $per, ( $page - 1 ) * $per ) ) );
+		$total = (int) Slotdesk_DB::value( 'SELECT COUNT(*)' . $sql, $args );
+		$rows  = Slotdesk_DB::rows( 'SELECT b.*' . $sql . " ORDER BY b.start_at $order, b.id $order LIMIT %d OFFSET %d", array_merge( $args, array( $per, ( $page - 1 ) * $per ) ) );
 		return array(
 			'items' => self::format_many( $rows ),
 			'total' => $total,
@@ -517,18 +517,18 @@ class SW_Bookings {
 		$ppl = array();
 		$cus = array();
 		$loc = array();
-		foreach ( SW_DB::rows( 'SELECT id, name, type, color, price_unit FROM {services}' ) as $s ) {
+		foreach ( Slotdesk_DB::rows( 'SELECT id, name, type, color, price_unit FROM {services}' ) as $s ) {
 			$svc[ (int) $s['id'] ] = $s;
 		}
-		foreach ( SW_DB::rows( 'SELECT id, name, color FROM {staff}' ) as $s ) {
+		foreach ( Slotdesk_DB::rows( 'SELECT id, name, color FROM {staff}' ) as $s ) {
 			$ppl[ (int) $s['id'] ] = $s;
 		}
-		foreach ( SW_DB::rows( 'SELECT id, name, address FROM {locations}' ) as $s ) {
+		foreach ( Slotdesk_DB::rows( 'SELECT id, name, address FROM {locations}' ) as $s ) {
 			$loc[ (int) $s['id'] ] = $s;
 		}
 		$ids = array_values( array_unique( array_filter( array_map( 'intval', array_column( $rows, 'customer_id' ) ) ) ) );
 		if ( $ids ) {
-			foreach ( SW_DB::rows( 'SELECT * FROM {customers} WHERE id IN (' . SW_DB::in( $ids ) . ')', $ids ) as $c ) {
+			foreach ( Slotdesk_DB::rows( 'SELECT * FROM {customers} WHERE id IN (' . Slotdesk_DB::in( $ids ) . ')', $ids ) as $c ) {
 				$cus[ (int) $c['id'] ] = $c;
 			}
 		}
@@ -560,7 +560,7 @@ class SW_Bookings {
 			'type'      => $r['type'],
 			'service'   => array(
 				'id'    => (int) $r['service_id'],
-				'name'  => $s ? $s['name'] : __( '(deleted service)', 'slotwise' ),
+				'name'  => $s ? $s['name'] : __( '(deleted service)', 'slotdesk' ),
 				'color' => $s ? $s['color'] : '#94a3b8',
 			),
 			'staff'     => $p ? array( 'id' => (int) $p['id'], 'name' => $p['name'], 'color' => $p['color'] ) : null,
@@ -574,11 +574,11 @@ class SW_Bookings {
 			'status'    => $r['status'],
 			'price'     => (float) $r['price'],
 			'currency'  => $r['currency'],
-			'fields'    => SW_DB::json( $r['fields'] ),
+			'fields'    => Slotdesk_DB::json( $r['fields'] ),
 			'note'      => (string) $r['note'],
 			'customer'  => array( 'name' => $c ? $c['name'] : '' ),
-			'lines'     => SW_DB::json( $r['lines'] ),
-			'extras'    => SW_DB::json( $r['extras'] ),
+			'lines'     => Slotdesk_DB::json( $r['lines'] ),
+			'extras'    => Slotdesk_DB::json( $r['extras'] ),
 			'discount'  => (float) $r['discount'],
 			'deposit'   => (float) $r['deposit'],
 			'paid'      => (float) $r['paid'],
@@ -592,7 +592,7 @@ class SW_Bookings {
 			'cancelReason' => (string) $r['cancel_reason'],
 		);
 		if ( 'rental' === $r['type'] ) {
-			$out['nights'] = SW_DB::nights( $out['date'], $out['endDate'] );
+			$out['nights'] = Slotdesk_DB::nights( $out['date'], $out['endDate'] );
 		}
 		if ( $staff ) {
 			$out['customer']     = $c ? array(
@@ -607,7 +607,7 @@ class SW_Bookings {
 			$out['bufferBefore'] = (int) $r['buffer_before'];
 			$out['bufferAfter']  = (int) $r['buffer_after'];
 			$out['orderId']      = (int) $r['order_id'];
-			$out['orderUrl']     = $r['order_id'] ? SW_Payments::order_admin_url( (int) $r['order_id'] ) : '';
+			$out['orderUrl']     = $r['order_id'] ? Slotdesk_Payments::order_admin_url( (int) $r['order_id'] ) : '';
 		}
 		return $out;
 	}
@@ -625,7 +625,7 @@ class SW_Bookings {
 	 */
 	public static function customer_input( array $in, $staff_mode ) {
 		if ( ! empty( $in['customerId'] ) && $staff_mode ) {
-			$c = SW_DB::find( 'customers', (int) $in['customerId'] );
+			$c = Slotdesk_DB::find( 'customers', (int) $in['customerId'] );
 			if ( $c ) {
 				return array( 'id' => (int) $c['id'] );
 			}
@@ -634,13 +634,13 @@ class SW_Bookings {
 		$email = sanitize_email( (string) ( $in['email'] ?? '' ) );
 		$phone = trim( preg_replace( '/[^0-9+()\-\s]/', '', (string) ( $in['phone'] ?? '' ) ) );
 		if ( '' === $name ) {
-			return new WP_Error( 'sw_name', __( 'Please enter your name.', 'slotwise' ), array( 'status' => 400, 'field' => 'name' ) );
+			return new WP_Error( 'sw_name', __( 'Please enter your name.', 'slotdesk' ), array( 'status' => 400, 'field' => 'name' ) );
 		}
 		if ( ! is_email( $email ) && ! ( $staff_mode && '' === $email ) ) {
-			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotwise' ), array( 'status' => 400, 'field' => 'email' ) );
+			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotdesk' ), array( 'status' => 400, 'field' => 'email' ) );
 		}
-		if ( ! $staff_mode && SW_Settings::get( 'phoneRequired' ) && strlen( preg_replace( '/\D/', '', $phone ) ) < 6 ) {
-			return new WP_Error( 'sw_phone', __( 'Please enter your phone number.', 'slotwise' ), array( 'status' => 400, 'field' => 'phone' ) );
+		if ( ! $staff_mode && Slotdesk_Settings::get( 'phoneRequired' ) && strlen( preg_replace( '/\D/', '', $phone ) ) < 6 ) {
+			return new WP_Error( 'sw_phone', __( 'Please enter your phone number.', 'slotdesk' ), array( 'status' => 400, 'field' => 'phone' ) );
 		}
 		return compact( 'name', 'email', 'phone' );
 	}
@@ -655,25 +655,25 @@ class SW_Bookings {
 		if ( isset( $c['id'] ) ) {
 			return $c['id'];
 		}
-		$existing = '' !== $c['email'] ? SW_DB::rows( 'SELECT id FROM {customers} WHERE email = %s ORDER BY id ASC LIMIT 1', array( $c['email'] ) ) : array();
+		$existing = '' !== $c['email'] ? Slotdesk_DB::rows( 'SELECT id FROM {customers} WHERE email = %s ORDER BY id ASC LIMIT 1', array( $c['email'] ) ) : array();
 		if ( $existing ) {
 			$id     = (int) $existing[0]['id'];
 			$update = array( 'name' => $c['name'] );
 			if ( '' !== $c['phone'] ) {
 				$update['phone'] = $c['phone'];
 			}
-			SW_DB::update( 'customers', $id, $update );
+			Slotdesk_DB::update( 'customers', $id, $update );
 			return $id;
 		}
 		$user = '' !== $c['email'] ? get_user_by( 'email', $c['email'] ) : false;
-		return SW_DB::insert(
+		return Slotdesk_DB::insert(
 			'customers',
 			array(
 				'user_id'    => $user ? (int) $user->ID : 0,
 				'name'       => $c['name'],
 				'email'      => $c['email'],
 				'phone'      => $c['phone'],
-				'created_at' => SW_DB::now(),
+				'created_at' => Slotdesk_DB::now(),
 			)
 		);
 	}
@@ -707,7 +707,7 @@ class SW_Bookings {
 				'lastVisit' => $c['last_visit'] ? substr( $c['last_visit'], 0, 10 ) : null,
 				'createdAt' => $c['created_at'],
 			),
-			SW_DB::rows( $sql, $args )
+			Slotdesk_DB::rows( $sql, $args )
 		);
 	}
 }

@@ -15,7 +15,7 @@
  * season is priced night by night. Group and long-stay rules use the same
  * mechanism with a minimum number of guests or nights.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Pricing.
  */
-class SW_Pricing {
+class Slotdesk_Pricing {
 
 	const ADJUST = array( 'percent', 'fixed', 'set' );
 
@@ -99,7 +99,7 @@ class SW_Pricing {
 	 * @return array
 	 */
 	public static function rules( $active_only = false ) {
-		$rows = SW_DB::rows( 'SELECT * FROM {price_rules}' . ( $active_only ? ' WHERE active = 1' : '' ) . ' ORDER BY position ASC, id ASC' );
+		$rows = Slotdesk_DB::rows( 'SELECT * FROM {price_rules}' . ( $active_only ? ' WHERE active = 1' : '' ) . ' ORDER BY position ASC, id ASC' );
 		return array_map( array( __CLASS__, 'format_rule' ), $rows );
 	}
 
@@ -136,12 +136,12 @@ class SW_Pricing {
 	public static function save_rule( array $in, $id = 0 ) {
 		$name = sanitize_text_field( (string) ( $in['name'] ?? '' ) );
 		if ( '' === $name ) {
-			return new WP_Error( 'sw_name', __( 'Give the rule a name customers will understand, like "Weekend price".', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_name', __( 'Give the rule a name customers will understand, like "Weekend price".', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$from = SW_DB::date( $in['from'] ?? '' );
-		$to   = SW_DB::date( $in['to'] ?? '' );
+		$from = Slotdesk_DB::date( $in['from'] ?? '' );
+		$to   = Slotdesk_DB::date( $in['to'] ?? '' );
 		if ( $from && $to && $to < $from ) {
-			return new WP_Error( 'sw_dates', __( 'The end date is before the start date.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_dates', __( 'The end date is before the start date.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$adjust = in_array( $in['adjust'] ?? '', self::ADJUST, true ) ? $in['adjust'] : 'percent';
 		$amount = round( (float) ( $in['amount'] ?? 0 ), 2 );
@@ -149,7 +149,7 @@ class SW_Pricing {
 			$amount = -100;
 		}
 		if ( 'set' === $adjust && $amount < 0 ) {
-			return new WP_Error( 'sw_amount', __( 'A price can not be negative.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_amount', __( 'A price can not be negative.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$row = array(
 			'name'        => $name,
@@ -165,14 +165,14 @@ class SW_Pricing {
 			'position'    => (int) ( $in['position'] ?? 0 ),
 		);
 		if ( $id ) {
-			if ( ! SW_DB::find( 'price_rules', $id ) ) {
-				return SW_Catalog::not_found();
+			if ( ! Slotdesk_DB::find( 'price_rules', $id ) ) {
+				return Slotdesk_Catalog::not_found();
 			}
-			SW_DB::update( 'price_rules', $id, $row );
+			Slotdesk_DB::update( 'price_rules', $id, $row );
 		} else {
-			$id = SW_DB::insert( 'price_rules', $row );
+			$id = Slotdesk_DB::insert( 'price_rules', $row );
 		}
-		return self::format_rule( SW_DB::find( 'price_rules', $id ) );
+		return self::format_rule( Slotdesk_DB::find( 'price_rules', $id ) );
 	}
 
 	/**
@@ -192,7 +192,7 @@ class SW_Pricing {
 				fn( $r ) => ( ! $r['services'] || in_array( $svc_id, $r['services'], true ) )
 					&& ( ! $r['from'] || $date >= $r['from'] )
 					&& ( ! $r['to'] || $date <= $r['to'] )
-					&& ( ! $r['weekdays'] || in_array( SW_DB::weekday( $date ), $r['weekdays'], true ) )
+					&& ( ! $r['weekdays'] || in_array( Slotdesk_DB::weekday( $date ), $r['weekdays'], true ) )
 					&& $qty >= $r['minQty']
 					&& $nights >= $r['minNights']
 			)
@@ -210,10 +210,10 @@ class SW_Pricing {
 	 */
 	public static function coupons() {
 		$used = array();
-		foreach ( SW_DB::rows( "SELECT coupon_id, COUNT(*) AS n FROM {bookings} WHERE coupon_id > 0 AND status IN ('pending','approved','no_show') GROUP BY coupon_id" ) as $r ) {
+		foreach ( Slotdesk_DB::rows( "SELECT coupon_id, COUNT(*) AS n FROM {bookings} WHERE coupon_id > 0 AND status IN ('pending','approved','no_show') GROUP BY coupon_id" ) as $r ) {
 			$used[ (int) $r['coupon_id'] ] = (int) $r['n'];
 		}
-		return array_map( fn( $r ) => self::format_coupon( $r, $used[ (int) $r['id'] ] ?? 0 ), SW_DB::rows( 'SELECT * FROM {coupons} ORDER BY created_at DESC, id DESC' ) );
+		return array_map( fn( $r ) => self::format_coupon( $r, $used[ (int) $r['id'] ] ?? 0 ), Slotdesk_DB::rows( 'SELECT * FROM {coupons} ORDER BY created_at DESC, id DESC' ) );
 	}
 
 	/**
@@ -260,21 +260,21 @@ class SW_Pricing {
 	public static function save_coupon( array $in, $id = 0 ) {
 		$code = self::normalize_code( $in['code'] ?? '' );
 		if ( strlen( $code ) < 3 ) {
-			return new WP_Error( 'sw_code', __( 'Use a code of at least 3 letters or digits.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_code', __( 'Use a code of at least 3 letters or digits.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$other = SW_DB::value( 'SELECT id FROM {coupons} WHERE code = %s AND id <> %d', array( $code, $id ) );
+		$other = Slotdesk_DB::value( 'SELECT id FROM {coupons} WHERE code = %s AND id <> %d', array( $code, $id ) );
 		if ( $other ) {
-			return new WP_Error( 'sw_code_taken', __( 'Another coupon already uses this code.', 'slotwise' ), array( 'status' => 409 ) );
+			return new WP_Error( 'sw_code_taken', __( 'Another coupon already uses this code.', 'slotdesk' ), array( 'status' => 409 ) );
 		}
 		$kind   = 'fixed' === ( $in['kind'] ?? '' ) ? 'fixed' : 'percent';
 		$amount = round( max( 0, (float) ( $in['amount'] ?? 0 ) ), 2 );
 		if ( $amount <= 0 || ( 'percent' === $kind && $amount > 100 ) ) {
-			return new WP_Error( 'sw_amount', __( 'Enter a discount above 0 (at most 100%).', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_amount', __( 'Enter a discount above 0 (at most 100%).', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$from = SW_DB::date( $in['from'] ?? '' );
-		$to   = SW_DB::date( $in['to'] ?? '' );
+		$from = Slotdesk_DB::date( $in['from'] ?? '' );
+		$to   = Slotdesk_DB::date( $in['to'] ?? '' );
 		if ( $from && $to && $to < $from ) {
-			return new WP_Error( 'sw_dates', __( 'The end date is before the start date.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_dates', __( 'The end date is before the start date.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$row = array(
 			'code'        => $code,
@@ -289,13 +289,13 @@ class SW_Pricing {
 			'note'        => mb_substr( sanitize_text_field( (string) ( $in['note'] ?? '' ) ), 0, 190 ),
 		);
 		if ( $id ) {
-			if ( ! SW_DB::find( 'coupons', $id ) ) {
-				return SW_Catalog::not_found();
+			if ( ! Slotdesk_DB::find( 'coupons', $id ) ) {
+				return Slotdesk_Catalog::not_found();
 			}
-			SW_DB::update( 'coupons', $id, $row );
+			Slotdesk_DB::update( 'coupons', $id, $row );
 		} else {
-			$row['created_at'] = SW_DB::now();
-			$id                = SW_DB::insert( 'coupons', $row );
+			$row['created_at'] = Slotdesk_DB::now();
+			$id                = Slotdesk_DB::insert( 'coupons', $row );
 		}
 		return current( array_filter( self::coupons(), fn( $c ) => $c['id'] === (int) $id ) );
 	}
@@ -311,24 +311,24 @@ class SW_Pricing {
 	 */
 	public static function find_coupon( $code, array $svc, $date, $subtotal ) {
 		$code = self::normalize_code( $code );
-		$rows = '' !== $code ? SW_DB::rows( 'SELECT * FROM {coupons} WHERE code = %s', array( $code ) ) : array();
+		$rows = '' !== $code ? Slotdesk_DB::rows( 'SELECT * FROM {coupons} WHERE code = %s', array( $code ) ) : array();
 		if ( ! $rows || ! (int) $rows[0]['active'] ) {
-			return new WP_Error( 'sw_coupon', __( 'This code is not valid.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_coupon', __( 'This code is not valid.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$c     = self::format_coupon( $rows[0], (int) SW_DB::value( "SELECT COUNT(*) FROM {bookings} WHERE coupon_id = %d AND status IN ('pending','approved','no_show')", array( $rows[0]['id'] ) ) );
-		$today = SW_DB::today();
+		$c     = self::format_coupon( $rows[0], (int) Slotdesk_DB::value( "SELECT COUNT(*) FROM {bookings} WHERE coupon_id = %d AND status IN ('pending','approved','no_show')", array( $rows[0]['id'] ) ) );
+		$today = Slotdesk_DB::today();
 		if ( ( $c['from'] && $today < $c['from'] ) || ( $c['to'] && $today > $c['to'] ) ) {
-			return new WP_Error( 'sw_coupon', __( 'This code has expired or is not active yet.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_coupon', __( 'This code has expired or is not active yet.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		if ( $c['maxUses'] && $c['used'] >= $c['maxUses'] ) {
-			return new WP_Error( 'sw_coupon', __( 'This code has been used up.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_coupon', __( 'This code has been used up.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		if ( $c['services'] && ! in_array( $svc['id'], $c['services'], true ) ) {
-			return new WP_Error( 'sw_coupon', __( 'This code does not apply to this service.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_coupon', __( 'This code does not apply to this service.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		if ( $c['minTotal'] > 0 && $subtotal < $c['minTotal'] ) {
 			/* translators: %s: amount */
-			return new WP_Error( 'sw_coupon', sprintf( __( 'This code needs a booking of at least %s.', 'slotwise' ), self::money( $c['minTotal'] ) ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_coupon', sprintf( __( 'This code needs a booking of at least %s.', 'slotdesk' ), self::money( $c['minTotal'] ) ), array( 'status' => 400 ) );
 		}
 		return $c;
 	}
@@ -341,7 +341,7 @@ class SW_Pricing {
 	 * Price breakdown for a planned booking.
 	 *
 	 * @param array  $svc    Service.
-	 * @param array  $plan   start_at, end_at, quantity (from SW_Bookings::resolve).
+	 * @param array  $plan   start_at, end_at, quantity (from Slotdesk_Bookings::resolve).
 	 * @param array  $extras Chosen extras: [ extraId => qty ].
 	 * @param string $code   Coupon code ('' for none).
 	 * @param array  $opts   coupon_id: re-use a stored coupon without checking it again.
@@ -351,13 +351,13 @@ class SW_Pricing {
 		$qty    = max( 1, (int) $plan['quantity'] );
 		$start  = substr( $plan['start_at'], 0, 10 );
 		$rental = 'rental' === $svc['type'];
-		$nights = $rental ? max( 1, SW_DB::nights( $start, substr( $plan['end_at'], 0, 10 ) ) ) : 1;
+		$nights = $rental ? max( 1, Slotdesk_DB::nights( $start, substr( $plan['end_at'], 0, 10 ) ) ) : 1;
 		$unit   = $svc['priceUnit'];
 		$rules  = self::rules( true );
 		$lines  = array();
 
 		// Which dates carry a price, and how many times each counts.
-		$dates = 'night' === $unit ? array_map( fn( $i ) => SW_DB::add_days( $start, $i ), range( 0, $nights - 1 ) ) : array( $start );
+		$dates = 'night' === $unit ? array_map( fn( $i ) => Slotdesk_DB::add_days( $start, $i ), range( 0, $nights - 1 ) ) : array( $start );
 		$mult  = in_array( $unit, array( 'person', 'night', 'stay' ), true ) ? $qty : 1;
 
 		$base   = 0.0;
@@ -388,12 +388,12 @@ class SW_Pricing {
 		$label = $svc['name'];
 		if ( 'person' === $unit && $qty > 1 ) {
 			/* translators: 1: service, 2: guests */
-			$label = sprintf( __( '%1$s × %2$d', 'slotwise' ), $svc['name'], $qty );
+			$label = sprintf( __( '%1$s × %2$d', 'slotdesk' ), $svc['name'], $qty );
 		} elseif ( 'night' === $unit ) {
 			/* translators: 1: service, 2: nights/days, 3: units */
-			$label = sprintf( __( '%1$s, %2$s', 'slotwise' ), $svc['name'], self::nights_label( $nights, $svc ) ) . ( $qty > 1 ? ' × ' . $qty : '' );
+			$label = sprintf( __( '%1$s, %2$s', 'slotdesk' ), $svc['name'], self::nights_label( $nights, $svc ) ) . ( $qty > 1 ? ' × ' . $qty : '' );
 		} elseif ( 'stay' === $unit && $qty > 1 ) {
-			$label = sprintf( __( '%1$s × %2$d', 'slotwise' ), $svc['name'], $qty );
+			$label = sprintf( __( '%1$s × %2$d', 'slotdesk' ), $svc['name'], $qty );
 		}
 		$lines[] = self::line( $label, $base, 'base' );
 		// Rule lines in the order the rules apply.
@@ -420,7 +420,7 @@ class SW_Pricing {
 				'amount' => $amount,
 			);
 			$extra_total += $amount;
-			$lines[]      = self::line( $n > 1 ? sprintf( __( '%1$s × %2$d', 'slotwise' ), $e['name'], $n ) : $e['name'], $amount, 'extra' );
+			$lines[]      = self::line( $n > 1 ? sprintf( __( '%1$s × %2$d', 'slotdesk' ), $e['name'], $n ) : $e['name'], $amount, 'extra' );
 		}
 
 		$subtotal = round( array_sum( array_column( $lines, 'amount' ) ), 2 );
@@ -428,7 +428,7 @@ class SW_Pricing {
 		$coupon   = null;
 		$error    = '';
 		if ( ! empty( $opts['coupon_id'] ) ) {
-			$row    = SW_DB::find( 'coupons', (int) $opts['coupon_id'] );
+			$row    = Slotdesk_DB::find( 'coupons', (int) $opts['coupon_id'] );
 			$coupon = $row ? self::format_coupon( $row ) : null;
 		} elseif ( '' !== trim( (string) $code ) ) {
 			$found = self::find_coupon( $code, $svc, $start, $subtotal );
@@ -442,12 +442,12 @@ class SW_Pricing {
 			$discount = 'percent' === $coupon['kind'] ? $subtotal * $coupon['amount'] / 100 : min( $subtotal, $coupon['amount'] );
 			$discount = round( $discount, 2 );
 			/* translators: %s: coupon code */
-			$lines[] = self::line( sprintf( __( 'Code %s', 'slotwise' ), $coupon['code'] ), -$discount, 'coupon' );
+			$lines[] = self::line( sprintf( __( 'Code %s', 'slotdesk' ), $coupon['code'] ), -$discount, 'coupon' );
 		}
 		$total = round( max( 0.0, $subtotal - $discount ), 2 );
 
 		$deposit = self::deposit( $svc, $total );
-		$online  = SW_Payments::online_for( $svc ) && $total > 0;
+		$online  = Slotdesk_Payments::online_for( $svc ) && $total > 0;
 		$out     = array(
 			'lines'       => $lines,
 			'subtotal'    => $subtotal,
@@ -460,10 +460,10 @@ class SW_Pricing {
 			'couponId'    => $coupon ? $coupon['id'] : 0,
 			'coupon'      => $coupon ? $coupon['code'] : '',
 			'couponError' => $error,
-			'currency'    => SW_Settings::get( 'currency' ),
+			'currency'    => Slotdesk_Settings::get( 'currency' ),
 			'nights'      => $rental ? $nights : 0,
 		);
-		return apply_filters( 'slotwise_quote', $out, $svc, $plan );
+		return apply_filters( 'slotdesk_quote', $out, $svc, $plan );
 	}
 
 	/**
@@ -474,7 +474,7 @@ class SW_Pricing {
 	 * @return float 0 when the full amount is due.
 	 */
 	public static function deposit( array $svc, $total ) {
-		$d = ( $svc['deposit']['type'] ?? '' ) ? $svc['deposit'] : SW_Settings::get( 'deposit' );
+		$d = ( $svc['deposit']['type'] ?? '' ) ? $svc['deposit'] : Slotdesk_Settings::get( 'deposit' );
 		if ( 'percent' === $d['type'] ) {
 			$amount = $total * $d['value'] / 100;
 		} elseif ( 'fixed' === $d['type'] ) {
@@ -511,7 +511,7 @@ class SW_Pricing {
 	 */
 	private static function nights_label( $n, array $svc ) {
 		/* translators: %d: number */
-		return 'day' === ( $svc['rental']['unit'] ?? 'night' ) ? sprintf( _n( '%d day', '%d days', $n, 'slotwise' ), $n ) : sprintf( _n( '%d night', '%d nights', $n, 'slotwise' ), $n );
+		return 'day' === ( $svc['rental']['unit'] ?? 'night' ) ? sprintf( _n( '%d day', '%d days', $n, 'slotdesk' ), $n ) : sprintf( _n( '%d night', '%d nights', $n, 'slotdesk' ), $n );
 	}
 
 	/**
@@ -521,7 +521,7 @@ class SW_Pricing {
 	 * @return string
 	 */
 	public static function money( $n ) {
-		return number_format_i18n( (float) $n, 2 ) . ' ' . SW_Settings::get( 'currency' );
+		return number_format_i18n( (float) $n, 2 ) . ' ' . Slotdesk_Settings::get( 'currency' );
 	}
 
 	/**

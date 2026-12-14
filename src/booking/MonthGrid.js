@@ -20,13 +20,13 @@ export default function MonthGrid( { month, setMonth, first, days, error, onRetr
 	return (
 		<div className="sw-cal">
 			<div className="sw-cal__head">
-				<button type="button" className="sw-icon-button" onClick={ () => setMonth( addMonths( month, -1 ) ) } disabled={ month <= first } aria-label={ __( 'Previous month', 'slotwise' ) }>
+				<button type="button" className="sw-icon-button" onClick={ () => setMonth( addMonths( month, -1 ) ) } disabled={ month <= first } aria-label={ __( 'Previous month', 'slotdesk' ) }>
 					‹
 				</button>
 				<h3 className="sw-cal__title" aria-live="polite">
 					{ monthLabel( month ) }
 				</h3>
-				<button type="button" className="sw-icon-button" onClick={ () => setMonth( addMonths( month, 1 ) ) } disabled={ month >= addMonths( first, 24 ) } aria-label={ __( 'Next month', 'slotwise' ) }>
+				<button type="button" className="sw-icon-button" onClick={ () => setMonth( addMonths( month, 1 ) ) } disabled={ month >= addMonths( first, 24 ) } aria-label={ __( 'Next month', 'slotdesk' ) }>
 					›
 				</button>
 			</div>

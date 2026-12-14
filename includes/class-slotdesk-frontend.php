@@ -1,8 +1,8 @@
 <?php
 /**
- * Front end: the [slotwise] shortcode, the Slotwise block and the booking page.
+ * Front end: the [slotdesk] shortcode, the Slotdesk block and the booking page.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,25 +10,25 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Frontend.
  */
-class SW_Frontend {
+class Slotdesk_Frontend {
 
-	const PAGE_OPTION = 'slotwise_page_id';
+	const PAGE_OPTION = 'slotdesk_page_id';
 
-	const ACCOUNT_OPTION = 'slotwise_account_page_id';
+	const ACCOUNT_OPTION = 'slotdesk_account_page_id';
 
 	/**
 	 * Hooks.
 	 */
 	public static function init() {
-		add_shortcode( 'slotwise', array( __CLASS__, 'shortcode' ) );
-		add_shortcode( 'slotwise_account', array( __CLASS__, 'account_shortcode' ) );
+		add_shortcode( 'slotdesk', array( __CLASS__, 'shortcode' ) );
+		add_shortcode( 'slotdesk_account', array( __CLASS__, 'account_shortcode' ) );
 		add_filter( 'display_post_states', array( __CLASS__, 'post_state' ), 10, 2 );
 		if ( function_exists( 'register_block_type' ) ) {
 			register_block_type(
-				'slotwise/booking',
+				'slotdesk/booking',
 				array(
 					'api_version'     => 3,
-					'title'           => __( 'Slotwise booking', 'slotwise' ),
+					'title'           => __( 'Slotdesk booking', 'slotdesk' ),
 					'category'        => 'widgets',
 					'icon'            => 'calendar-alt',
 					'attributes'      => array(
@@ -54,9 +54,9 @@ class SW_Frontend {
 			array(
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
-				'post_title'   => __( 'Book online', 'slotwise' ),
+				'post_title'   => __( 'Book online', 'slotdesk' ),
 				'post_name'    => 'book',
-				'post_content' => '<!-- wp:shortcode -->[slotwise]<!-- /wp:shortcode -->',
+				'post_content' => '<!-- wp:shortcode -->[slotdesk]<!-- /wp:shortcode -->',
 			)
 		);
 		if ( $id && ! is_wp_error( $id ) ) {
@@ -76,9 +76,9 @@ class SW_Frontend {
 			array(
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
-				'post_title'   => __( 'My bookings', 'slotwise' ),
+				'post_title'   => __( 'My bookings', 'slotdesk' ),
 				'post_name'    => 'my-bookings',
-				'post_content' => '<!-- wp:shortcode -->[slotwise_account]<!-- /wp:shortcode -->',
+				'post_content' => '<!-- wp:shortcode -->[slotdesk_account]<!-- /wp:shortcode -->',
 			)
 		);
 		if ( $id && ! is_wp_error( $id ) ) {
@@ -97,7 +97,7 @@ class SW_Frontend {
 	}
 
 	/**
-	 * [slotwise_account]: the customer's bookings.
+	 * [slotdesk_account]: the customer's bookings.
 	 *
 	 * @return string
 	 */
@@ -145,16 +145,16 @@ class SW_Frontend {
 	 * @return string
 	 */
 	public static function mount( $entry, array $config ) {
-		$asset = include SLOTWISE_DIR . 'build/' . $entry . '.asset.php';
-		wp_enqueue_script( 'slotwise-' . $entry, SLOTWISE_URL . 'build/' . $entry . '.js', $asset['dependencies'], $asset['version'], true );
-		wp_enqueue_style( 'slotwise-' . $entry, SLOTWISE_URL . 'build/' . $entry . '.css', array(), $asset['version'] );
-		wp_set_script_translations( 'slotwise-' . $entry, 'slotwise' );
-		$accent = SW_Settings::get( 'accent' );
+		$asset = include SLOTDESK_DIR . 'build/' . $entry . '.asset.php';
+		wp_enqueue_script( 'slotdesk-' . $entry, SLOTDESK_URL . 'build/' . $entry . '.js', $asset['dependencies'], $asset['version'], true );
+		wp_enqueue_style( 'slotdesk-' . $entry, SLOTDESK_URL . 'build/' . $entry . '.css', array(), $asset['version'] );
+		wp_set_script_translations( 'slotdesk-' . $entry, 'slotdesk' );
+		$accent = Slotdesk_Settings::get( 'accent' );
 		return '<div class="sw-root sw-' . esc_attr( $entry ) . '-root" style="--sw-accent:' . esc_attr( $accent ) . '" data-config="' . esc_attr( wp_json_encode( $config ) ) . '"></div>';
 	}
 
 	/**
-	 * [slotwise service="3" category="1" staff="2"].
+	 * [slotdesk service="3" category="1" staff="2"].
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -167,7 +167,7 @@ class SW_Frontend {
 				'staff'    => 0,
 			),
 			(array) $atts,
-			'slotwise'
+			'slotdesk'
 		);
 		return self::mount(
 			'booking',
@@ -189,10 +189,10 @@ class SW_Frontend {
 	 */
 	public static function post_state( $states, $post ) {
 		if ( (int) get_option( self::PAGE_OPTION ) === (int) $post->ID ) {
-			$states['slotwise'] = __( 'Slotwise booking page', 'slotwise' );
+			$states['slotdesk'] = __( 'Slotdesk booking page', 'slotdesk' );
 		}
 		if ( (int) get_option( self::ACCOUNT_OPTION ) === (int) $post->ID ) {
-			$states['slotwise_account'] = __( 'Slotwise customer bookings', 'slotwise' );
+			$states['slotdesk_account'] = __( 'Slotdesk customer bookings', 'slotdesk' );
 		}
 		return $states;
 	}

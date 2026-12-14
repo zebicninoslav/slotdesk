@@ -2,7 +2,7 @@
 /**
  * Global settings and the custom booking form fields.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,9 +10,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Settings.
  */
-class SW_Settings {
+class Slotdesk_Settings {
 
-	const OPTION = 'slotwise_settings';
+	const OPTION = 'slotdesk_settings';
 
 	/**
 	 * Defaults.
@@ -80,10 +80,10 @@ class SW_Settings {
 		$current = self::all();
 		$next    = self::clean( array_merge( $current, array_intersect_key( $in, $current ) ) );
 		if ( isset( $in['notifyEmail'] ) && '' !== trim( (string) $in['notifyEmail'] ) && '' === $next['notifyEmail'] ) {
-			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		if ( isset( $in['reviewUrl'] ) && '' !== trim( (string) $in['reviewUrl'] ) && '' === $next['reviewUrl'] ) {
-			return new WP_Error( 'sw_url', __( 'Please enter a full link starting with https://', 'slotwise' ), array( 'status' => 400, 'field' => 'reviewUrl' ) );
+			return new WP_Error( 'sw_url', __( 'Please enter a full link starting with https://', 'slotdesk' ), array( 'status' => 400, 'field' => 'reviewUrl' ) );
 		}
 		update_option( self::OPTION, $next );
 		return $next;
@@ -115,7 +115,7 @@ class SW_Settings {
 			'accent'        => $accent ? $accent : '#4f46e5',
 			'payment'       => 'woocommerce' === $s['payment'] ? 'woocommerce' : 'none',
 			'holdMinutes'   => max( 5, min( 1440, (int) $s['holdMinutes'] ) ),
-			'deposit'       => SW_Pricing::clean_deposit( (array) $s['deposit'], false ),
+			'deposit'       => Slotdesk_Pricing::clean_deposit( (array) $s['deposit'], false ),
 			'customerCancel'     => (bool) $s['customerCancel'],
 			'cancelHours'        => max( 0, min( 2160, (int) $s['cancelHours'] ) ),
 			'customerReschedule' => (bool) $s['customerReschedule'],
@@ -195,7 +195,7 @@ class SW_Settings {
 			$raw = $answers[ $f['id'] ] ?? '';
 			switch ( $f['type'] ) {
 				case 'checkbox':
-					$value = rest_sanitize_boolean( $raw ) ? __( 'Yes', 'slotwise' ) : '';
+					$value = rest_sanitize_boolean( $raw ) ? __( 'Yes', 'slotdesk' ) : '';
 					break;
 				case 'select':
 					$value = in_array( $raw, $f['options'], true ) ? $raw : '';
@@ -204,7 +204,7 @@ class SW_Settings {
 					$value = is_numeric( $raw ) ? (string) ( 0 + $raw ) : '';
 					break;
 				case 'date':
-					$value = (string) SW_DB::date( $raw );
+					$value = (string) Slotdesk_DB::date( $raw );
 					break;
 				case 'textarea':
 					$value = mb_substr( sanitize_textarea_field( (string) $raw ), 0, 2000 );
@@ -214,7 +214,7 @@ class SW_Settings {
 			}
 			if ( $f['required'] && '' === $value ) {
 				/* translators: %s: field label */
-				return new WP_Error( 'sw_field', sprintf( __( 'Please fill in "%s".', 'slotwise' ), $f['label'] ), array( 'status' => 400, 'field' => $f['id'] ) );
+				return new WP_Error( 'sw_field', sprintf( __( 'Please fill in "%s".', 'slotdesk' ), $f['label'] ), array( 'status' => 400, 'field' => $f['id'] ) );
 			}
 			if ( '' !== $value ) {
 				$out[] = array(

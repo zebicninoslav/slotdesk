@@ -3,7 +3,7 @@
  * Customer self-service: cancelling and moving a booking online, and the
  * "My bookings" page reached with an emailed link or a WordPress login.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Account.
  */
-class SW_Account {
+class Slotdesk_Account {
 
 	const LINK_DAYS = 90;
 
@@ -22,16 +22,16 @@ class SW_Account {
 	 * @return array canCancel, cancelUntil, canReschedule, rescheduleUntil, reschedulesLeft
 	 */
 	public static function rules( array $row ) {
-		$s        = SW_Settings::all();
-		$active   = in_array( $row['status'], SW_Bookings::ACTIVE, true );
+		$s        = Slotdesk_Settings::all();
+		$active   = in_array( $row['status'], Slotdesk_Bookings::ACTIVE, true );
 		$awaiting = 'woocommerce' === $row['payment_method'] && 'unpaid' === $row['payment_status'];
-		$now      = SW_DB::now();
+		$now      = Slotdesk_DB::now();
 		$until    = fn( $hours ) => ( new DateTimeImmutable( $row['start_at'] ) )->modify( '-' . (int) $hours . ' hours' )->format( 'Y-m-d H:i:s' );
 
 		$cancel_until = $until( $s['cancelHours'] );
 		$move_until   = $until( $s['rescheduleHours'] );
 		$left         = $s['rescheduleLimit'] ? max( 0, $s['rescheduleLimit'] - (int) $row['reschedules'] ) : null;
-		$can_move     = $s['customerReschedule'] && $active && ! $awaiting && $now < $move_until && ( null === $left || $left > 0 ) && SW_Catalog::service( (int) $row['service_id'], true );
+		$can_move     = $s['customerReschedule'] && $active && ! $awaiting && $now < $move_until && ( null === $left || $left > 0 ) && Slotdesk_Catalog::service( (int) $row['service_id'], true );
 		return array(
 			'canCancel'       => $s['customerCancel'] && $active && $now < $cancel_until,
 			'cancelUntil'     => $s['customerCancel'] && $active ? $cancel_until : null,
@@ -50,10 +50,10 @@ class SW_Account {
 	 */
 	public static function cancel( array $row, $reason = '' ) {
 		if ( ! self::rules( $row )['canCancel'] ) {
-			return self::too_late( $row, __( 'This booking can no longer be cancelled online. Please contact us.', 'slotwise' ) );
+			return self::too_late( $row, __( 'This booking can no longer be cancelled online. Please contact us.', 'slotdesk' ) );
 		}
-		SW_DB::update( 'bookings', $row['id'], array( 'cancel_reason' => mb_substr( sanitize_textarea_field( (string) $reason ), 0, 255 ) ) );
-		return SW_Bookings::set_status( (int) $row['id'], 'cancelled', 'customer' );
+		Slotdesk_DB::update( 'bookings', $row['id'], array( 'cancel_reason' => mb_substr( sanitize_textarea_field( (string) $reason ), 0, 255 ) ) );
+		return Slotdesk_Bookings::set_status( (int) $row['id'], 'cancelled', 'customer' );
 	}
 
 	/**
@@ -65,9 +65,9 @@ class SW_Account {
 	 */
 	public static function reschedule( array $row, array $in ) {
 		if ( ! self::rules( $row )['canReschedule'] ) {
-			return self::too_late( $row, __( 'This booking can no longer be changed online. Please contact us.', 'slotwise' ) );
+			return self::too_late( $row, __( 'This booking can no longer be changed online. Please contact us.', 'slotdesk' ) );
 		}
-		return SW_Bookings::reschedule( (int) $row['id'], $in );
+		return Slotdesk_Bookings::reschedule( (int) $row['id'], $in );
 	}
 
 	/**
@@ -78,8 +78,8 @@ class SW_Account {
 	 * @return WP_Error
 	 */
 	private static function too_late( array $row, $msg ) {
-		if ( ! in_array( $row['status'], SW_Bookings::ACTIVE, true ) ) {
-			$msg = __( 'This booking is no longer active.', 'slotwise' );
+		if ( ! in_array( $row['status'], Slotdesk_Bookings::ACTIVE, true ) ) {
+			$msg = __( 'This booking is no longer active.', 'slotdesk' );
 		}
 		return new WP_Error( 'sw_too_late', $msg, array( 'status' => 403 ) );
 	}
@@ -96,20 +96,20 @@ class SW_Account {
 	 * @return string
 	 */
 	public static function account_url( $customer_id ) {
-		$c = SW_DB::find( 'customers', (int) $customer_id );
+		$c = Slotdesk_DB::find( 'customers', (int) $customer_id );
 		if ( ! $c ) {
-			return SW_Frontend::account_page_url();
+			return Slotdesk_Frontend::account_page_url();
 		}
 		$token = $c['access_token'];
-		if ( '' === $token || ! $c['access_expires'] || $c['access_expires'] < SW_DB::now() ) {
+		if ( '' === $token || ! $c['access_expires'] || $c['access_expires'] < Slotdesk_DB::now() ) {
 			$token = wp_generate_password( 32, false );
 		}
-		SW_DB::update(
+		Slotdesk_DB::update(
 			'customers',
 			$c['id'],
 			array(
 				'access_token'   => $token,
-				'access_expires' => SW_DB::now( '+' . self::LINK_DAYS . ' days' ),
+				'access_expires' => Slotdesk_DB::now( '+' . self::LINK_DAYS . ' days' ),
 			)
 		);
 		return add_query_arg(
@@ -117,7 +117,7 @@ class SW_Account {
 				'customer' => (int) $c['id'],
 				'key'      => rawurlencode( $token ),
 			),
-			SW_Frontend::account_page_url()
+			Slotdesk_Frontend::account_page_url()
 		);
 	}
 
@@ -131,26 +131,26 @@ class SW_Account {
 	public static function send_link( $email ) {
 		$email = sanitize_email( (string) $email );
 		if ( ! is_email( $email ) ) {
-			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotwise' ), array( 'status' => 400, 'field' => 'email' ) );
+			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotdesk' ), array( 'status' => 400, 'field' => 'email' ) );
 		}
 		$key = 'sw_link_' . md5( strtolower( $email ) );
 		if ( get_transient( $key ) ) {
 			return true; // One email per address every few minutes.
 		}
 		set_transient( $key, 1, 5 * MINUTE_IN_SECONDS );
-		$rows = SW_DB::rows( 'SELECT * FROM {customers} WHERE email = %s ORDER BY id ASC LIMIT 1', array( $email ) );
+		$rows = Slotdesk_DB::rows( 'SELECT * FROM {customers} WHERE email = %s ORDER BY id ASC LIMIT 1', array( $email ) );
 		if ( ! $rows ) {
 			return true;
 		}
 		$c    = $rows[0];
-		$tpl  = SW_Templates::get( 'account_link' );
+		$tpl  = Slotdesk_Templates::get( 'account_link' );
 		$vars = array(
 			'first_name'     => (string) strtok( $c['name'], ' ' ),
 			'customer_name'  => $c['name'],
 			'customer_email' => $c['email'],
-			'business_name'  => SW_Notify::business_name(),
+			'business_name'  => Slotdesk_Notify::business_name(),
 		);
-		SW_Notify::send_template( $tpl, array( $c['email'] ), $vars, self::account_url( (int) $c['id'] ), 0 );
+		Slotdesk_Notify::send_template( $tpl, array( $c['email'] ), $vars, self::account_url( (int) $c['id'] ), 0 );
 		return true;
 	}
 
@@ -166,8 +166,8 @@ class SW_Account {
 		$email = '';
 		$main  = null;
 		if ( $customer_id && is_string( $key ) && '' !== $key ) {
-			$c = SW_DB::find( 'customers', (int) $customer_id );
-			if ( $c && '' !== $c['access_token'] && hash_equals( $c['access_token'], $key ) && $c['access_expires'] && $c['access_expires'] > SW_DB::now() ) {
+			$c = Slotdesk_DB::find( 'customers', (int) $customer_id );
+			if ( $c && '' !== $c['access_token'] && hash_equals( $c['access_token'], $key ) && $c['access_expires'] && $c['access_expires'] > Slotdesk_DB::now() ) {
 				$main  = $c;
 				$email = $c['email'];
 			}
@@ -175,7 +175,7 @@ class SW_Account {
 		if ( ! $main && function_exists( 'wp_get_current_user' ) && is_user_logged_in() && wp_get_current_user()->ID > 0 ) {
 			$user  = wp_get_current_user();
 			$email = $user && $user->user_email ? $user->user_email : '';
-			$rows  = SW_DB::rows( 'SELECT * FROM {customers} WHERE user_id = %d OR ( email <> %s AND email = %s ) ORDER BY id ASC', array( (int) $user->ID, '', $email ) );
+			$rows  = Slotdesk_DB::rows( 'SELECT * FROM {customers} WHERE user_id = %d OR ( email <> %s AND email = %s ) ORDER BY id ASC', array( (int) $user->ID, '', $email ) );
 			$main  = $rows ? $rows[0] : null;
 		}
 		if ( ! $main ) {
@@ -183,7 +183,7 @@ class SW_Account {
 		}
 		$ids = array( (int) $main['id'] );
 		if ( '' !== $email ) {
-			foreach ( SW_DB::rows( 'SELECT id FROM {customers} WHERE email = %s', array( $email ) ) as $r ) {
+			foreach ( Slotdesk_DB::rows( 'SELECT id FROM {customers} WHERE email = %s', array( $email ) ) as $r ) {
 				$ids[] = (int) $r['id'];
 			}
 		}
@@ -197,16 +197,16 @@ class SW_Account {
 	 * @return array
 	 */
 	public static function overview( array $ids ) {
-		$c    = SW_DB::find( 'customers', $ids[0] );
-		$rows = SW_DB::rows( 'SELECT * FROM {bookings} WHERE customer_id IN (' . SW_DB::in( $ids ) . ') ORDER BY start_at DESC LIMIT 200', $ids );
-		$now  = SW_DB::now();
+		$c    = Slotdesk_DB::find( 'customers', $ids[0] );
+		$rows = Slotdesk_DB::rows( 'SELECT * FROM {bookings} WHERE customer_id IN (' . Slotdesk_DB::in( $ids ) . ') ORDER BY start_at DESC LIMIT 200', $ids );
+		$now  = Slotdesk_DB::now();
 		$up   = array();
 		$past = array();
 		foreach ( $rows as $row ) {
-			$b        = SW_Bookings::format( $row, false );
-			$b['url'] = SW_Frontend::booking_url( $row );
+			$b        = Slotdesk_Bookings::format( $row, false );
+			$b['url'] = Slotdesk_Frontend::booking_url( $row );
 			$b       += self::rules( $row );
-			if ( $row['end_at'] > $now && in_array( $row['status'], SW_Bookings::ACTIVE, true ) ) {
+			if ( $row['end_at'] > $now && in_array( $row['status'], Slotdesk_Bookings::ACTIVE, true ) ) {
 				$up[] = $b;
 			} else {
 				$past[] = $b;
@@ -219,8 +219,8 @@ class SW_Account {
 			),
 			'upcoming' => array_reverse( $up ),
 			'past'     => $past,
-			'waitlist' => SW_Waitlist::for_customers( $ids ),
-			'bookUrl'  => SW_Frontend::page_url(),
+			'waitlist' => Slotdesk_Waitlist::for_customers( $ids ),
+			'bookUrl'  => Slotdesk_Frontend::page_url(),
 		);
 	}
 }

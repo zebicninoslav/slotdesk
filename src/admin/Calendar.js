@@ -127,7 +127,7 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 			color: s.color,
 			status: s.status === 'active' ? 'session' : 'cancelled',
 			title: s.serviceName,
-			sub: sprintf( __( '%1$d of %2$d seats', 'slotwise' ), s.booked, s.capacity ),
+			sub: sprintf( __( '%1$d of %2$d seats', 'slotdesk' ), s.booked, s.capacity ),
 		} );
 
 		// Visible hours: working hours and anything booked, at least 08–18.
@@ -200,7 +200,7 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 								) ) }
 								{ list.length > 4 && (
 									<button type="button" className="sw-link sw-mgrid__more" onClick={ () => go( 'calendar/day/' + day ) }>
-										{ sprintf( __( '+%d more', 'slotwise' ), list.length - 4 ) }
+										{ sprintf( __( '+%d more', 'slotdesk' ), list.length - 4 ) }
 									</button>
 								) }
 							</div>
@@ -218,7 +218,7 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 				view === 'day'
 					? [
 							...people.map( ( p ) => ( { key: 'p' + p.id, label: p.name, person: p, day: date, staffId: p.id } ) ),
-							...( timed.some( ( b ) => ! b.staff ) || data.sessions.some( ( s ) => ! s.staffId ) ? [ { key: 'none', label: __( 'No staff', 'slotwise' ), day: date, staffId: 0 } ] : [] ),
+							...( timed.some( ( b ) => ! b.staff ) || data.sessions.some( ( s ) => ! s.staffId ) ? [ { key: 'none', label: __( 'No staff', 'slotdesk' ), day: date, staffId: 0 } ] : [] ),
 					  ]
 					: Array.from( { length: 7 } ).map( ( _, i ) => {
 							const day = addDays( from, i );
@@ -237,7 +237,7 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 				<div className="sw-tgrid-wrap">
 					{ dayAllDay.length > 0 && (
 						<div className="sw-allday-strip">
-							<span className="sw-muted">{ __( 'Rentals', 'slotwise' ) }</span>
+							<span className="sw-muted">{ __( 'Rentals', 'slotdesk' ) }</span>
 							{ dayAllDay.map( ( b ) => (
 								<button key={ b.id } type="button" className={ `sw-chip sw-chip--${ b.status }` } style={ { '--sw-c': b.service.color } } onClick={ () => ctx.openBooking( b.id ) }>
 									{ b.service.name } · { b.customer && b.customer.name } { b.quantity > 1 && `× ${ b.quantity }` }
@@ -261,7 +261,7 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 						) ) }
 						{ showAllDay && (
 							<>
-								<div className="sw-tgrid__allday-label">{ __( 'All day', 'slotwise' ) }</div>
+								<div className="sw-tgrid__allday-label">{ __( 'All day', 'slotdesk' ) }</div>
 								{ cols.map( ( c ) => (
 									<div key={ 'ad' + c.key } className="sw-tgrid__allday">
 										{ allDayFor( c ).map( ( b ) => (
@@ -298,7 +298,7 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 									{ hours.map( ( h ) => (
 										<div key={ h } className="sw-tgrid__line" style={ { top: ( ( h - min ) * HOUR ) / 60 } } />
 									) ) }
-									{ off.filter( ( o ) => ! o.start ).length > 0 && <div className="sw-offday">{ off[ 0 ].note || __( 'Time off', 'slotwise' ) }</div> }
+									{ off.filter( ( o ) => ! o.start ).length > 0 && <div className="sw-offday">{ off[ 0 ].note || __( 'Time off', 'slotdesk' ) }</div> }
 									{ itemsFor( c ).map( ( it ) => (
 										<Block key={ it.kind + it.ref.id } it={ it } top0={ min } onOpen={ openItem } />
 									) ) }
@@ -317,20 +317,20 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 			<div className="sw-cal-toolbar">
 				<div className="sw-cal-nav">
 					<Button variant="secondary" className="sw-button--small" onClick={ () => go( `calendar/${ view }/${ ctx.today }` ) }>
-						{ __( 'Today', 'slotwise' ) }
+						{ __( 'Today', 'slotdesk' ) }
 					</Button>
-					<button type="button" className="sw-icon-button" onClick={ () => nav( -1 ) } aria-label={ __( 'Previous', 'slotwise' ) }>
+					<button type="button" className="sw-icon-button" onClick={ () => nav( -1 ) } aria-label={ __( 'Previous', 'slotdesk' ) }>
 						‹
 					</button>
-					<button type="button" className="sw-icon-button" onClick={ () => nav( 1 ) } aria-label={ __( 'Next', 'slotwise' ) }>
+					<button type="button" className="sw-icon-button" onClick={ () => nav( 1 ) } aria-label={ __( 'Next', 'slotdesk' ) }>
 						›
 					</button>
 					<h2 className="sw-cal-title">{ title }</h2>
 				</div>
 				<div className="sw-cal-tools">
 					{ ctx.staff.length > 1 && (
-						<select className="sw-input sw-input--auto" aria-label={ __( 'Staff', 'slotwise' ) } value={ staffFilter } onChange={ ( e ) => setQuery( { ...query, staff: e.target.value } ) }>
-							<option value={ 0 }>{ __( 'All staff', 'slotwise' ) }</option>
+						<select className="sw-input sw-input--auto" aria-label={ __( 'Staff', 'slotdesk' ) } value={ staffFilter } onChange={ ( e ) => setQuery( { ...query, staff: e.target.value } ) }>
+							<option value={ 0 }>{ __( 'All staff', 'slotdesk' ) }</option>
 							{ ctx.staff.map( ( p ) => (
 								<option key={ p.id } value={ p.id }>
 									{ p.name }
@@ -338,37 +338,37 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 							) ) }
 						</select>
 					) }
-					<select className="sw-input sw-input--auto" aria-label={ __( 'Service', 'slotwise' ) } value={ serviceFilter } onChange={ ( e ) => setQuery( { ...query, service: e.target.value } ) }>
-						<option value={ 0 }>{ __( 'All services', 'slotwise' ) }</option>
+					<select className="sw-input sw-input--auto" aria-label={ __( 'Service', 'slotdesk' ) } value={ serviceFilter } onChange={ ( e ) => setQuery( { ...query, service: e.target.value } ) }>
+						<option value={ 0 }>{ __( 'All services', 'slotdesk' ) }</option>
 						{ ctx.services.map( ( s ) => (
 							<option key={ s.id } value={ s.id }>
 								{ s.name }
 							</option>
 						) ) }
 					</select>
-					<div className="sw-segment" role="group" aria-label={ __( 'View', 'slotwise' ) }>
+					<div className="sw-segment" role="group" aria-label={ __( 'View', 'slotdesk' ) }>
 						{ [
-							[ 'day', __( 'Day', 'slotwise' ) ],
-							[ 'week', __( 'Week', 'slotwise' ) ],
-							[ 'month', __( 'Month', 'slotwise' ) ],
+							[ 'day', __( 'Day', 'slotdesk' ) ],
+							[ 'week', __( 'Week', 'slotdesk' ) ],
+							[ 'month', __( 'Month', 'slotdesk' ) ],
 						].map( ( [ k, l ] ) => (
 							<button key={ k } type="button" aria-pressed={ view === k } onClick={ () => setView( k ) }>
 								{ l }
 							</button>
 						) ) }
 					</div>
-					<Button onClick={ () => ctx.newBooking( { date: view === 'day' ? date : ctx.today } ) }>+ { __( 'New booking', 'slotwise' ) }</Button>
+					<Button onClick={ () => ctx.newBooking( { date: view === 'day' ? date : ctx.today } ) }>+ { __( 'New booking', 'slotdesk' ) }</Button>
 				</div>
 			</div>
 			{ error && <ErrorBox message={ error } onRetry={ () => reload() } /> }
 			{ ! data && ! error && <Spinner /> }
 			{ data && <div className={ `sw-card sw-card--cal ${ loading ? 'is-loading' : '' }` }>{ body }</div> }
-			{ data && view === 'day' && ! data.staff.length && <p className="sw-muted">{ __( 'Add staff to see a column per person.', 'slotwise' ) }</p> }
+			{ data && view === 'day' && ! data.staff.length && <p className="sw-muted">{ __( 'Add staff to see a column per person.', 'slotdesk' ) }</p> }
 			{ session && (
 				<Dialog title={ session.serviceName } subtitle={ `${ longDate( session.date ) }, ${ time( session.start ) }–${ time( session.end ) }` } onClose={ () => setSession( null ) }>
 					<p>
-						<strong>{ sprintf( __( '%1$d of %2$d seats booked', 'slotwise' ), session.booked, session.capacity ) }</strong>
-						{ session.status !== 'active' && <span className="sw-badge sw-badge--cancelled"> { __( 'Cancelled', 'slotwise' ) }</span> }
+						<strong>{ sprintf( __( '%1$d of %2$d seats booked', 'slotdesk' ), session.booked, session.capacity ) }</strong>
+						{ session.status !== 'active' && <span className="sw-badge sw-badge--cancelled"> { __( 'Cancelled', 'slotdesk' ) }</span> }
 					</p>
 					<ul className="sw-list">
 						{ data.bookings
@@ -384,7 +384,7 @@ export default function Calendar( { view: v, date: d, ctx, query, setQuery } ) {
 								</li>
 							) ) }
 					</ul>
-					{ ! data.bookings.some( ( b ) => b.sessionId === session.id ) && <p className="sw-muted">{ __( 'No bookings yet.', 'slotwise' ) }</p> }
+					{ ! data.bookings.some( ( b ) => b.sessionId === session.id ) && <p className="sw-muted">{ __( 'No bookings yet.', 'slotdesk' ) }</p> }
 				</Dialog>
 			) }
 		</div>

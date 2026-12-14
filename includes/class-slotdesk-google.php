@@ -5,7 +5,7 @@
  * member's (or the business) calendar, and busy times from their calendar
  * block online booking.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -13,10 +13,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Google Calendar.
  */
-class SW_Google {
+class Slotdesk_Google {
 
-	const OPTION = 'slotwise_google';
-	const BUSY   = 'slotwise_google_busy';
+	const OPTION = 'slotdesk_google';
+	const BUSY   = 'slotdesk_google_busy';
 	const API    = 'https://www.googleapis.com/calendar/v3';
 	const TOKEN  = 'https://oauth2.googleapis.com/token';
 	const DAYS   = 120;
@@ -25,14 +25,14 @@ class SW_Google {
 	 * Hooks.
 	 */
 	public static function init() {
-		foreach ( array( 'slotwise_booking_created', 'slotwise_booking_moved', 'slotwise_booking_paid' ) as $hook ) {
+		foreach ( array( 'slotdesk_booking_created', 'slotdesk_booking_moved', 'slotdesk_booking_paid' ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'queue' ), 40 );
 		}
-		add_action( 'slotwise_booking_status', array( __CLASS__, 'queue' ), 40 );
-		add_action( 'slotwise_booking_rescheduled', array( __CLASS__, 'queue' ), 40 );
-		add_action( 'slotwise_google_push', array( __CLASS__, 'push' ) );
-		add_action( 'admin_post_slotwise_google', array( __CLASS__, 'callback' ) );
-		add_filter( 'slotwise_staff_busy', array( __CLASS__, 'busy_minutes' ), 10, 3 );
+		add_action( 'slotdesk_booking_status', array( __CLASS__, 'queue' ), 40 );
+		add_action( 'slotdesk_booking_rescheduled', array( __CLASS__, 'queue' ), 40 );
+		add_action( 'slotdesk_google_push', array( __CLASS__, 'push' ) );
+		add_action( 'admin_post_slotdesk_google', array( __CLASS__, 'callback' ) );
+		add_filter( 'slotdesk_staff_busy', array( __CLASS__, 'busy_minutes' ), 10, 3 );
 	}
 
 	// ------------------------------------------------------------------
@@ -80,7 +80,7 @@ class SW_Google {
 	 * @return string
 	 */
 	public static function redirect_uri() {
-		return admin_url( 'admin-post.php?action=slotwise_google' );
+		return admin_url( 'admin-post.php?action=slotdesk_google' );
 	}
 
 	/**
@@ -94,7 +94,7 @@ class SW_Google {
 		$d  = self::data();
 		$id = trim( sanitize_text_field( (string) ( $in['clientId'] ?? '' ) ) );
 		if ( '' !== $id && ! preg_match( '/\.apps\.googleusercontent\.com$/', $id ) ) {
-			return new WP_Error( 'sw_client', __( 'The Client ID ends with .apps.googleusercontent.com. Copy it from your OAuth client in Google Cloud.', 'slotwise' ), array( 'status' => 400, 'field' => 'clientId' ) );
+			return new WP_Error( 'sw_client', __( 'The Client ID ends with .apps.googleusercontent.com. Copy it from your OAuth client in Google Cloud.', 'slotdesk' ), array( 'status' => 400, 'field' => 'clientId' ) );
 		}
 		$secret = trim( sanitize_text_field( (string) ( $in['clientSecret'] ?? '' ) ) );
 		if ( $id !== $d['clientId'] && $d['connections'] ) {
@@ -117,8 +117,8 @@ class SW_Google {
 	 */
 	public static function status() {
 		$d    = self::data();
-		$rows = array( array( 'key' => 'business', 'label' => __( 'Business calendar', 'slotwise' ), 'hint' => __( 'Bookings without a staff member (events, rentals) and staff who have not connected their own.', 'slotwise' ) ) );
-		foreach ( SW_DB::rows( 'SELECT id, name FROM {staff} ORDER BY position, name' ) as $s ) {
+		$rows = array( array( 'key' => 'business', 'label' => __( 'Business calendar', 'slotdesk' ), 'hint' => __( 'Bookings without a staff member (events, rentals) and staff who have not connected their own.', 'slotdesk' ) ) );
+		foreach ( Slotdesk_DB::rows( 'SELECT id, name FROM {staff} ORDER BY position, name' ) as $s ) {
 			$rows[] = array( 'key' => 'staff:' . $s['id'], 'label' => $s['name'], 'hint' => '' );
 		}
 		foreach ( $rows as &$r ) {
@@ -160,7 +160,7 @@ class SW_Google {
 				'access_type'            => 'offline',
 				'prompt'                 => 'consent',
 				'include_granted_scopes' => 'true',
-				'state'                  => rawurlencode( $key . '|' . wp_create_nonce( 'slotwise_google_' . $key ) ),
+				'state'                  => rawurlencode( $key . '|' . wp_create_nonce( 'slotdesk_google_' . $key ) ),
 			),
 			'https://accounts.google.com/o/oauth2/v2/auth'
 		);
@@ -170,8 +170,8 @@ class SW_Google {
 	 * Google sends the owner back here after they allow access.
 	 */
 	public static function callback() {
-		if ( ! current_user_can( 'manage_slotwise' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'slotwise' ), 403 );
+		if ( ! current_user_can( 'manage_slotdesk' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'slotdesk' ), 403 );
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked in connect() through the state value.
 		$code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
@@ -179,7 +179,7 @@ class SW_Google {
 		$error = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : '';
 		// phpcs:enable
 		$res = $error ? new WP_Error( 'sw_google', $error ) : self::connect( $code, $state );
-		wp_safe_redirect( SW_Admin::url( 'settings/integrations' ) . ( is_wp_error( $res ) ? '?google=' . rawurlencode( $res->get_error_message() ) : '?google=connected' ) );
+		wp_safe_redirect( Slotdesk_Admin::url( 'settings/integrations' ) . ( is_wp_error( $res ) ? '?google=' . rawurlencode( $res->get_error_message() ) : '?google=connected' ) );
 		exit;
 	}
 
@@ -193,8 +193,8 @@ class SW_Google {
 	public static function connect( $code, $state ) {
 		$parts = explode( '|', (string) $state, 2 );
 		$key   = $parts[0];
-		if ( 2 !== count( $parts ) || ! wp_verify_nonce( $parts[1], 'slotwise_google_' . $key ) || ! self::valid_key( $key ) ) {
-			return new WP_Error( 'sw_google_state', __( 'The link has expired. Please press Connect again.', 'slotwise' ), array( 'status' => 400 ) );
+		if ( 2 !== count( $parts ) || ! wp_verify_nonce( $parts[1], 'slotdesk_google_' . $key ) || ! self::valid_key( $key ) ) {
+			return new WP_Error( 'sw_google_state', __( 'The link has expired. Please press Connect again.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$d   = self::data();
 		$res = self::token_request(
@@ -210,7 +210,7 @@ class SW_Google {
 			return $res;
 		}
 		if ( empty( $res['refresh_token'] ) ) {
-			return new WP_Error( 'sw_google_refresh', __( 'Google did not give long-term access. Remove Slotwise from your Google account’s third-party access and connect again.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_google_refresh', __( 'Google did not give long-term access. Remove Slotdesk from your Google account’s third-party access and connect again.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$email = '';
 		if ( ! empty( $res['id_token'] ) ) {
@@ -241,7 +241,7 @@ class SW_Google {
 	 * @return bool
 	 */
 	private static function valid_key( $key ) {
-		return 'business' === $key || ( 0 === strpos( $key, 'staff:' ) && SW_DB::find( 'staff', (int) substr( $key, 6 ) ) );
+		return 'business' === $key || ( 0 === strpos( $key, 'staff:' ) && Slotdesk_DB::find( 'staff', (int) substr( $key, 6 ) ) );
 	}
 
 	/**
@@ -254,7 +254,7 @@ class SW_Google {
 	public static function update( $key, array $in ) {
 		$d = self::data();
 		if ( empty( $d['connections'][ $key ] ) ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		$c = &$d['connections'][ $key ];
 		if ( isset( $in['calendar'] ) && '' !== $in['calendar'] ) {
@@ -308,7 +308,7 @@ class SW_Google {
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		if ( $code >= 300 || ! is_array( $json ) || empty( $json['access_token'] ) ) {
 			$msg = is_array( $json ) ? ( $json['error_description'] ?? ( $json['error'] ?? '' ) ) : '';
-			return new WP_Error( is_array( $json ) && 'invalid_grant' === ( $json['error'] ?? '' ) ? 'sw_google_revoked' : 'sw_google_token', $msg ? $msg : __( 'Google did not accept the request.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( is_array( $json ) && 'invalid_grant' === ( $json['error'] ?? '' ) ? 'sw_google_revoked' : 'sw_google_token', $msg ? $msg : __( 'Google did not accept the request.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		return $json;
 	}
@@ -323,7 +323,7 @@ class SW_Google {
 		$d = self::data();
 		$c = $d['connections'][ $key ] ?? null;
 		if ( ! $c ) {
-			return new WP_Error( 'sw_google_none', __( 'This calendar is not connected.', 'slotwise' ) );
+			return new WP_Error( 'sw_google_none', __( 'This calendar is not connected.', 'slotdesk' ) );
 		}
 		if ( ! empty( $c['access'] ) && (int) $c['expires'] > time() + 60 ) {
 			return $c['access'];
@@ -338,7 +338,7 @@ class SW_Google {
 		);
 		$d = self::data();
 		if ( is_wp_error( $res ) ) {
-			$d['connections'][ $key ]['error'] = 'sw_google_revoked' === $res->get_error_code() ? __( 'Access was removed in Google. Please connect again.', 'slotwise' ) : $res->get_error_message();
+			$d['connections'][ $key ]['error'] = 'sw_google_revoked' === $res->get_error_code() ? __( 'Access was removed in Google. Please connect again.', 'slotdesk' ) : $res->get_error_message();
 			self::store( $d );
 			return $res;
 		}
@@ -435,7 +435,7 @@ class SW_Google {
 	 */
 	public static function queue( $row ) {
 		if ( self::data()['connections'] || ! empty( $row['gcal_event'] ) ) {
-			wp_schedule_single_event( time(), 'slotwise_google_push', array( (int) $row['id'] ) );
+			wp_schedule_single_event( time(), 'slotdesk_google_push', array( (int) $row['id'] ) );
 		}
 	}
 
@@ -447,9 +447,9 @@ class SW_Google {
 	 * @return true|WP_Error
 	 */
 	public static function push( $id ) {
-		$row = SW_DB::find( 'bookings', (int) $id );
+		$row = Slotdesk_DB::find( 'bookings', (int) $id );
 		if ( ! $row ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		$conns  = self::data()['connections'];
 		$active = in_array( $row['status'], array( 'approved', 'pending', 'no_show' ), true ) && ! ( 'woocommerce' === $row['payment_method'] && 'unpaid' === $row['payment_status'] );
@@ -465,7 +465,7 @@ class SW_Google {
 					return $del;
 				}
 			}
-			SW_DB::update( 'bookings', $row['id'], array( 'gcal_event' => '', 'gcal_key' => '' ) );
+			Slotdesk_DB::update( 'bookings', $row['id'], array( 'gcal_event' => '', 'gcal_key' => '' ) );
 			$row['gcal_event'] = '';
 		}
 		if ( ! $key ) {
@@ -482,7 +482,7 @@ class SW_Google {
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
-		SW_DB::update(
+		Slotdesk_DB::update(
 			'bookings',
 			$row['id'],
 			array(
@@ -501,7 +501,7 @@ class SW_Google {
 	 */
 	public static function backfill( $only = '' ) {
 		$n    = 0;
-		$rows = SW_DB::rows( "SELECT * FROM {bookings} WHERE status IN ('pending','approved') AND end_at > %s ORDER BY start_at ASC LIMIT 300", array( SW_DB::now() ) );
+		$rows = Slotdesk_DB::rows( "SELECT * FROM {bookings} WHERE status IN ('pending','approved') AND end_at > %s ORDER BY start_at ASC LIMIT 300", array( Slotdesk_DB::now() ) );
 		foreach ( $rows as $row ) {
 			$key = self::key_for( $row );
 			if ( ! $key || ( $only && $only !== $key ) ) {
@@ -521,20 +521,20 @@ class SW_Google {
 	 * @return array
 	 */
 	public static function event( array $row ) {
-		$b       = SW_Bookings::format( $row );
+		$b       = Slotdesk_Bookings::format( $row );
 		$who     = $b['customer'] ? $b['customer']['name'] : '';
 		$summary = $b['service']['name'] . ( $who ? ' – ' . $who : '' ) . ( $b['quantity'] > 1 ? ' (' . $b['quantity'] . ')' : '' );
 		if ( 'pending' === $b['status'] ) {
-			$summary = '[' . __( 'To approve', 'slotwise' ) . '] ' . $summary;
+			$summary = '[' . __( 'To approve', 'slotdesk' ) . '] ' . $summary;
 		}
 		$lines = array_filter(
 			array(
-				__( 'Booking', 'slotwise' ) . ': ' . $b['ref'],
-				$b['customer'] && $b['customer']['phone'] ? __( 'Phone', 'slotwise' ) . ': ' . $b['customer']['phone'] : '',
-				$b['customer'] && $b['customer']['email'] ? __( 'Email', 'slotwise' ) . ': ' . $b['customer']['email'] : '',
+				__( 'Booking', 'slotdesk' ) . ': ' . $b['ref'],
+				$b['customer'] && $b['customer']['phone'] ? __( 'Phone', 'slotdesk' ) . ': ' . $b['customer']['phone'] : '',
+				$b['customer'] && $b['customer']['email'] ? __( 'Email', 'slotdesk' ) . ': ' . $b['customer']['email'] : '',
 				implode( ', ', array_map( fn( $e ) => $e['name'] . ( $e['qty'] > 1 ? ' × ' . $e['qty'] : '' ), $b['extras'] ) ),
 				$b['note'],
-				SW_Admin::url( 'bookings/' . $b['id'] ),
+				Slotdesk_Admin::url( 'bookings/' . $b['id'] ),
 			)
 		);
 		$tz      = wp_timezone_string();
@@ -550,13 +550,13 @@ class SW_Google {
 				'timeZone' => $tz,
 			),
 			'status'             => 'pending' === $b['status'] ? 'tentative' : 'confirmed',
-			'extendedProperties' => array( 'private' => array( 'slotwise_booking' => (string) $b['id'] ) ),
+			'extendedProperties' => array( 'private' => array( 'slotdesk_booking' => (string) $b['id'] ) ),
 			'reminders'          => array( 'useDefault' => true ),
 		);
 		if ( $b['location'] ) {
 			$out['location'] = trim( $b['location']['name'] . ', ' . $b['location']['address'], ', ' );
 		}
-		return apply_filters( 'slotwise_google_event', $out, $row );
+		return apply_filters( 'slotdesk_google_event', $out, $row );
 	}
 
 	// ------------------------------------------------------------------
@@ -565,7 +565,7 @@ class SW_Google {
 
 	/**
 	 * Reads busy times from connected staff calendars (background job and
-	 * after connecting). Events Slotwise made and "free" events are skipped.
+	 * after connecting). Events Slotdesk made and "free" events are skipped.
 	 *
 	 * @param string $only One connection, or all.
 	 * @return int Calendars read.
@@ -584,7 +584,7 @@ class SW_Google {
 				unset( $busy[ $key ] );
 				continue;
 			}
-			$from  = new DateTimeImmutable( SW_DB::today() . ' 00:00:00', $tz );
+			$from  = new DateTimeImmutable( Slotdesk_DB::today() . ' 00:00:00', $tz );
 			$items = array();
 			$page  = '';
 			do {
@@ -612,7 +612,7 @@ class SW_Google {
 			} while ( $page && count( $items ) < 10000 );
 			$list = array();
 			foreach ( $items as $e ) {
-				if ( 'cancelled' === ( $e['status'] ?? '' ) || 'transparent' === ( $e['transparency'] ?? '' ) || isset( $e['extendedProperties']['private']['slotwise_booking'] ) ) {
+				if ( 'cancelled' === ( $e['status'] ?? '' ) || 'transparent' === ( $e['transparency'] ?? '' ) || isset( $e['extendedProperties']['private']['slotdesk_booking'] ) ) {
 					continue;
 				}
 				$s = self::local( $e['start'] ?? array(), $tz );
@@ -624,7 +624,7 @@ class SW_Google {
 			$busy[ $key ] = $list;
 			$d            = self::data();
 			if ( isset( $d['connections'][ $key ] ) ) {
-				$d['connections'][ $key ]['syncedAt'] = SW_DB::now();
+				$d['connections'][ $key ]['syncedAt'] = Slotdesk_DB::now();
 				self::store( $d );
 			}
 			++$n;
@@ -659,12 +659,12 @@ class SW_Google {
 		$busy = get_option( self::BUSY, array() );
 		$list = is_array( $busy ) ? ( $busy[ 'staff:' . $staff_id ] ?? array() ) : array();
 		$day0 = $date . ' 00:00:00';
-		$day1 = SW_DB::add_days( $date, 1 ) . ' 00:00:00';
+		$day1 = Slotdesk_DB::add_days( $date, 1 ) . ' 00:00:00';
 		foreach ( $list as $p ) {
 			if ( $p[0] < $day1 && $p[1] > $day0 ) {
 				$periods[] = array(
-					$p[0] <= $day0 ? 0 : SW_DB::minutes( substr( $p[0], 11, 5 ) ),
-					$p[1] >= $day1 ? 1440 : SW_DB::minutes( substr( $p[1], 11, 5 ) ),
+					$p[0] <= $day0 ? 0 : Slotdesk_DB::minutes( substr( $p[0], 11, 5 ) ),
+					$p[1] >= $day1 ? 1440 : Slotdesk_DB::minutes( substr( $p[1], 11, 5 ) ),
 				);
 			}
 		}

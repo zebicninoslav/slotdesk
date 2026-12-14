@@ -29,32 +29,32 @@ export default function Bookings( { query, setQuery, ctx } ) {
 
 	return (
 		<div className="sw-stack">
-			<PageHead title={ __( 'Bookings', 'slotwise' ) }>
-				<Button onClick={ () => ctx.newBooking() }>+ { __( 'New booking', 'slotwise' ) }</Button>
+			<PageHead title={ __( 'Bookings', 'slotdesk' ) }>
+				<Button onClick={ () => ctx.newBooking() }>+ { __( 'New booking', 'slotdesk' ) }</Button>
 			</PageHead>
 
 			<div className="sw-filters">
-				<div className="sw-segment" role="group" aria-label={ __( 'When', 'slotwise' ) }>
+				<div className="sw-segment" role="group" aria-label={ __( 'When', 'slotdesk' ) }>
 					{ [
-						[ '', __( 'Upcoming', 'slotwise' ) ],
-						[ 'past', __( 'Past', 'slotwise' ) ],
-						[ 'all', __( 'All', 'slotwise' ) ],
+						[ '', __( 'Upcoming', 'slotdesk' ) ],
+						[ 'past', __( 'Past', 'slotdesk' ) ],
+						[ 'all', __( 'All', 'slotdesk' ) ],
 					].map( ( [ k, l ] ) => (
 						<button key={ k } type="button" aria-pressed={ ( query.when || '' ) === k } onClick={ () => set( { when: k } ) }>
 							{ l }
 						</button>
 					) ) }
 				</div>
-				<select className="sw-input sw-input--auto" aria-label={ __( 'Status', 'slotwise' ) } value={ q.status } onChange={ ( e ) => set( { status: e.target.value } ) }>
-					<option value="">{ __( 'Any status', 'slotwise' ) }</option>
+				<select className="sw-input sw-input--auto" aria-label={ __( 'Status', 'slotdesk' ) } value={ q.status } onChange={ ( e ) => set( { status: e.target.value } ) }>
+					<option value="">{ __( 'Any status', 'slotdesk' ) }</option>
 					{ Object.keys( STATUS ).map( ( s ) => (
 						<option key={ s } value={ s }>
 							{ STATUS[ s ]() }
 						</option>
 					) ) }
 				</select>
-				<select className="sw-input sw-input--auto" aria-label={ __( 'Service', 'slotwise' ) } value={ q.service } onChange={ ( e ) => set( { service: e.target.value } ) }>
-					<option value="">{ __( 'All services', 'slotwise' ) }</option>
+				<select className="sw-input sw-input--auto" aria-label={ __( 'Service', 'slotdesk' ) } value={ q.service } onChange={ ( e ) => set( { service: e.target.value } ) }>
+					<option value="">{ __( 'All services', 'slotdesk' ) }</option>
 					{ ctx.services.map( ( s ) => (
 						<option key={ s.id } value={ s.id }>
 							{ s.name }
@@ -62,8 +62,8 @@ export default function Bookings( { query, setQuery, ctx } ) {
 					) ) }
 				</select>
 				{ ctx.staff.length > 0 && (
-					<select className="sw-input sw-input--auto" aria-label={ __( 'Staff', 'slotwise' ) } value={ q.staff } onChange={ ( e ) => set( { staff: e.target.value } ) }>
-						<option value="">{ __( 'All staff', 'slotwise' ) }</option>
+					<select className="sw-input sw-input--auto" aria-label={ __( 'Staff', 'slotdesk' ) } value={ q.staff } onChange={ ( e ) => set( { staff: e.target.value } ) }>
+						<option value="">{ __( 'All staff', 'slotdesk' ) }</option>
 						{ ctx.staff.map( ( s ) => (
 							<option key={ s.id } value={ s.id }>
 								{ s.name }
@@ -79,11 +79,11 @@ export default function Bookings( { query, setQuery, ctx } ) {
 						set( { search } );
 					} }
 				>
-					<input className="sw-input" type="search" placeholder={ __( 'Name, email, phone or reference', 'slotwise' ) } aria-label={ __( 'Search bookings', 'slotwise' ) } value={ search } onChange={ ( e ) => setSearch( e.target.value ) } />
+					<input className="sw-input" type="search" placeholder={ __( 'Name, email, phone or reference', 'slotdesk' ) } aria-label={ __( 'Search bookings', 'slotdesk' ) } value={ search } onChange={ ( e ) => setSearch( e.target.value ) } />
 				</form>
 				{ q.customer && (
 					<button type="button" className="sw-filter-chip" onClick={ () => set( { customer: '' } ) }>
-						{ __( 'One customer', 'slotwise' ) } ×
+						{ __( 'One customer', 'slotdesk' ) } ×
 					</button>
 				) }
 			</div>
@@ -96,12 +96,12 @@ export default function Bookings( { query, setQuery, ctx } ) {
 						<table className="sw-table">
 							<thead>
 								<tr>
-									<th>{ __( 'When', 'slotwise' ) }</th>
-									<th>{ __( 'Customer', 'slotwise' ) }</th>
-									<th>{ __( 'Service', 'slotwise' ) }</th>
-									<th>{ __( 'Staff', 'slotwise' ) }</th>
-									<th className="sw-num">{ __( 'Price', 'slotwise' ) }</th>
-									<th>{ __( 'Status', 'slotwise' ) }</th>
+									<th>{ __( 'When', 'slotdesk' ) }</th>
+									<th>{ __( 'Customer', 'slotdesk' ) }</th>
+									<th>{ __( 'Service', 'slotdesk' ) }</th>
+									<th>{ __( 'Staff', 'slotdesk' ) }</th>
+									<th className="sw-num">{ __( 'Price', 'slotdesk' ) }</th>
+									<th>{ __( 'Status', 'slotdesk' ) }</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -139,7 +139,7 @@ export default function Bookings( { query, setQuery, ctx } ) {
 						</table>
 					) : (
 						<div className="sw-empty">
-							<p>{ q.search || q.status || q.service || q.staff ? __( 'No bookings match these filters.', 'slotwise' ) : __( 'No bookings yet.', 'slotwise' ) }</p>
+							<p>{ q.search || q.status || q.service || q.staff ? __( 'No bookings match these filters.', 'slotdesk' ) : __( 'No bookings yet.', 'slotdesk' ) }</p>
 						</div>
 					) }
 				</div>
@@ -147,11 +147,11 @@ export default function Bookings( { query, setQuery, ctx } ) {
 			{ data && data.pages > 1 && (
 				<div className="sw-pager">
 					<Button variant="secondary" disabled={ q.page <= 1 } onClick={ () => setQuery( { ...query, page: q.page - 1 } ) }>
-						← { __( 'Previous', 'slotwise' ) }
+						← { __( 'Previous', 'slotdesk' ) }
 					</Button>
-					<span className="sw-muted">{ sprintf( __( 'Page %1$d of %2$d · %3$s', 'slotwise' ), q.page, data.pages, sprintf( _n( '%d booking', '%d bookings', data.total, 'slotwise' ), data.total ) ) }</span>
+					<span className="sw-muted">{ sprintf( __( 'Page %1$d of %2$d · %3$s', 'slotdesk' ), q.page, data.pages, sprintf( _n( '%d booking', '%d bookings', data.total, 'slotdesk' ), data.total ) ) }</span>
 					<Button variant="secondary" disabled={ q.page >= data.pages } onClick={ () => setQuery( { ...query, page: q.page + 1 } ) }>
-						{ __( 'Next', 'slotwise' ) } →
+						{ __( 'Next', 'slotdesk' ) } →
 					</Button>
 				</div>
 			) }

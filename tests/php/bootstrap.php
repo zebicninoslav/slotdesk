@@ -1,14 +1,14 @@
 <?php
-// Runs Slotwise's PHP against a real SQLite database through a small wpdb
+// Runs Slotdesk's PHP against a real SQLite database through a small wpdb
 // stand-in. The tables come from the plugin's own install SQL (dbDelta is
 // translated to SQLite), so every query in the plugin is actually executed.
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'SLOTWISE_DIR', dirname( __DIR__, 2 ) . '/' );
-define( 'SLOTWISE_URL', 'https://example.test/wp-content/plugins/slotwise/' );
-define( 'SLOTWISE_FILE', SLOTWISE_DIR . 'slotwise.php' );
-define( 'SLOTWISE_VERSION', 'test' );
-define( 'SLOTWISE_DB_VERSION', '1' );
+define( 'SLOTDESK_DIR', dirname( __DIR__, 2 ) . '/' );
+define( 'SLOTDESK_URL', 'https://example.test/wp-content/plugins/slotdesk/' );
+define( 'SLOTDESK_FILE', SLOTDESK_DIR . 'slotdesk.php' );
+define( 'SLOTDESK_VERSION', 'test' );
+define( 'SLOTDESK_DB_VERSION', '1' );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
@@ -135,13 +135,13 @@ function wp_verify_nonce( $n, $a ) { return hash_equals( wp_create_nonce( $a ), 
 function wp_timezone_string() { return 'Europe/Belgrade'; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function delete_option( $k ) { unset( $GLOBALS['sw_options'][ $k ] ); return true; }
-if ( ! defined( 'SLOTWISE_VERSION' ) ) { define( 'SLOTWISE_VERSION', 'test' ); }
+if ( ! defined( 'SLOTDESK_VERSION' ) ) { define( 'SLOTDESK_VERSION', 'test' ); }
 function get_user_by( $f, $v ) { return false; }
 function esc_url_raw( $u ) { return (string) $u; }
 function wp_get_current_user() { return $GLOBALS['sw_user'] ?? (object) array( 'ID' => 0, 'user_email' => '' ); }
 function get_locale() { return 'en_US'; }
 function get_post( $id ) { return null; }
-function apply_filters( $h, $v, ...$more ) { if ( 'slotwise_quote' === $h && isset( $GLOBALS['sw_price_filter'] ) ) { $v = call_user_func( $GLOBALS['sw_price_filter'], $v ); } $list = $GLOBALS['sw_hooks'][ $h ] ?? array(); ksort( $list ); foreach ( $list as $cbs ) { foreach ( $cbs as $cb ) { $v = call_user_func( $cb, $v, ...$more ); } } return $v; }
+function apply_filters( $h, $v, ...$more ) { if ( 'slotdesk_quote' === $h && isset( $GLOBALS['sw_price_filter'] ) ) { $v = call_user_func( $GLOBALS['sw_price_filter'], $v ); } $list = $GLOBALS['sw_hooks'][ $h ] ?? array(); ksort( $list ); foreach ( $list as $cbs ) { foreach ( $cbs as $cb ) { $v = call_user_func( $cb, $v, ...$more ); } } return $v; }
 function add_filter( $h, $cb, $p = 10, $n = 1 ) { add_action( $h, $cb, $p, $n ); }
 function add_action( $h, $cb, $p = 10, $n = 1 ) { $GLOBALS['sw_hooks'][ $h ][ $p ][] = $cb; }
 function do_action( $h, ...$args ) { $list = $GLOBALS['sw_hooks'][ $h ] ?? array(); ksort( $list ); foreach ( $list as $cbs ) { foreach ( $cbs as $cb ) { call_user_func_array( $cb, $args ); } } }
@@ -165,14 +165,14 @@ class WP_REST_Request implements ArrayAccess {
 }
 
 foreach ( array( 'db', 'install', 'settings', 'catalog', 'schedule', 'availability', 'pricing', 'bookings', 'payments', 'templates', 'notify', 'account', 'waitlist', 'reminders', 'feeds', 'webhooks', 'google', 'rest', 'rest-admin', 'frontend', 'admin' ) as $part ) {
-	require SLOTWISE_DIR . "includes/class-sw-$part.php";
+	require SLOTDESK_DIR . "includes/class-slotdesk-$part.php";
 }
-SW_Install::create_tables();
-SW_Notify::init();
-SW_Payments::init();
-SW_Waitlist::init();
-SW_Webhooks::init();
-SW_Google::init();
+Slotdesk_Install::create_tables();
+Slotdesk_Notify::init();
+Slotdesk_Payments::init();
+Slotdesk_Waitlist::init();
+Slotdesk_Webhooks::init();
+Slotdesk_Google::init();
 
 function sw_check( $cond, $msg ) {
 	echo ( $cond ? 'ok   ' : 'FAIL ' ) . $msg . "\n";

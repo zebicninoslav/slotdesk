@@ -87,18 +87,18 @@ export function duration( min ) {
 	const h = Math.floor( min / 60 );
 	const m = min % 60;
 	if ( ! h ) {
-		return sprintf( __( '%d min', 'slotwise' ), m );
+		return sprintf( __( '%d min', 'slotdesk' ), m );
 	}
-	return m ? sprintf( __( '%1$d h %2$d min', 'slotwise' ), h, m ) : sprintf( __( '%d h', 'slotwise' ), h );
+	return m ? sprintf( __( '%1$d h %2$d min', 'slotdesk' ), h, m ) : sprintf( __( '%d h', 'slotdesk' ), h );
 }
 
 export const priceLabel = ( svc ) => {
 	const p = money( svc.price );
 	switch ( svc.priceUnit ) {
 		case 'person':
-			return sprintf( __( '%s / person', 'slotwise' ), p );
+			return sprintf( __( '%s / person', 'slotdesk' ), p );
 		case 'night':
-			return svc.rental && svc.rental.unit === 'day' ? sprintf( __( '%s / day', 'slotwise' ), p ) : sprintf( __( '%s / night', 'slotwise' ), p );
+			return svc.rental && svc.rental.unit === 'day' ? sprintf( __( '%s / day', 'slotdesk' ), p ) : sprintf( __( '%s / night', 'slotdesk' ), p );
 		default:
 			return p;
 	}
@@ -106,8 +106,8 @@ export const priceLabel = ( svc ) => {
 
 export const nightsLabel = ( n, unit ) =>
 	unit === 'day'
-		? sprintf( _n( '%d day', '%d days', n, 'slotwise' ), n )
-		: sprintf( _n( '%d night', '%d nights', n, 'slotwise' ), n );
+		? sprintf( _n( '%d day', '%d days', n, 'slotdesk' ), n )
+		: sprintf( _n( '%d night', '%d nights', n, 'slotdesk' ), n );
 
 export const initials = ( name ) =>
 	( name || '?' )

@@ -18,21 +18,21 @@ export function ServicePricing( { s, set, payment } ) {
 	const setExtras = ( list ) => set( { extras: list } );
 	const update = ( i, patch ) => setExtras( extras.map( ( e, j ) => ( j === i ? { ...e, ...patch } : e ) ) );
 	const units = [
-		[ 'booking', __( 'once per booking', 'slotwise' ) ],
-		[ 'person', s.type === 'rental' ? __( 'per unit', 'slotwise' ) : __( 'per person', 'slotwise' ) ],
-		...( s.type === 'rental' ? [ [ 'night', s.rental && s.rental.unit === 'day' ? __( 'per day', 'slotwise' ) : __( 'per night', 'slotwise' ) ] ] : [] ),
+		[ 'booking', __( 'once per booking', 'slotdesk' ) ],
+		[ 'person', s.type === 'rental' ? __( 'per unit', 'slotdesk' ) : __( 'per person', 'slotdesk' ) ],
+		...( s.type === 'rental' ? [ [ 'night', s.rental && s.rental.unit === 'day' ? __( 'per day', 'slotdesk' ) : __( 'per night', 'slotdesk' ) ] ] : [] ),
 	];
 	const dep = s.deposit || { type: '', value: 0 };
 	return (
 		<div className="sw-stack">
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Extras', 'slotwise' ) }</h3>
-				<p className="sw-muted">{ __( 'Optional add-ons customers can pick when booking, like a hair wash, breakfast or gear.', 'slotwise' ) }</p>
+				<h3 className="sw-card__title">{ __( 'Extras', 'slotdesk' ) }</h3>
+				<p className="sw-muted">{ __( 'Optional add-ons customers can pick when booking, like a hair wash, breakfast or gear.', 'slotdesk' ) }</p>
 				{ extras.map( ( e, i ) => (
 					<div key={ e.id || i } className="sw-extra-row">
-						<Field label={ __( 'Name', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ e.name } onChange={ ( ev ) => update( i, { name: ev.target.value } ) } /> }</Field>
-						<Field label={ __( 'Price', 'slotwise' ) }>{ ( id ) => <NumberInput id={ id } value={ e.price } min={ 0 } step={ 0.01 } onChange={ ( v ) => update( i, { price: v } ) } /> }</Field>
-						<Field label={ __( 'Charged', 'slotwise' ) }>
+						<Field label={ __( 'Name', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ e.name } onChange={ ( ev ) => update( i, { name: ev.target.value } ) } /> }</Field>
+						<Field label={ __( 'Price', 'slotdesk' ) }>{ ( id ) => <NumberInput id={ id } value={ e.price } min={ 0 } step={ 0.01 } onChange={ ( v ) => update( i, { price: v } ) } /> }</Field>
+						<Field label={ __( 'Charged', 'slotdesk' ) }>
 							{ ( id ) => (
 								<select id={ id } className="sw-input" value={ e.unit } onChange={ ( ev ) => update( i, { unit: ev.target.value } ) }>
 									{ units.map( ( [ k, l ] ) => (
@@ -43,48 +43,48 @@ export function ServicePricing( { s, set, payment } ) {
 								</select>
 							) }
 						</Field>
-						<Field label={ __( 'Max', 'slotwise' ) }>{ ( id ) => <NumberInput id={ id } value={ e.max } min={ 1 } max={ 99 } onChange={ ( v ) => update( i, { max: v } ) } /> }</Field>
-						<Field label={ __( 'Short description', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ e.description || '' } onChange={ ( ev ) => update( i, { description: ev.target.value } ) } /> }</Field>
-						<button type="button" className="sw-icon-button sw-icon-button--quiet sw-extra-row__remove" aria-label={ __( 'Remove extra', 'slotwise' ) } onClick={ () => setExtras( extras.filter( ( x, j ) => j !== i ) ) }>
+						<Field label={ __( 'Max', 'slotdesk' ) }>{ ( id ) => <NumberInput id={ id } value={ e.max } min={ 1 } max={ 99 } onChange={ ( v ) => update( i, { max: v } ) } /> }</Field>
+						<Field label={ __( 'Short description', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ e.description || '' } onChange={ ( ev ) => update( i, { description: ev.target.value } ) } /> }</Field>
+						<button type="button" className="sw-icon-button sw-icon-button--quiet sw-extra-row__remove" aria-label={ __( 'Remove extra', 'slotdesk' ) } onClick={ () => setExtras( extras.filter( ( x, j ) => j !== i ) ) }>
 							×
 						</button>
 					</div>
 				) ) }
 				<div>
 					<Button variant="secondary" onClick={ () => setExtras( [ ...extras, { id: '', name: '', price: 0, unit: 'booking', max: 1, description: '' } ] ) }>
-						+ { __( 'Add extra', 'slotwise' ) }
+						+ { __( 'Add extra', 'slotdesk' ) }
 					</Button>
 				</div>
 			</section>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Payment', 'slotwise' ) }</h3>
+				<h3 className="sw-card__title">{ __( 'Payment', 'slotdesk' ) }</h3>
 				<div className="sw-form-grid">
-					<Field label={ __( 'Customers pay', 'slotwise' ) }>
+					<Field label={ __( 'Customers pay', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ s.payment || '' } onChange={ ( e ) => set( { payment: e.target.value } ) }>
-								<option value="">{ payment === 'woocommerce' ? __( 'Default (online)', 'slotwise' ) : __( 'Default (on the spot)', 'slotwise' ) }</option>
-								<option value="online">{ __( 'Online when booking', 'slotwise' ) }</option>
-								<option value="none">{ __( 'On the spot', 'slotwise' ) }</option>
+								<option value="">{ payment === 'woocommerce' ? __( 'Default (online)', 'slotdesk' ) : __( 'Default (on the spot)', 'slotdesk' ) }</option>
+								<option value="online">{ __( 'Online when booking', 'slotdesk' ) }</option>
+								<option value="none">{ __( 'On the spot', 'slotdesk' ) }</option>
 							</select>
 						) }
 					</Field>
-					<Field label={ __( 'Deposit', 'slotwise' ) }>
+					<Field label={ __( 'Deposit', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ dep.type } onChange={ ( e ) => set( { deposit: { ...dep, type: e.target.value } } ) }>
-								<option value="">{ __( 'As in settings', 'slotwise' ) }</option>
-								<option value="none">{ __( 'No deposit: pay in full', 'slotwise' ) }</option>
-								<option value="percent">{ __( 'Percentage of the total', 'slotwise' ) }</option>
-								<option value="fixed">{ __( 'Fixed amount', 'slotwise' ) }</option>
+								<option value="">{ __( 'As in settings', 'slotdesk' ) }</option>
+								<option value="none">{ __( 'No deposit: pay in full', 'slotdesk' ) }</option>
+								<option value="percent">{ __( 'Percentage of the total', 'slotdesk' ) }</option>
+								<option value="fixed">{ __( 'Fixed amount', 'slotdesk' ) }</option>
 							</select>
 						) }
 					</Field>
 					{ ( dep.type === 'percent' || dep.type === 'fixed' ) && (
-						<Field label={ dep.type === 'percent' ? __( 'Deposit %', 'slotwise' ) : __( 'Deposit amount', 'slotwise' ) }>
+						<Field label={ dep.type === 'percent' ? __( 'Deposit %', 'slotdesk' ) : __( 'Deposit amount', 'slotdesk' ) }>
 							{ ( id ) => <NumberInput id={ id } value={ dep.value } min={ 0 } max={ dep.type === 'percent' ? 100 : undefined } step={ dep.type === 'percent' ? 1 : 0.01 } suffix={ dep.type === 'percent' ? '%' : '' } onChange={ ( v ) => set( { deposit: { ...dep, value: v } } ) } /> }
 						</Field>
 					) }
 				</div>
-				<p className="sw-muted">{ __( 'With a deposit, customers pay that part online and the rest on the day. You record the rest in the booking.', 'slotwise' ) }</p>
+				<p className="sw-muted">{ __( 'With a deposit, customers pay that part online and the rest on the day. You record the rest in the booking.', 'slotdesk' ) }</p>
 			</section>
 		</div>
 	);
@@ -98,13 +98,13 @@ export default function Pricing( { tab, ctx } ) {
 	const t = tab === 'coupons' ? 'coupons' : 'rules';
 	return (
 		<div className="sw-stack">
-			<PageHead title={ __( 'Pricing', 'slotwise' ) } subtitle={ __( 'Seasonal and weekend prices, group and long-stay discounts, and discount codes.', 'slotwise' ) } />
+			<PageHead title={ __( 'Pricing', 'slotdesk' ) } subtitle={ __( 'Seasonal and weekend prices, group and long-stay discounts, and discount codes.', 'slotdesk' ) } />
 			<div className="sw-tabs" role="tablist">
 				<a role="tab" aria-selected={ t === 'rules' } href="#/pricing/rules">
-					{ __( 'Price rules', 'slotwise' ) }
+					{ __( 'Price rules', 'slotdesk' ) }
 				</a>
 				<a role="tab" aria-selected={ t === 'coupons' } href="#/pricing/coupons">
-					{ __( 'Discount codes', 'slotwise' ) }
+					{ __( 'Discount codes', 'slotdesk' ) }
 				</a>
 			</div>
 			{ t === 'rules' ? <Rules ctx={ ctx } /> : <Coupons ctx={ ctx } /> }
@@ -112,15 +112,15 @@ export default function Pricing( { tab, ctx } ) {
 	);
 }
 
-const servicesLabel = ( ids, ctx ) => ( ids.length ? ids.map( ( id ) => ( ctx.services.find( ( s ) => s.id === id ) || {} ).name ).filter( Boolean ).join( ', ' ) : __( 'All services', 'slotwise' ) );
+const servicesLabel = ( ids, ctx ) => ( ids.length ? ids.map( ( id ) => ( ctx.services.find( ( s ) => s.id === id ) || {} ).name ).filter( Boolean ).join( ', ' ) : __( 'All services', 'slotdesk' ) );
 
 function ServicePick( { value, onChange, ctx } ) {
 	return (
 		<fieldset className="sw-fieldset">
-			<legend>{ __( 'Services', 'slotwise' ) }</legend>
+			<legend>{ __( 'Services', 'slotdesk' ) }</legend>
 			<div className="sw-chips-pick">
 				<label className="sw-check">
-					<input type="checkbox" checked={ ! value.length } onChange={ () => onChange( [] ) } /> { __( 'All services', 'slotwise' ) }
+					<input type="checkbox" checked={ ! value.length } onChange={ () => onChange( [] ) } /> { __( 'All services', 'slotdesk' ) }
 				</label>
 				{ ctx.services.map( ( s ) => (
 					<label key={ s.id } className="sw-check">
@@ -136,7 +136,7 @@ function ServicePick( { value, onChange, ctx } ) {
 
 const ruleEffect = ( r ) =>
 	r.adjust === 'set'
-		? sprintf( __( 'Price %s', 'slotwise' ), money( r.amount ) )
+		? sprintf( __( 'Price %s', 'slotdesk' ), money( r.amount ) )
 		: r.adjust === 'fixed'
 		? ( r.amount >= 0 ? '+' : '−' ) + money( Math.abs( r.amount ) )
 		: ( r.amount >= 0 ? '+' : '−' ) + Math.abs( r.amount ) + '%';
@@ -150,19 +150,19 @@ function ruleWhen( r ) {
 		parts.push( WEEKDAYS().filter( ( [ d ] ) => r.weekdays.includes( d ) ).map( ( [ , l ] ) => l.slice( 0, 3 ) ).join( ', ' ) );
 	}
 	if ( r.minQty ) {
-		parts.push( sprintf( __( '%d+ guests', 'slotwise' ), r.minQty ) );
+		parts.push( sprintf( __( '%d+ guests', 'slotdesk' ), r.minQty ) );
 	}
 	if ( r.minNights ) {
-		parts.push( sprintf( __( '%d+ nights', 'slotwise' ), r.minNights ) );
+		parts.push( sprintf( __( '%d+ nights', 'slotdesk' ), r.minNights ) );
 	}
-	return parts.length ? parts.join( ' · ' ) : __( 'Always', 'slotwise' );
+	return parts.length ? parts.join( ' · ' ) : __( 'Always', 'slotdesk' );
 }
 
 const PRESETS = () => [
-	{ label: __( 'Weekend price', 'slotwise' ), rule: { name: __( 'Weekend price', 'slotwise' ), weekdays: [ 6, 7 ], adjust: 'percent', amount: 20 } },
-	{ label: __( 'High season', 'slotwise' ), rule: { name: __( 'High season', 'slotwise' ), from: '', to: '', adjust: 'percent', amount: 25 } },
-	{ label: __( 'Group discount', 'slotwise' ), rule: { name: __( 'Group discount', 'slotwise' ), minQty: 4, adjust: 'percent', amount: -10 } },
-	{ label: __( 'Long stay discount', 'slotwise' ), rule: { name: __( 'Long stay discount', 'slotwise' ), minNights: 7, adjust: 'percent', amount: -15 } },
+	{ label: __( 'Weekend price', 'slotdesk' ), rule: { name: __( 'Weekend price', 'slotdesk' ), weekdays: [ 6, 7 ], adjust: 'percent', amount: 20 } },
+	{ label: __( 'High season', 'slotdesk' ), rule: { name: __( 'High season', 'slotdesk' ), from: '', to: '', adjust: 'percent', amount: 25 } },
+	{ label: __( 'Group discount', 'slotdesk' ), rule: { name: __( 'Group discount', 'slotdesk' ), minQty: 4, adjust: 'percent', amount: -10 } },
+	{ label: __( 'Long stay discount', 'slotdesk' ), rule: { name: __( 'Long stay discount', 'slotdesk' ), minNights: 7, adjust: 'percent', amount: -15 } },
 ];
 
 function Rules( { ctx } ) {
@@ -178,7 +178,7 @@ function Rules( { ctx } ) {
 	return (
 		<div className="sw-stack">
 			<div className="sw-card sw-form-card">
-				<p className="sw-muted">{ __( 'Rules change the price of a service on certain dates or for bigger bookings. Rentals are priced night by night, so a stay over a weekend gets the weekend price only for those nights. Rules apply top to bottom.', 'slotwise' ) }</p>
+				<p className="sw-muted">{ __( 'Rules change the price of a service on certain dates or for bigger bookings. Rentals are priced night by night, so a stay over a weekend gets the weekend price only for those nights. Rules apply top to bottom.', 'slotdesk' ) }</p>
 				<div className="sw-presets">
 					{ PRESETS().map( ( p ) => (
 						<Button key={ p.label } variant="secondary" className="sw-button--small" onClick={ () => setEditing( { ...blank, ...p.rule } ) }>
@@ -186,7 +186,7 @@ function Rules( { ctx } ) {
 						</Button>
 					) ) }
 					<Button className="sw-button--small" onClick={ () => setEditing( blank ) }>
-						+ { __( 'Custom rule', 'slotwise' ) }
+						+ { __( 'Custom rule', 'slotdesk' ) }
 					</Button>
 				</div>
 			</div>
@@ -195,10 +195,10 @@ function Rules( { ctx } ) {
 					<table className="sw-table">
 						<thead>
 							<tr>
-								<th>{ __( 'Rule', 'slotwise' ) }</th>
-								<th>{ __( 'When', 'slotwise' ) }</th>
-								<th>{ __( 'Change', 'slotwise' ) }</th>
-								<th>{ __( 'Services', 'slotwise' ) }</th>
+								<th>{ __( 'Rule', 'slotdesk' ) }</th>
+								<th>{ __( 'When', 'slotdesk' ) }</th>
+								<th>{ __( 'Change', 'slotdesk' ) }</th>
+								<th>{ __( 'Services', 'slotdesk' ) }</th>
 								<th />
 							</tr>
 						</thead>
@@ -213,13 +213,13 @@ function Rules( { ctx } ) {
 										<span className={ `sw-delta ${ r.adjust !== 'set' && r.amount < 0 ? 'is-down' : '' }` }>{ ruleEffect( r ) }</span>
 									</td>
 									<td className="sw-muted">{ servicesLabel( r.services, ctx ) }</td>
-									<td className="sw-num">{ ! r.active && <span className="sw-badge">{ __( 'Off', 'slotwise' ) }</span> }</td>
+									<td className="sw-num">{ ! r.active && <span className="sw-badge">{ __( 'Off', 'slotdesk' ) }</span> }</td>
 								</tr>
 							) ) }
 						</tbody>
 					</table>
 				) : (
-					<p className="sw-empty">{ __( 'No price rules. Every booking uses the price set on the service.', 'slotwise' ) }</p>
+					<p className="sw-empty">{ __( 'No price rules. Every booking uses the price set on the service.', 'slotdesk' ) }</p>
 				) }
 			</div>
 			{ editing && (
@@ -247,7 +247,7 @@ function RuleDialog( { rule, ctx, onClose, onSaved } ) {
 		setError( '' );
 		( r.id ? put( '/admin/price-rules/' + r.id, r ) : post( '/admin/price-rules', r ) )
 			.then( () => {
-				ctx.toast( __( 'Rule saved.', 'slotwise' ) );
+				ctx.toast( __( 'Rule saved.', 'slotdesk' ) );
 				onSaved();
 			} )
 			.catch( ( e ) => setError( errorMessage( e ) ) )
@@ -256,55 +256,55 @@ function RuleDialog( { rule, ctx, onClose, onSaved } ) {
 	const remove = () =>
 		del( '/admin/price-rules/' + r.id )
 			.then( () => {
-				ctx.toast( __( 'Rule deleted.', 'slotwise' ) );
+				ctx.toast( __( 'Rule deleted.', 'slotdesk' ) );
 				onSaved();
 			} )
 			.catch( ( e ) => setError( errorMessage( e ) ) );
 	return (
 		<Dialog
-			title={ r.id ? __( 'Edit price rule', 'slotwise' ) : __( 'New price rule', 'slotwise' ) }
+			title={ r.id ? __( 'Edit price rule', 'slotdesk' ) : __( 'New price rule', 'slotdesk' ) }
 			onClose={ onClose }
 			drawer
 			footer={
 				<>
 					{ r.id && (
 						<Button variant="danger" onClick={ remove }>
-							{ __( 'Delete', 'slotwise' ) }
+							{ __( 'Delete', 'slotdesk' ) }
 						</Button>
 					) }
 					<span className="sw-grow" />
 					<Button variant="secondary" onClick={ onClose }>
-						{ __( 'Cancel', 'slotwise' ) }
+						{ __( 'Cancel', 'slotdesk' ) }
 					</Button>
 					<Button busy={ busy } onClick={ save }>
-						{ __( 'Save rule', 'slotwise' ) }
+						{ __( 'Save rule', 'slotdesk' ) }
 					</Button>
 				</>
 			}
 		>
-			<Field label={ __( 'Name customers see', 'slotwise' ) } hint={ __( 'Shown as a line in the price, e.g. "Weekend price".', 'slotwise' ) }>
+			<Field label={ __( 'Name customers see', 'slotdesk' ) } hint={ __( 'Shown as a line in the price, e.g. "Weekend price".', 'slotdesk' ) }>
 				{ ( id ) => <input id={ id } className="sw-input" value={ r.name } onChange={ ( e ) => set( { name: e.target.value } ) } /> }
 			</Field>
 			<div className="sw-form-grid">
-				<Field label={ __( 'Change the price', 'slotwise' ) }>
+				<Field label={ __( 'Change the price', 'slotdesk' ) }>
 					{ ( id ) => (
 						<select id={ id } className="sw-input" value={ r.adjust } onChange={ ( e ) => set( { adjust: e.target.value } ) }>
-							<option value="percent">{ __( 'By a percentage', 'slotwise' ) }</option>
-							<option value="fixed">{ __( 'By an amount', 'slotwise' ) }</option>
-							<option value="set">{ __( 'To a set price', 'slotwise' ) }</option>
+							<option value="percent">{ __( 'By a percentage', 'slotdesk' ) }</option>
+							<option value="fixed">{ __( 'By an amount', 'slotdesk' ) }</option>
+							<option value="set">{ __( 'To a set price', 'slotdesk' ) }</option>
 						</select>
 					) }
 				</Field>
-				<Field label={ r.adjust === 'set' ? __( 'New price', 'slotwise' ) : __( 'Change', 'slotwise' ) } hint={ r.adjust === 'set' ? '' : __( 'Negative for a discount, e.g. -10.', 'slotwise' ) }>
+				<Field label={ r.adjust === 'set' ? __( 'New price', 'slotdesk' ) : __( 'Change', 'slotdesk' ) } hint={ r.adjust === 'set' ? '' : __( 'Negative for a discount, e.g. -10.', 'slotdesk' ) }>
 					{ ( id ) => <NumberInput id={ id } value={ r.amount } step={ r.adjust === 'percent' ? 1 : 0.01 } suffix={ r.adjust === 'percent' ? '%' : '' } onChange={ ( v ) => set( { amount: v } ) } /> }
 				</Field>
 			</div>
 			<div className="sw-form-grid">
-				<Field label={ __( 'From date', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" value={ r.from || '' } onChange={ ( e ) => set( { from: e.target.value } ) } /> }</Field>
-				<Field label={ __( 'To date', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" min={ r.from || undefined } value={ r.to || '' } onChange={ ( e ) => set( { to: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'From date', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" value={ r.from || '' } onChange={ ( e ) => set( { from: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'To date', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" min={ r.from || undefined } value={ r.to || '' } onChange={ ( e ) => set( { to: e.target.value } ) } /> }</Field>
 			</div>
 			<fieldset className="sw-fieldset">
-				<legend>{ __( 'Only on these days (none = every day)', 'slotwise' ) }</legend>
+				<legend>{ __( 'Only on these days (none = every day)', 'slotdesk' ) }</legend>
 				<div className="sw-days">
 					{ WEEKDAYS().map( ( [ d, l ] ) => (
 						<label key={ d } className="sw-check">
@@ -314,11 +314,11 @@ function RuleDialog( { rule, ctx, onClose, onSaved } ) {
 				</div>
 			</fieldset>
 			<div className="sw-form-grid">
-				<Field label={ __( 'From how many guests', 'slotwise' ) } hint={ __( '0 = any number.', 'slotwise' ) }>{ ( id ) => <NumberInput id={ id } value={ r.minQty } min={ 0 } onChange={ ( v ) => set( { minQty: v } ) } /> }</Field>
-				<Field label={ __( 'From how many nights', 'slotwise' ) } hint={ __( 'Rentals only. 0 = any stay.', 'slotwise' ) }>{ ( id ) => <NumberInput id={ id } value={ r.minNights } min={ 0 } onChange={ ( v ) => set( { minNights: v } ) } /> }</Field>
+				<Field label={ __( 'From how many guests', 'slotdesk' ) } hint={ __( '0 = any number.', 'slotdesk' ) }>{ ( id ) => <NumberInput id={ id } value={ r.minQty } min={ 0 } onChange={ ( v ) => set( { minQty: v } ) } /> }</Field>
+				<Field label={ __( 'From how many nights', 'slotdesk' ) } hint={ __( 'Rentals only. 0 = any stay.', 'slotdesk' ) }>{ ( id ) => <NumberInput id={ id } value={ r.minNights } min={ 0 } onChange={ ( v ) => set( { minNights: v } ) } /> }</Field>
 			</div>
 			<ServicePick value={ r.services } onChange={ ( v ) => set( { services: v } ) } ctx={ ctx } />
-			<Toggle checked={ r.active } onChange={ ( v ) => set( { active: v } ) } label={ __( 'Rule is on', 'slotwise' ) } />
+			<Toggle checked={ r.active } onChange={ ( v ) => set( { active: v } ) } label={ __( 'Rule is on', 'slotdesk' ) } />
 			{ error && <ErrorBox message={ error } /> }
 		</Dialog>
 	);
@@ -338,24 +338,24 @@ function Coupons( { ctx } ) {
 	const today = ctx.today;
 	const state = ( c ) => {
 		if ( ! c.active ) {
-			return [ 'off', __( 'Off', 'slotwise' ) ];
+			return [ 'off', __( 'Off', 'slotdesk' ) ];
 		}
 		if ( c.to && c.to < today ) {
-			return [ 'off', __( 'Expired', 'slotwise' ) ];
+			return [ 'off', __( 'Expired', 'slotdesk' ) ];
 		}
 		if ( c.maxUses && c.used >= c.maxUses ) {
-			return [ 'off', __( 'Used up', 'slotwise' ) ];
+			return [ 'off', __( 'Used up', 'slotdesk' ) ];
 		}
 		if ( c.from && c.from > today ) {
-			return [ 'pending', __( 'Starts later', 'slotwise' ) ];
+			return [ 'pending', __( 'Starts later', 'slotdesk' ) ];
 		}
-		return [ 'approved', __( 'Active', 'slotwise' ) ];
+		return [ 'approved', __( 'Active', 'slotdesk' ) ];
 	};
 	return (
 		<div className="sw-stack">
 			<div>
 				<Button onClick={ () => setEditing( { code: '', kind: 'percent', amount: 10, from: '', to: '', maxUses: 0, minTotal: 0, services: [], active: true, note: '' } ) }>
-					+ { __( 'New code', 'slotwise' ) }
+					+ { __( 'New code', 'slotdesk' ) }
 				</Button>
 			</div>
 			<div className="sw-card sw-card--table">
@@ -363,11 +363,11 @@ function Coupons( { ctx } ) {
 					<table className="sw-table">
 						<thead>
 							<tr>
-								<th>{ __( 'Code', 'slotwise' ) }</th>
-								<th>{ __( 'Discount', 'slotwise' ) }</th>
-								<th>{ __( 'Valid', 'slotwise' ) }</th>
-								<th className="sw-num">{ __( 'Used', 'slotwise' ) }</th>
-								<th>{ __( 'Status', 'slotwise' ) }</th>
+								<th>{ __( 'Code', 'slotdesk' ) }</th>
+								<th>{ __( 'Discount', 'slotdesk' ) }</th>
+								<th>{ __( 'Valid', 'slotdesk' ) }</th>
+								<th className="sw-num">{ __( 'Used', 'slotdesk' ) }</th>
+								<th>{ __( 'Status', 'slotdesk' ) }</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -383,7 +383,7 @@ function Coupons( { ctx } ) {
 											{ c.kind === 'percent' ? `${ c.amount }%` : money( c.amount ) }
 											<span className="sw-muted sw-sub">{ servicesLabel( c.services, ctx ) }</span>
 										</td>
-										<td>{ c.from || c.to ? `${ c.from ? formatDate( c.from, { day: 'numeric', month: 'short' } ) : '…' } – ${ c.to ? formatDate( c.to ) : '…' }` : __( 'No end date', 'slotwise' ) }</td>
+										<td>{ c.from || c.to ? `${ c.from ? formatDate( c.from, { day: 'numeric', month: 'short' } ) : '…' } – ${ c.to ? formatDate( c.to ) : '…' }` : __( 'No end date', 'slotdesk' ) }</td>
 										<td className="sw-num">
 											{ c.used }
 											{ c.maxUses ? ` / ${ c.maxUses }` : '' }
@@ -397,7 +397,7 @@ function Coupons( { ctx } ) {
 						</tbody>
 					</table>
 				) : (
-					<p className="sw-empty">{ __( 'No discount codes yet.', 'slotwise' ) }</p>
+					<p className="sw-empty">{ __( 'No discount codes yet.', 'slotdesk' ) }</p>
 				) }
 			</div>
 			{ editing && (
@@ -425,7 +425,7 @@ function CouponDialog( { coupon, ctx, onClose, onSaved } ) {
 		setError( '' );
 		( c.id ? put( '/admin/coupons/' + c.id, c ) : post( '/admin/coupons', c ) )
 			.then( () => {
-				ctx.toast( __( 'Code saved.', 'slotwise' ) );
+				ctx.toast( __( 'Code saved.', 'slotdesk' ) );
 				onSaved();
 			} )
 			.catch( ( e ) => setError( errorMessage( e ) ) )
@@ -434,64 +434,64 @@ function CouponDialog( { coupon, ctx, onClose, onSaved } ) {
 	const remove = () =>
 		del( '/admin/coupons/' + c.id )
 			.then( ( r ) => {
-				ctx.toast( r.deleted ? __( 'Code deleted.', 'slotwise' ) : __( 'This code was used, so it was switched off instead.', 'slotwise' ) );
+				ctx.toast( r.deleted ? __( 'Code deleted.', 'slotdesk' ) : __( 'This code was used, so it was switched off instead.', 'slotdesk' ) );
 				onSaved();
 			} )
 			.catch( ( e ) => setError( errorMessage( e ) ) );
 	const random = () => set( { code: Math.random().toString( 36 ).slice( 2, 8 ).toUpperCase() } );
 	return (
 		<Dialog
-			title={ c.id ? __( 'Edit discount code', 'slotwise' ) : __( 'New discount code', 'slotwise' ) }
+			title={ c.id ? __( 'Edit discount code', 'slotdesk' ) : __( 'New discount code', 'slotdesk' ) }
 			onClose={ onClose }
 			drawer
 			footer={
 				<>
 					{ c.id && (
 						<Button variant="danger" onClick={ remove }>
-							{ __( 'Delete', 'slotwise' ) }
+							{ __( 'Delete', 'slotdesk' ) }
 						</Button>
 					) }
 					<span className="sw-grow" />
 					<Button variant="secondary" onClick={ onClose }>
-						{ __( 'Cancel', 'slotwise' ) }
+						{ __( 'Cancel', 'slotdesk' ) }
 					</Button>
 					<Button busy={ busy } onClick={ save }>
-						{ __( 'Save code', 'slotwise' ) }
+						{ __( 'Save code', 'slotdesk' ) }
 					</Button>
 				</>
 			}
 		>
-			<Field label={ __( 'Code', 'slotwise' ) }>
+			<Field label={ __( 'Code', 'slotdesk' ) }>
 				{ ( id ) => (
 					<span className="sw-price-input">
 						<input id={ id } className="sw-input sw-input--code" value={ c.code } onChange={ ( e ) => set( { code: e.target.value.toUpperCase() } ) } placeholder="SPRING10" />
 						<Button variant="secondary" onClick={ random }>
-							{ __( 'Generate', 'slotwise' ) }
+							{ __( 'Generate', 'slotdesk' ) }
 						</Button>
 					</span>
 				) }
 			</Field>
 			<div className="sw-form-grid">
-				<Field label={ __( 'Discount', 'slotwise' ) }>
+				<Field label={ __( 'Discount', 'slotdesk' ) }>
 					{ ( id ) => (
 						<select id={ id } className="sw-input" value={ c.kind } onChange={ ( e ) => set( { kind: e.target.value } ) }>
-							<option value="percent">{ __( 'Percentage', 'slotwise' ) }</option>
-							<option value="fixed">{ __( 'Fixed amount', 'slotwise' ) }</option>
+							<option value="percent">{ __( 'Percentage', 'slotdesk' ) }</option>
+							<option value="fixed">{ __( 'Fixed amount', 'slotdesk' ) }</option>
 						</select>
 					) }
 				</Field>
-				<Field label={ c.kind === 'percent' ? __( 'Percent off', 'slotwise' ) : __( 'Amount off', 'slotwise' ) }>
+				<Field label={ c.kind === 'percent' ? __( 'Percent off', 'slotdesk' ) : __( 'Amount off', 'slotdesk' ) }>
 					{ ( id ) => <NumberInput id={ id } value={ c.amount } min={ 0 } max={ c.kind === 'percent' ? 100 : undefined } step={ c.kind === 'percent' ? 1 : 0.01 } suffix={ c.kind === 'percent' ? '%' : '' } onChange={ ( v ) => set( { amount: v } ) } /> }
 				</Field>
-				<Field label={ __( 'Valid from', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" value={ c.from || '' } onChange={ ( e ) => set( { from: e.target.value } ) } /> }</Field>
-				<Field label={ __( 'Valid until', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" value={ c.to || '' } onChange={ ( e ) => set( { to: e.target.value } ) } /> }</Field>
-				<Field label={ __( 'How many times', 'slotwise' ) } hint={ __( '0 = unlimited.', 'slotwise' ) }>{ ( id ) => <NumberInput id={ id } value={ c.maxUses } min={ 0 } onChange={ ( v ) => set( { maxUses: v } ) } /> }</Field>
-				<Field label={ __( 'Minimum booking', 'slotwise' ) }>{ ( id ) => <NumberInput id={ id } value={ c.minTotal } min={ 0 } step={ 0.01 } onChange={ ( v ) => set( { minTotal: v } ) } /> }</Field>
+				<Field label={ __( 'Valid from', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" value={ c.from || '' } onChange={ ( e ) => set( { from: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'Valid until', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" value={ c.to || '' } onChange={ ( e ) => set( { to: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'How many times', 'slotdesk' ) } hint={ __( '0 = unlimited.', 'slotdesk' ) }>{ ( id ) => <NumberInput id={ id } value={ c.maxUses } min={ 0 } onChange={ ( v ) => set( { maxUses: v } ) } /> }</Field>
+				<Field label={ __( 'Minimum booking', 'slotdesk' ) }>{ ( id ) => <NumberInput id={ id } value={ c.minTotal } min={ 0 } step={ 0.01 } onChange={ ( v ) => set( { minTotal: v } ) } /> }</Field>
 			</div>
 			<ServicePick value={ c.services } onChange={ ( v ) => set( { services: v } ) } ctx={ ctx } />
-			<Field label={ __( 'Note for yourself', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ c.note } onChange={ ( e ) => set( { note: e.target.value } ) } placeholder={ __( 'Instagram campaign…', 'slotwise' ) } /> }</Field>
-			<Toggle checked={ c.active } onChange={ ( v ) => set( { active: v } ) } label={ __( 'Code works', 'slotwise' ) } />
-			{ c.id > 0 && <p className="sw-muted">{ sprintf( _n( 'Used %d time.', 'Used %d times.', c.used, 'slotwise' ), c.used ) }</p> }
+			<Field label={ __( 'Note for yourself', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ c.note } onChange={ ( e ) => set( { note: e.target.value } ) } placeholder={ __( 'Instagram campaign…', 'slotdesk' ) } /> }</Field>
+			<Toggle checked={ c.active } onChange={ ( v ) => set( { active: v } ) } label={ __( 'Code works', 'slotdesk' ) } />
+			{ c.id > 0 && <p className="sw-muted">{ sprintf( _n( 'Used %d time.', 'Used %d times.', c.used, 'slotdesk' ), c.used ) }</p> }
 			{ error && <ErrorBox message={ error } /> }
 		</Dialog>
 	);

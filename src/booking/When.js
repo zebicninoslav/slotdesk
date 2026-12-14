@@ -15,11 +15,11 @@ export function Quantity( { label, value, min = 1, max, onChange, hint } ) {
 		<div className="sw-qty">
 			<span className="sw-qty__label">{ label }</span>
 			<div className="sw-stepper">
-				<button type="button" onClick={ () => onChange( value - 1 ) } disabled={ value <= min } aria-label={ __( 'Fewer', 'slotwise' ) }>
+				<button type="button" onClick={ () => onChange( value - 1 ) } disabled={ value <= min } aria-label={ __( 'Fewer', 'slotdesk' ) }>
 					−
 				</button>
 				<output aria-live="polite">{ value }</output>
-				<button type="button" onClick={ () => onChange( value + 1 ) } disabled={ value >= max } aria-label={ __( 'More', 'slotwise' ) }>
+				<button type="button" onClick={ () => onChange( value + 1 ) } disabled={ value >= max } aria-label={ __( 'More', 'slotdesk' ) }>
 					+
 				</button>
 			</div>
@@ -30,20 +30,20 @@ export function Quantity( { label, value, min = 1, max, onChange, hint } ) {
 
 const statusLabel = ( d ) =>
 	( {
-		open: __( 'available', 'slotwise' ),
-		full: __( 'fully booked', 'slotwise' ),
-		closed: __( 'closed', 'slotwise' ),
-		unavailable: __( 'not available', 'slotwise' ),
+		open: __( 'available', 'slotdesk' ),
+		full: __( 'fully booked', 'slotdesk' ),
+		closed: __( 'closed', 'slotdesk' ),
+		unavailable: __( 'not available', 'slotdesk' ),
 	} )[ d.status ];
 
 function Legend() {
 	return (
 		<div className="sw-legend" aria-hidden="true">
 			<span>
-				<i className="sw-legend__open" /> { __( 'Available', 'slotwise' ) }
+				<i className="sw-legend__open" /> { __( 'Available', 'slotdesk' ) }
 			</span>
 			<span>
-				<i className="sw-legend__full" /> { __( 'Booked or closed', 'slotwise' ) }
+				<i className="sw-legend__full" /> { __( 'Booked or closed', 'slotdesk' ) }
 			</span>
 		</div>
 	);
@@ -52,9 +52,9 @@ function Legend() {
 /** Splits start times into parts of the day. */
 function groupTimes( slots ) {
 	const parts = [
-		[ __( 'Morning', 'slotwise' ), ( t ) => t < '12:00' ],
-		[ __( 'Afternoon', 'slotwise' ), ( t ) => t >= '12:00' && t < '17:00' ],
-		[ __( 'Evening', 'slotwise' ), ( t ) => t >= '17:00' ],
+		[ __( 'Morning', 'slotdesk' ), ( t ) => t < '12:00' ],
+		[ __( 'Afternoon', 'slotdesk' ), ( t ) => t >= '12:00' && t < '17:00' ],
+		[ __( 'Evening', 'slotdesk' ), ( t ) => t >= '17:00' ],
 	];
 	return parts.map( ( [ label, test ] ) => [ label, slots.filter( ( s ) => test( s.time ) ) ] ).filter( ( [ , list ] ) => list.length );
 }
@@ -87,7 +87,7 @@ export function WhenAppointment( { svc, staffId, today, pick, setPick, qty, setQ
 		<div className="sw-when">
 			{ group && ! fixedQty && (
 				<Quantity
-					label={ __( 'Guests', 'slotwise' ) }
+					label={ __( 'Guests', 'slotdesk' ) }
 					value={ qty }
 					max={ svc.maxPerBooking }
 					onChange={ ( n ) => {
@@ -115,7 +115,7 @@ export function WhenAppointment( { svc, staffId, today, pick, setPick, qty, setQ
 					onPick={ ( d ) => setPick( { date: d.date } ) }
 				/>
 				<div className="sw-times" aria-live="polite">
-					{ ! pick.date && <p className="sw-times__hint">{ __( 'Pick a day to see free times.', 'slotwise' ) }</p> }
+					{ ! pick.date && <p className="sw-times__hint">{ __( 'Pick a day to see free times.', 'slotdesk' ) }</p> }
 					{ pick.date && (
 						<>
 							<h3 className="sw-times__day">{ longDate( pick.date ) }</h3>
@@ -123,10 +123,10 @@ export function WhenAppointment( { svc, staffId, today, pick, setPick, qty, setQ
 							{ ! slots && ! error && <Spinner /> }
 							{ slots && ! slots.length && ! waiting && (
 								<div className="sw-full-day">
-									<p className="sw-muted">{ __( 'No free times left on this day.', 'slotwise' ) }</p>
+									<p className="sw-muted">{ __( 'No free times left on this day.', 'slotdesk' ) }</p>
 									{ waitlist && (
 										<Button variant="secondary" onClick={ () => setWaiting( true ) }>
-											{ __( 'Join the waiting list', 'slotwise' ) }
+											{ __( 'Join the waiting list', 'slotdesk' ) }
 										</Button>
 									) }
 								</div>
@@ -146,7 +146,7 @@ export function WhenAppointment( { svc, staffId, today, pick, setPick, qty, setQ
 													onClick={ () => setPick( { date: pick.date, time: s.time } ) }
 												>
 													{ time( s.time ) }
-													{ group && <small>{ sprintf( _n( '%d left', '%d left', s.left, 'slotwise' ), s.left ) }</small> }
+													{ group && <small>{ sprintf( _n( '%d left', '%d left', s.left, 'slotdesk' ), s.left ) }</small> }
 												</button>
 											) ) }
 										</div>
@@ -158,7 +158,7 @@ export function WhenAppointment( { svc, staffId, today, pick, setPick, qty, setQ
 			</div>
 			<div className="sw-actions">
 				<Button onClick={ onNext } disabled={ ! pick.time }>
-					{ nextLabel || __( 'Continue', 'slotwise' ) }
+					{ nextLabel || __( 'Continue', 'slotdesk' ) }
 				</Button>
 			</div>
 		</div>
@@ -193,7 +193,7 @@ export function WhenEvent( { svc, today, pick, setPick, qty, setQty, onNext, ext
 						disabled: d.status !== 'open' && ! ( waitlist && d.status === 'full' ),
 						selected: pick.date === d.date,
 						className: d.status === 'full' && waitlist ? 'is-waitable' : '',
-						label: `${ longDate( d.date ) }, ${ d.sessions.length ? sprintf( _n( '%d date', '%d dates', d.sessions.length, 'slotwise' ), d.sessions.length ) : statusLabel( d ) }`,
+						label: `${ longDate( d.date ) }, ${ d.sessions.length ? sprintf( _n( '%d date', '%d dates', d.sessions.length, 'slotdesk' ), d.sessions.length ) : statusLabel( d ) }`,
 					} ) }
 					onPick={ ( d ) => {
 						setWaitFor( null );
@@ -202,7 +202,7 @@ export function WhenEvent( { svc, today, pick, setPick, qty, setQty, onNext, ext
 					} }
 				/>
 				<div className="sw-times" aria-live="polite">
-					{ ! day && <p className="sw-times__hint">{ __( 'Pick a highlighted day to see the times.', 'slotwise' ) }</p> }
+					{ ! day && <p className="sw-times__hint">{ __( 'Pick a highlighted day to see the times.', 'slotdesk' ) }</p> }
 					{ day && (
 						<>
 							<h3 className="sw-times__day">{ longDate( day.date ) }</h3>
@@ -224,15 +224,15 @@ export function WhenEvent( { svc, today, pick, setPick, qty, setQty, onNext, ext
 										</strong>
 										<span>
 											{ s.left < 1
-												? __( 'Sold out', 'slotwise' )
-												: sprintf( _n( '%d seat left', '%d seats left', s.left, 'slotwise' ), s.left ) }
+												? __( 'Sold out', 'slotdesk' )
+												: sprintf( _n( '%d seat left', '%d seats left', s.left, 'slotdesk' ), s.left ) }
 										</span>
 										{ s.note && <em>{ s.note }</em> }
 									</button>
 								) ) }
 							</div>
 							{ session && maxQty > 1 && ! fixedQty && (
-								<Quantity label={ __( 'Seats', 'slotwise' ) } value={ qty } max={ maxQty } onChange={ setQty } />
+								<Quantity label={ __( 'Seats', 'slotdesk' ) } value={ qty } max={ maxQty } onChange={ setQty } />
 							) }
 							{ waitlist &&
 								! waitFor &&
@@ -240,7 +240,7 @@ export function WhenEvent( { svc, today, pick, setPick, qty, setQty, onNext, ext
 									.filter( ( s ) => s.left < 1 )
 									.map( ( s ) => (
 										<button key={ s.id } type="button" className="sw-link sw-wait-link" onClick={ () => setWaitFor( s ) }>
-											{ sprintf( __( 'Sold out at %s? Join the waiting list', 'slotwise' ), time( s.start ) ) }
+											{ sprintf( __( 'Sold out at %s? Join the waiting list', 'slotdesk' ), time( s.start ) ) }
 										</button>
 									) ) }
 							{ waitFor && (
@@ -256,7 +256,7 @@ export function WhenEvent( { svc, today, pick, setPick, qty, setQty, onNext, ext
 			</div>
 			<div className="sw-actions">
 				<Button onClick={ onNext } disabled={ ! session || qty > session.left }>
-					{ nextLabel || __( 'Continue', 'slotwise' ) }
+					{ nextLabel || __( 'Continue', 'slotdesk' ) }
 				</Button>
 			</div>
 		</div>
@@ -308,7 +308,7 @@ export function WhenRental( { svc, today, pick, setPick, qty, setQty, onNext, ex
 			setPick( { from: d.date, to: '' } );
 			return;
 		}
-		setHint( __( 'Arrival is not possible on that day.', 'slotwise' ) );
+		setHint( __( 'Arrival is not possible on that day.', 'slotdesk' ) );
 	};
 
 	const inRange = ( date ) => pick.from && pick.to && date >= pick.from && date <= pick.to;
@@ -317,7 +317,7 @@ export function WhenRental( { svc, today, pick, setPick, qty, setQty, onNext, ex
 		<div className="sw-when">
 			{ svc.capacity > 1 && ! fixedQty && (
 				<Quantity
-					label={ __( 'How many', 'slotwise' ) }
+					label={ __( 'How many', 'slotdesk' ) }
 					value={ qty }
 					max={ svc.capacity }
 					onChange={ ( n ) => {
@@ -352,34 +352,34 @@ export function WhenRental( { svc, today, pick, setPick, qty, setQty, onNext, ex
 				/>
 				<div className="sw-times sw-stay">
 					<div className="sw-stay__row">
-						<span>{ dayMode ? __( 'From', 'slotwise' ) : __( 'Check-in', 'slotwise' ) }</span>
+						<span>{ dayMode ? __( 'From', 'slotdesk' ) : __( 'Check-in', 'slotdesk' ) }</span>
 						<strong>{ pick.from ? formatDate( pick.from ) : '—' }</strong>
-						{ ! dayMode && <small className="sw-muted">{ sprintf( __( 'from %s', 'slotwise' ), time( r.checkIn ) ) }</small> }
+						{ ! dayMode && <small className="sw-muted">{ sprintf( __( 'from %s', 'slotdesk' ), time( r.checkIn ) ) }</small> }
 					</div>
 					<div className="sw-stay__row">
-						<span>{ dayMode ? __( 'To', 'slotwise' ) : __( 'Check-out', 'slotwise' ) }</span>
+						<span>{ dayMode ? __( 'To', 'slotdesk' ) : __( 'Check-out', 'slotdesk' ) }</span>
 						<strong>{ pick.to ? formatDate( pick.to ) : '—' }</strong>
-						{ ! dayMode && <small className="sw-muted">{ sprintf( __( 'until %s', 'slotwise' ), time( r.checkOut ) ) }</small> }
+						{ ! dayMode && <small className="sw-muted">{ sprintf( __( 'until %s', 'slotdesk' ), time( r.checkOut ) ) }</small> }
 					</div>
 					<p className="sw-stay__hint" aria-live="polite">
 						{ hint ||
 							( ! pick.from
 								? dayMode
-									? __( 'Pick your first day.', 'slotwise' )
-									: __( 'Pick your arrival date.', 'slotwise' )
+									? __( 'Pick your first day.', 'slotdesk' )
+									: __( 'Pick your arrival date.', 'slotdesk' )
 								: choosingEnd
 								? ends.size
 									? dayMode
-										? __( 'Now pick your last day (the same day for one day).', 'slotwise' )
-										: __( 'Now pick your departure date.', 'slotwise' )
-									: __( 'No stay is possible from this date. Try another one.', 'slotwise' )
+										? __( 'Now pick your last day (the same day for one day).', 'slotdesk' )
+										: __( 'Now pick your departure date.', 'slotdesk' )
+									: __( 'No stay is possible from this date. Try another one.', 'slotdesk' )
 								: nightsLabel( count, r.unit ) ) }
 					</p>
 					{ r.minNights > 1 && (
 						<p className="sw-muted">
 							{ dayMode
-								? sprintf( __( 'Minimum %d days.', 'slotwise' ), r.minNights )
-								: sprintf( __( 'Minimum stay %d nights.', 'slotwise' ), r.minNights ) }
+								? sprintf( __( 'Minimum %d days.', 'slotdesk' ), r.minNights )
+								: sprintf( __( 'Minimum stay %d nights.', 'slotdesk' ), r.minNights ) }
 						</p>
 					) }
 					{ count > 0 && svc.priceUnit === 'night' && (
@@ -390,7 +390,7 @@ export function WhenRental( { svc, today, pick, setPick, qty, setQty, onNext, ex
 					) }
 					{ waitlist && ! waiting && (
 						<button type="button" className="sw-link sw-wait-link" onClick={ () => setWaiting( true ) }>
-							{ __( 'Your dates are booked? Join the waiting list', 'slotwise' ) }
+							{ __( 'Your dates are booked? Join the waiting list', 'slotdesk' ) }
 						</button>
 					) }
 				</div>
@@ -398,7 +398,7 @@ export function WhenRental( { svc, today, pick, setPick, qty, setQty, onNext, ex
 			{ waiting && <JoinWaitlist dates request={ { serviceId: svc.id, from: pick.from, to: pick.to, quantity: qty } } what={ svc.name } onClose={ () => setWaiting( false ) } /> }
 			<div className="sw-actions">
 				<Button onClick={ onNext } disabled={ ! ( pick.from && pick.to ) }>
-					{ nextLabel || __( 'Continue', 'slotwise' ) }
+					{ nextLabel || __( 'Continue', 'slotdesk' ) }
 				</Button>
 			</div>
 		</div>

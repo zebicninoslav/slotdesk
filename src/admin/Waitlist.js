@@ -10,11 +10,11 @@ import { PageHead } from './common';
 import { formatDate } from '../shared/format';
 
 const W_STATUS = {
-	waiting: () => __( 'Waiting', 'slotwise' ),
-	notified: () => __( 'Told a place is free', 'slotwise' ),
-	booked: () => __( 'Booked', 'slotwise' ),
-	expired: () => __( 'Date passed', 'slotwise' ),
-	removed: () => __( 'Removed', 'slotwise' ),
+	waiting: () => __( 'Waiting', 'slotdesk' ),
+	notified: () => __( 'Told a place is free', 'slotdesk' ),
+	booked: () => __( 'Booked', 'slotdesk' ),
+	expired: () => __( 'Date passed', 'slotdesk' ),
+	removed: () => __( 'Removed', 'slotdesk' ),
 };
 
 export default function Waitlist( { ctx } ) {
@@ -35,21 +35,21 @@ export default function Waitlist( { ctx } ) {
 
 	return (
 		<div className="sw-stack">
-			<PageHead title={ __( 'Waiting list', 'slotwise' ) } subtitle={ __( 'People waiting for a full date. When a place frees up, everyone waiting for it gets an email straight away.', 'slotwise' ) } />
+			<PageHead title={ __( 'Waiting list', 'slotdesk' ) } subtitle={ __( 'People waiting for a full date. When a place frees up, everyone waiting for it gets an email straight away.', 'slotdesk' ) } />
 			<div className="sw-filters">
-				<div className="sw-segment" role="group" aria-label={ __( 'Show', 'slotwise' ) }>
+				<div className="sw-segment" role="group" aria-label={ __( 'Show', 'slotdesk' ) }>
 					{ [
-						[ 'open', __( 'Open', 'slotwise' ) ],
-						[ 'booked', __( 'Booked', 'slotwise' ) ],
-						[ 'all', __( 'All', 'slotwise' ) ],
+						[ 'open', __( 'Open', 'slotdesk' ) ],
+						[ 'booked', __( 'Booked', 'slotdesk' ) ],
+						[ 'all', __( 'All', 'slotdesk' ) ],
 					].map( ( [ k, l ] ) => (
 						<button key={ k } type="button" aria-pressed={ status === k } onClick={ () => setStatus( k ) }>
 							{ l }
 						</button>
 					) ) }
 				</div>
-				<select className="sw-input sw-input--auto" aria-label={ __( 'Service', 'slotwise' ) } value={ service } onChange={ ( e ) => setService( e.target.value ) }>
-					<option value="">{ __( 'All services', 'slotwise' ) }</option>
+				<select className="sw-input sw-input--auto" aria-label={ __( 'Service', 'slotdesk' ) } value={ service } onChange={ ( e ) => setService( e.target.value ) }>
+					<option value="">{ __( 'All services', 'slotdesk' ) }</option>
 					{ ctx.services.map( ( s ) => (
 						<option key={ s.id } value={ s.id }>
 							{ s.name }
@@ -65,11 +65,11 @@ export default function Waitlist( { ctx } ) {
 						<table className="sw-table">
 							<thead>
 								<tr>
-									<th>{ __( 'Waiting for', 'slotwise' ) }</th>
-									<th>{ __( 'Customer', 'slotwise' ) }</th>
-									<th>{ __( 'Status', 'slotwise' ) }</th>
+									<th>{ __( 'Waiting for', 'slotdesk' ) }</th>
+									<th>{ __( 'Customer', 'slotdesk' ) }</th>
+									<th>{ __( 'Status', 'slotdesk' ) }</th>
 									<th>
-										<span className="sw-sr">{ __( 'Actions', 'slotwise' ) }</span>
+										<span className="sw-sr">{ __( 'Actions', 'slotdesk' ) }</span>
 									</th>
 								</tr>
 							</thead>
@@ -94,18 +94,18 @@ export default function Waitlist( { ctx } ) {
 											<span className={ `sw-wl-status sw-wl-status--${ w.status }` }>{ W_STATUS[ w.status ] ? W_STATUS[ w.status ]() : w.status }</span>
 											<span className="sw-muted sw-sub sw-small">
 												{ w.notifiedAt
-													? sprintf( __( 'Emailed %s', 'slotwise' ), formatDate( w.notifiedAt.slice( 0, 10 ), { day: 'numeric', month: 'short' } ) + ' ' + w.notifiedAt.slice( 11, 16 ) )
-													: sprintf( __( 'Joined %s', 'slotwise' ), formatDate( w.createdAt.slice( 0, 10 ), { day: 'numeric', month: 'short' } ) ) }
+													? sprintf( __( 'Emailed %s', 'slotdesk' ), formatDate( w.notifiedAt.slice( 0, 10 ), { day: 'numeric', month: 'short' } ) + ' ' + w.notifiedAt.slice( 11, 16 ) )
+													: sprintf( __( 'Joined %s', 'slotdesk' ), formatDate( w.createdAt.slice( 0, 10 ), { day: 'numeric', month: 'short' } ) ) }
 											</span>
 										</td>
 										<td className="sw-num">
 											{ ( w.status === 'waiting' || w.status === 'notified' ) && (
 												<span className="sw-inline">
-													<Button variant="secondary" className="sw-button--small" busy={ busy === w.id } onClick={ () => act( w.id, post( `/admin/waitlist/${ w.id }/notify` ), __( 'Email sent.', 'slotwise' ) ) }>
-														{ w.status === 'notified' ? __( 'Email again', 'slotwise' ) : __( 'Email now', 'slotwise' ) }
+													<Button variant="secondary" className="sw-button--small" busy={ busy === w.id } onClick={ () => act( w.id, post( `/admin/waitlist/${ w.id }/notify` ), __( 'Email sent.', 'slotdesk' ) ) }>
+														{ w.status === 'notified' ? __( 'Email again', 'slotdesk' ) : __( 'Email now', 'slotdesk' ) }
 													</Button>
-													<Button variant="danger" className="sw-button--small" disabled={ busy === w.id } onClick={ () => act( w.id, del( `/admin/waitlist/${ w.id }` ), __( 'Removed from the list.', 'slotwise' ) ) }>
-														{ __( 'Remove', 'slotwise' ) }
+													<Button variant="danger" className="sw-button--small" disabled={ busy === w.id } onClick={ () => act( w.id, del( `/admin/waitlist/${ w.id }` ), __( 'Removed from the list.', 'slotdesk' ) ) }>
+														{ __( 'Remove', 'slotdesk' ) }
 													</Button>
 												</span>
 											) }
@@ -116,7 +116,7 @@ export default function Waitlist( { ctx } ) {
 						</table>
 					) : (
 						<div className="sw-empty">
-							<p>{ status === 'open' ? __( 'Nobody is waiting right now.', 'slotwise' ) : __( 'Nothing here yet.', 'slotwise' ) }</p>
+							<p>{ status === 'open' ? __( 'Nobody is waiting right now.', 'slotdesk' ) : __( 'Nothing here yet.', 'slotdesk' ) }</p>
 						</div>
 					) }
 				</div>

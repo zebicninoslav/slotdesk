@@ -1,5 +1,5 @@
 /**
- * Slotwise booking widget: service → staff → when → details → done.
+ * Slotdesk booking widget: service → staff → when → details → done.
  * With ?booking=REF&key=TOKEN in the URL it shows that booking instead.
  */
 import { createRoot, useEffect, useMemo, useRef, useState } from '@wordpress/element';
@@ -30,9 +30,9 @@ export function priceFor( svc, qty, pick ) {
 }
 
 const TYPE_LABEL = {
-	appointment: () => __( 'Appointment', 'slotwise' ),
-	event: () => __( 'Event', 'slotwise' ),
-	rental: () => __( 'Rental', 'slotwise' ),
+	appointment: () => __( 'Appointment', 'slotdesk' ),
+	event: () => __( 'Event', 'slotdesk' ),
+	rental: () => __( 'Rental', 'slotdesk' ),
 };
 
 function ServiceCard( { svc, onPick } ) {
@@ -41,13 +41,13 @@ function ServiceCard( { svc, onPick } ) {
 		facts.push( duration( svc.duration ) );
 	}
 	if ( svc.type === 'event' ) {
-		facts.push( __( 'Set dates', 'slotwise' ) );
+		facts.push( __( 'Set dates', 'slotdesk' ) );
 	}
 	if ( svc.type === 'appointment' && svc.capacity > 1 ) {
-		facts.push( sprintf( __( 'Group up to %d', 'slotwise' ), svc.capacity ) );
+		facts.push( sprintf( __( 'Group up to %d', 'slotdesk' ), svc.capacity ) );
 	}
 	if ( svc.type === 'rental' && svc.rental.minNights > 1 ) {
-		facts.push( nightsLabel( svc.rental.minNights, svc.rental.unit ) + ' ' + __( 'min.', 'slotwise' ) );
+		facts.push( nightsLabel( svc.rental.minNights, svc.rental.unit ) + ' ' + __( 'min.', 'slotdesk' ) );
 	}
 	return (
 		<button type="button" className="sw-service" onClick={ () => onPick( svc ) } style={ { '--sw-svc': svc.color } }>
@@ -58,7 +58,7 @@ function ServiceCard( { svc, onPick } ) {
 				{ svc.description && <span className="sw-service__desc">{ svc.description.replace( /<[^>]+>/g, '' ) }</span> }
 				<span className="sw-service__foot">
 					<span className="sw-service__facts">{ facts.join( ' · ' ) }</span>
-					<strong className="sw-service__price">{ svc.price > 0 ? priceLabel( svc ) : __( 'Free', 'slotwise' ) }</strong>
+					<strong className="sw-service__price">{ svc.price > 0 ? priceLabel( svc ) : __( 'Free', 'slotdesk' ) }</strong>
 				</span>
 			</span>
 		</button>
@@ -74,8 +74,8 @@ function StaffPick( { svc, staff, onPick } ) {
 					★
 				</span>
 				<span>
-					<strong>{ __( 'Anyone available', 'slotwise' ) }</strong>
-					<small>{ __( 'Most free times', 'slotwise' ) }</small>
+					<strong>{ __( 'Anyone available', 'slotdesk' ) }</strong>
+					<small>{ __( 'Most free times', 'slotdesk' ) }</small>
 				</span>
 			</button>
 			{ people.map( ( p ) => (
@@ -120,17 +120,17 @@ function Summary( { svc, staff, staffId, pick, qty, sessions, quote } ) {
 	const total = priceFor( svc, qty, pick );
 	const rows = [];
 	if ( svc.type === 'appointment' && svc.staff.length ) {
-		rows.push( [ __( 'With', 'slotwise' ), person ? person.name : __( 'Anyone available', 'slotwise' ) ] );
+		rows.push( [ __( 'With', 'slotdesk' ), person ? person.name : __( 'Anyone available', 'slotdesk' ) ] );
 	}
-	rows.push( [ __( 'When', 'slotwise' ), when || '—' ] );
+	rows.push( [ __( 'When', 'slotdesk' ), when || '—' ] );
 	if ( svc.type === 'rental' && pick.from && pick.to ) {
-		rows.push( [ __( 'Length', 'slotwise' ), nightsLabel( nights( pick.from, pick.to ) + ( svc.rental.unit === 'day' ? 1 : 0 ), svc.rental.unit ) ] );
+		rows.push( [ __( 'Length', 'slotdesk' ), nightsLabel( nights( pick.from, pick.to ) + ( svc.rental.unit === 'day' ? 1 : 0 ), svc.rental.unit ) ] );
 	}
 	if ( qty > 1 ) {
-		rows.push( [ svc.type === 'rental' ? __( 'Units', 'slotwise' ) : __( 'Guests', 'slotwise' ), qty ] );
+		rows.push( [ svc.type === 'rental' ? __( 'Units', 'slotdesk' ) : __( 'Guests', 'slotdesk' ), qty ] );
 	}
 	return (
-		<aside className="sw-summary" aria-label={ __( 'Your booking', 'slotwise' ) }>
+		<aside className="sw-summary" aria-label={ __( 'Your booking', 'slotdesk' ) }>
 			<div className="sw-summary__head" style={ { '--sw-svc': svc.color } }>
 				<span className="sw-summary__type">{ TYPE_LABEL[ svc.type ]() }</span>
 				<strong>{ svc.name }</strong>
@@ -156,18 +156,18 @@ function Summary( { svc, staff, staffId, pick, qty, sessions, quote } ) {
 			) }
 			{ ( quote ? quote.total > 0 : svc.price > 0 ) && (
 				<div className="sw-summary__total">
-					<span>{ __( 'Total', 'slotwise' ) }</span>
+					<span>{ __( 'Total', 'slotdesk' ) }</span>
 					<strong>{ money( quote ? quote.total : total ) }</strong>
 				</div>
 			) }
 			{ quote && quote.online && quote.deposit > 0 && (
 				<div className="sw-summary__due">
 					<div>
-						<span>{ __( 'Deposit now', 'slotwise' ) }</span>
+						<span>{ __( 'Deposit now', 'slotdesk' ) }</span>
 						<strong>{ money( quote.payNow ) }</strong>
 					</div>
 					<div>
-						<span>{ __( 'On the day', 'slotwise' ) }</span>
+						<span>{ __( 'On the day', 'slotdesk' ) }</span>
 						<span>{ money( quote.total - quote.payNow ) }</span>
 					</div>
 				</div>
@@ -276,14 +276,14 @@ function App( { config } ) {
 		return <Spinner />;
 	}
 	if ( ! data.services.length ) {
-		return <p className="sw-empty">{ __( 'Online booking is not open yet.', 'slotwise' ) }</p>;
+		return <p className="sw-empty">{ __( 'Online booking is not open yet.', 'slotdesk' ) }</p>;
 	}
 
 	const labels = {
-		service: __( 'Service', 'slotwise' ),
-		staff: __( 'Staff', 'slotwise' ),
-		when: svc && svc.type === 'rental' ? __( 'Dates', 'slotwise' ) : __( 'Date & time', 'slotwise' ),
-		details: __( 'Your details', 'slotwise' ),
+		service: __( 'Service', 'slotdesk' ),
+		staff: __( 'Staff', 'slotdesk' ),
+		when: svc && svc.type === 'rental' ? __( 'Dates', 'slotdesk' ) : __( 'Date & time', 'slotdesk' ),
+		details: __( 'Your details', 'slotdesk' ),
 	};
 	const index = steps.indexOf( step );
 	const back = index > 0 ? () => setStep( steps[ index - 1 ] ) : null;
@@ -292,7 +292,7 @@ function App( { config } ) {
 
 	return (
 		<div className="sw-booking" ref={ top }>
-			<ol className="sw-steps" aria-label={ __( 'Booking steps', 'slotwise' ) }>
+			<ol className="sw-steps" aria-label={ __( 'Booking steps', 'slotdesk' ) }>
 				{ steps.map( ( s, i ) => (
 					<li key={ s } className={ i < index ? 'is-done' : i === index ? 'is-current' : '' } aria-current={ i === index ? 'step' : undefined }>
 						<span className="sw-steps__n">{ i < index ? '✓' : i + 1 }</span>
@@ -302,24 +302,24 @@ function App( { config } ) {
 			</ol>
 			{ back && (
 				<button type="button" className="sw-back" onClick={ back }>
-					← { __( 'Back', 'slotwise' ) }
+					← { __( 'Back', 'slotdesk' ) }
 				</button>
 			) }
 
 			{ step === 'service' && (
 				<div className="sw-panel">
 					<div className="sw-panel__top">
-						<h2 className="sw-panel__title">{ __( 'What would you like to book?', 'slotwise' ) }</h2>
+						<h2 className="sw-panel__title">{ __( 'What would you like to book?', 'slotdesk' ) }</h2>
 						{ data.accountUrl && (
 							<a className="sw-link sw-my-link" href={ data.accountUrl }>
-								{ __( 'My bookings', 'slotwise' ) }
+								{ __( 'My bookings', 'slotdesk' ) }
 							</a>
 						) }
 					</div>
 					{ cats.length > 1 && (
 						<div className="sw-tabs" role="tablist">
 							<button type="button" role="tab" aria-selected={ ! category } onClick={ () => setCategory( 0 ) }>
-								{ __( 'All', 'slotwise' ) }
+								{ __( 'All', 'slotdesk' ) }
 							</button>
 							{ cats.map( ( c ) => (
 								<button key={ c.id } type="button" role="tab" aria-selected={ category === c.id } onClick={ () => setCategory( c.id ) }>
@@ -341,7 +341,7 @@ function App( { config } ) {
 					<div className="sw-panel">
 						{ step === 'staff' && (
 							<>
-								<h2 className="sw-panel__title">{ __( 'Who would you like?', 'slotwise' ) }</h2>
+								<h2 className="sw-panel__title">{ __( 'Who would you like?', 'slotdesk' ) }</h2>
 								<StaffPick
 									svc={ svc }
 									staff={ data.staff }
@@ -355,7 +355,7 @@ function App( { config } ) {
 						) }
 						{ step === 'when' && (
 							<>
-								<h2 className="sw-panel__title">{ svc.type === 'rental' ? __( 'Choose your dates', 'slotwise' ) : __( 'Choose a time', 'slotwise' ) }</h2>
+								<h2 className="sw-panel__title">{ svc.type === 'rental' ? __( 'Choose your dates', 'slotdesk' ) : __( 'Choose a time', 'slotdesk' ) }</h2>
 								{ svc.type === 'appointment' && <WhenAppointment svc={ svc } staffId={ staffId } today={ data.today } pick={ pick } setPick={ setPick } qty={ qty } setQty={ setQty } waitlist={ data.settings.waitlist } onNext={ () => setStep( 'details' ) } /> }
 								{ svc.type === 'event' && <WhenEvent svc={ svc } today={ data.today } pick={ pick } setPick={ setPick } qty={ qty } setQty={ setQty } waitlist={ data.settings.waitlist } onNext={ () => setStep( 'details' ) } /> }
 								{ svc.type === 'rental' && <WhenRental svc={ svc } today={ data.today } pick={ pick } setPick={ setPick } qty={ qty } setQty={ setQty } waitlist={ data.settings.waitlist } onNext={ () => setStep( 'details' ) } /> }

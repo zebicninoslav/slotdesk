@@ -3,7 +3,7 @@
  * Calendar feeds (.ics links to subscribe to in Google, Apple or Outlook
  * Calendar) and CSV exports.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,25 +11,25 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Feeds.
  */
-class SW_Feeds {
+class Slotdesk_Feeds {
 
-	const OPTION = 'slotwise_feeds';
+	const OPTION = 'slotdesk_feeds';
 
 	/**
 	 * Serves a feed when its secret link is opened.
 	 */
 	public static function serve() {
-		if ( empty( $_GET['slotwise_feed'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['slotdesk_feed'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}
-		$scope = self::scope_for( sanitize_text_field( wp_unslash( $_GET['slotwise_feed'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$scope = self::scope_for( sanitize_text_field( wp_unslash( $_GET['slotdesk_feed'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( null === $scope ) {
 			status_header( 404 );
 			exit;
 		}
 		nocache_headers();
 		header( 'Content-Type: text/calendar; charset=utf-8' );
-		header( 'Content-Disposition: inline; filename="slotwise.ics"' );
+		header( 'Content-Disposition: inline; filename="slotdesk.ics"' );
 		echo self::ics( $scope ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- calendar text, escaped per the iCalendar rules.
 		exit;
 	}
@@ -87,7 +87,7 @@ class SW_Feeds {
 	 * @return string
 	 */
 	public static function url( $scope ) {
-		return add_query_arg( 'slotwise_feed', self::key( $scope ), home_url( '/' ) );
+		return add_query_arg( 'slotdesk_feed', self::key( $scope ), home_url( '/' ) );
 	}
 
 	/**
@@ -99,11 +99,11 @@ class SW_Feeds {
 		$out = array(
 			array(
 				'scope' => 'all',
-				'label' => __( 'All bookings', 'slotwise' ),
+				'label' => __( 'All bookings', 'slotdesk' ),
 				'url'   => self::url( 'all' ),
 			),
 		);
-		foreach ( SW_DB::rows( 'SELECT id, name FROM {staff} ORDER BY position, name' ) as $s ) {
+		foreach ( Slotdesk_DB::rows( 'SELECT id, name FROM {staff} ORDER BY position, name' ) as $s ) {
 			$out[] = array(
 				'scope' => 'staff:' . $s['id'],
 				'label' => $s['name'],
@@ -121,38 +121,38 @@ class SW_Feeds {
 	 */
 	public static function ics( $scope ) {
 		$sql  = "SELECT * FROM {bookings} WHERE status IN ('pending','approved','no_show') AND end_at > %s AND start_at < %s AND ( hold_until IS NULL OR hold_until > %s )";
-		$args = array( SW_DB::now( '-30 days' ), SW_DB::now( '+365 days' ), SW_DB::now() );
+		$args = array( Slotdesk_DB::now( '-30 days' ), Slotdesk_DB::now( '+365 days' ), Slotdesk_DB::now() );
 		if ( 0 === strpos( $scope, 'staff:' ) ) {
 			$sql   .= ' AND staff_id = %d';
 			$args[] = (int) substr( $scope, 6 );
 		}
 		$host  = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
-		$name  = SW_Notify::business_name();
+		$name  = Slotdesk_Notify::business_name();
 		$lines = array(
 			'BEGIN:VCALENDAR',
 			'VERSION:2.0',
-			'PRODID:-//Slotwise//Bookings//EN',
+			'PRODID:-//Slotdesk//Bookings//EN',
 			'CALSCALE:GREGORIAN',
 			'METHOD:PUBLISH',
 			'X-WR-CALNAME:' . self::text( $name ),
 			'X-PUBLISHED-TTL:PT15M',
 		);
-		foreach ( SW_DB::rows( $sql . ' ORDER BY start_at ASC LIMIT 5000', $args ) as $row ) {
-			$b       = SW_Bookings::format( $row );
+		foreach ( Slotdesk_DB::rows( $sql . ' ORDER BY start_at ASC LIMIT 5000', $args ) as $row ) {
+			$b       = Slotdesk_Bookings::format( $row );
 			$who     = $b['customer'] ? $b['customer']['name'] : '';
 			$summary = $b['service']['name'] . ( $who ? ' – ' . $who : '' ) . ( $b['quantity'] > 1 ? ' (' . $b['quantity'] . ')' : '' );
 			if ( 'pending' === $b['status'] ) {
-				$summary = '[' . __( 'To approve', 'slotwise' ) . '] ' . $summary;
+				$summary = '[' . __( 'To approve', 'slotdesk' ) . '] ' . $summary;
 			}
 			$about = array_filter(
 				array(
-					__( 'Booking', 'slotwise' ) . ': ' . $b['ref'],
-					$b['staff'] ? __( 'With', 'slotwise' ) . ': ' . $b['staff']['name'] : '',
-					$b['customer'] && $b['customer']['phone'] ? __( 'Phone', 'slotwise' ) . ': ' . $b['customer']['phone'] : '',
-					$b['customer'] && $b['customer']['email'] ? __( 'Email', 'slotwise' ) . ': ' . $b['customer']['email'] : '',
+					__( 'Booking', 'slotdesk' ) . ': ' . $b['ref'],
+					$b['staff'] ? __( 'With', 'slotdesk' ) . ': ' . $b['staff']['name'] : '',
+					$b['customer'] && $b['customer']['phone'] ? __( 'Phone', 'slotdesk' ) . ': ' . $b['customer']['phone'] : '',
+					$b['customer'] && $b['customer']['email'] ? __( 'Email', 'slotdesk' ) . ': ' . $b['customer']['email'] : '',
 					implode( ', ', array_map( fn( $e ) => $e['name'] . ( $e['qty'] > 1 ? ' × ' . $e['qty'] : '' ), $b['extras'] ) ),
 					$b['note'],
-					SW_Admin::url( 'bookings/' . $b['id'] ),
+					Slotdesk_Admin::url( 'bookings/' . $b['id'] ),
 				)
 			);
 			$lines[] = 'BEGIN:VEVENT';
@@ -224,10 +224,10 @@ class SW_Feeds {
 	 * @return string
 	 */
 	public static function bookings_csv( array $q ) {
-		$from  = SW_DB::date( $q['from'] ?? '' ) ? $q['from'] : SW_DB::add_days( SW_DB::today(), -365 );
-		$to    = SW_DB::date( $q['to'] ?? '' ) ? $q['to'] : SW_DB::add_days( SW_DB::today(), 365 );
+		$from  = Slotdesk_DB::date( $q['from'] ?? '' ) ? $q['from'] : Slotdesk_DB::add_days( Slotdesk_DB::today(), -365 );
+		$to    = Slotdesk_DB::date( $q['to'] ?? '' ) ? $q['to'] : Slotdesk_DB::add_days( Slotdesk_DB::today(), 365 );
 		$where = array( 'start_at >= %s', 'start_at < %s' );
-		$args  = array( $from . ' 00:00:00', SW_DB::add_days( $to, 1 ) . ' 00:00:00' );
+		$args  = array( $from . ' 00:00:00', Slotdesk_DB::add_days( $to, 1 ) . ' 00:00:00' );
 		$st    = (string) ( $q['status'] ?? 'all' );
 		if ( 'active' === $st ) {
 			$where[] = "status IN ('pending','approved')";
@@ -239,16 +239,16 @@ class SW_Feeds {
 			$where[] = 'service_id = %d';
 			$args[]  = (int) $q['service'];
 		}
-		$rows = SW_DB::rows( 'SELECT * FROM {bookings} WHERE ' . implode( ' AND ', $where ) . ' ORDER BY start_at ASC LIMIT 20000', $args );
+		$rows = Slotdesk_DB::rows( 'SELECT * FROM {bookings} WHERE ' . implode( ' AND ', $where ) . ' ORDER BY start_at ASC LIMIT 20000', $args );
 		$out  = array(
 			array( 'Reference', 'Status', 'Service', 'Type', 'Staff', 'Start', 'End', 'Quantity', 'Customer', 'Email', 'Phone', 'Extras', 'Total', 'Discount', 'Paid', 'Due', 'Payment', 'Source', 'Note', 'Internal note', 'Booked at' ),
 		);
-		$fields = SW_Settings::get( 'fields' );
+		$fields = Slotdesk_Settings::get( 'fields' );
 		foreach ( $fields as $f ) {
 			$out[0][] = $f['label'];
 		}
 		foreach ( $rows as $row ) {
-			$b       = SW_Bookings::format( $row );
+			$b       = Slotdesk_Bookings::format( $row );
 			$c       = $b['customer'] ? $b['customer'] : array( 'name' => '', 'email' => '', 'phone' => '' );
 			$answers = array_column( $b['fields'], 'value', 'label' );
 			$line    = array(
@@ -288,7 +288,7 @@ class SW_Feeds {
 	 * @return string
 	 */
 	public static function customers_csv() {
-		$rows = SW_DB::rows(
+		$rows = Slotdesk_DB::rows(
 			"SELECT c.*, COUNT(b.id) AS bookings, SUM(CASE WHEN b.status IN ('approved','pending') THEN b.price ELSE 0 END) AS spent, MAX(b.start_at) AS last_visit
 			FROM {customers} c LEFT JOIN {bookings} b ON b.customer_id = c.id GROUP BY c.id ORDER BY c.name ASC LIMIT 50000"
 		);

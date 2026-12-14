@@ -11,7 +11,7 @@ export default function Customers() {
 	const { data, error, loading } = useResource( '/admin/customers', { search: q, limit: 200 } );
 	return (
 		<div className="sw-stack">
-			<PageHead title={ __( 'Customers', 'slotwise' ) } subtitle={ __( 'Everyone who has booked, found by email.', 'slotwise' ) } />
+			<PageHead title={ __( 'Customers', 'slotdesk' ) } subtitle={ __( 'Everyone who has booked, found by email.', 'slotdesk' ) } />
 			<form
 				className="sw-search sw-search--wide"
 				role="search"
@@ -20,7 +20,7 @@ export default function Customers() {
 					setQ( search );
 				} }
 			>
-				<input className="sw-input" type="search" placeholder={ __( 'Search name, email or phone', 'slotwise' ) } aria-label={ __( 'Search customers', 'slotwise' ) } value={ search } onChange={ ( e ) => setSearch( e.target.value ) } />
+				<input className="sw-input" type="search" placeholder={ __( 'Search name, email or phone', 'slotdesk' ) } aria-label={ __( 'Search customers', 'slotdesk' ) } value={ search } onChange={ ( e ) => setSearch( e.target.value ) } />
 			</form>
 			{ error && <ErrorBox message={ error } /> }
 			{ ! data && ! error && <Spinner /> }
@@ -30,10 +30,10 @@ export default function Customers() {
 						<table className="sw-table">
 							<thead>
 								<tr>
-									<th>{ __( 'Name', 'slotwise' ) }</th>
-									<th>{ __( 'Contact', 'slotwise' ) }</th>
-									<th className="sw-num">{ __( 'Bookings', 'slotwise' ) }</th>
-									<th>{ __( 'Last booking', 'slotwise' ) }</th>
+									<th>{ __( 'Name', 'slotdesk' ) }</th>
+									<th>{ __( 'Contact', 'slotdesk' ) }</th>
+									<th className="sw-num">{ __( 'Bookings', 'slotdesk' ) }</th>
+									<th>{ __( 'Last booking', 'slotdesk' ) }</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -53,7 +53,7 @@ export default function Customers() {
 							</tbody>
 						</table>
 					) : (
-						<p className="sw-empty">{ q ? __( 'Nobody matches.', 'slotwise' ) : __( 'No customers yet.', 'slotwise' ) }</p>
+						<p className="sw-empty">{ q ? __( 'Nobody matches.', 'slotdesk' ) : __( 'No customers yet.', 'slotdesk' ) }</p>
 					) }
 				</div>
 			) }

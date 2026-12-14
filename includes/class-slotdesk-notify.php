@@ -3,7 +3,7 @@
  * Booking emails to customers, staff and the business, built from the
  * editable templates and logged per booking.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,17 +11,17 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Notify.
  */
-class SW_Notify {
+class Slotdesk_Notify {
 
 	/**
 	 * Hooks.
 	 */
 	public static function init() {
-		add_action( 'slotwise_booking_created', array( __CLASS__, 'created' ) );
-		add_action( 'slotwise_booking_status', array( __CLASS__, 'status' ), 10, 3 );
-		add_action( 'slotwise_booking_moved', array( __CLASS__, 'moved' ) );
-		add_action( 'slotwise_booking_paid', array( __CLASS__, 'paid' ) );
-		add_action( 'slotwise_booking_rescheduled', array( __CLASS__, 'rescheduled' ), 10, 2 );
+		add_action( 'slotdesk_booking_created', array( __CLASS__, 'created' ) );
+		add_action( 'slotdesk_booking_status', array( __CLASS__, 'status' ), 10, 3 );
+		add_action( 'slotdesk_booking_moved', array( __CLASS__, 'moved' ) );
+		add_action( 'slotdesk_booking_paid', array( __CLASS__, 'paid' ) );
+		add_action( 'slotdesk_booking_rescheduled', array( __CLASS__, 'rescheduled' ), 10, 2 );
 	}
 
 	/**
@@ -75,7 +75,7 @@ class SW_Notify {
 			if ( 'payment' === $by ) {
 				self::booking( 'team_new', $row );
 			}
-		} elseif ( in_array( $row['status'], array( 'cancelled', 'rejected' ), true ) && 'staff' === $by && in_array( $old, SW_Bookings::ACTIVE, true ) ) {
+		} elseif ( in_array( $row['status'], array( 'cancelled', 'rejected' ), true ) && 'staff' === $by && in_array( $old, Slotdesk_Bookings::ACTIVE, true ) ) {
 			self::booking( 'rejected' === $row['status'] ? 'booking_rejected' : 'booking_cancelled', $row );
 		} elseif ( 'cancelled' === $row['status'] && 'customer' === $by ) {
 			self::booking( 'customer_cancelled', $row );
@@ -99,7 +99,7 @@ class SW_Notify {
 	 * @param array $old Row before.
 	 */
 	public static function rescheduled( $row, $old ) {
-		$extra = array( 'old_when' => self::when( SW_Bookings::format( $old ) ) );
+		$extra = array( 'old_when' => self::when( Slotdesk_Bookings::format( $old ) ) );
 		self::booking( 'customer_rescheduled', $row, $extra );
 		self::booking( 'team_rescheduled', $row, $extra );
 	}
@@ -114,21 +114,21 @@ class SW_Notify {
 	 * @return bool Whether anything was sent.
 	 */
 	public static function booking( $key, array $row, array $extra = array(), $kind = '' ) {
-		$tpl = SW_Templates::get( $key );
+		$tpl = Slotdesk_Templates::get( $key );
 		if ( ! $tpl ) {
 			return false;
 		}
-		$b    = SW_Bookings::format( $row );
+		$b    = Slotdesk_Bookings::format( $row );
 		$vars = array_merge( self::vars( $b, $row, $tpl['audience'] ), $extra );
 		if ( 'team' === $tpl['audience'] ) {
-			return self::send_template( $tpl, self::team( $b ), $vars, SW_Admin::url( 'bookings/' . $b['id'] ), (int) $row['id'], $kind );
+			return self::send_template( $tpl, self::team( $b ), $vars, Slotdesk_Admin::url( 'bookings/' . $b['id'] ), (int) $row['id'], $kind );
 		}
 		if ( empty( $b['customer']['email'] ) ) {
 			return false;
 		}
 		$link = in_array( $key, array( 'booking_cancelled', 'booking_rejected', 'customer_cancelled', 'follow_up' ), true )
-			? SW_Frontend::page_url()
-			: SW_Frontend::booking_url( $row );
+			? Slotdesk_Frontend::page_url()
+			: Slotdesk_Frontend::booking_url( $row );
 		return self::send_template( $tpl, array( $b['customer']['email'] ), $vars, $link, (int) $row['id'], $kind );
 	}
 
@@ -161,14 +161,14 @@ class SW_Notify {
 			'paid'           => $money( $b['paid'] ),
 			'due'            => $money( $b['due'] ),
 			'business_name'  => self::business_name(),
-			'booking_link'   => SW_Frontend::booking_url( $row ),
+			'booking_link'   => Slotdesk_Frontend::booking_url( $row ),
 			/* translators: %s: amount */
-			'payment_line'   => $paid ? sprintf( __( 'We received your payment of %s.', 'slotwise' ), $money( $b['paid'] ) ) : '',
+			'payment_line'   => $paid ? sprintf( __( 'We received your payment of %s.', 'slotdesk' ), $money( $b['paid'] ) ) : '',
 			'manage_line'    => 'customer' === $audience ? self::manage_line( $row ) : '',
 			'refund_line'    => '',
-			'reason_line'    => '' !== (string) ( $row['cancel_reason'] ?? '' ) ? __( 'Reason:', 'slotwise' ) . ' ' . $row['cancel_reason'] : '',
+			'reason_line'    => '' !== (string) ( $row['cancel_reason'] ?? '' ) ? __( 'Reason:', 'slotdesk' ) . ' ' . $row['cancel_reason'] : '',
 			'review_line'    => '',
-			'new_label'      => $paid && 'woocommerce' === $row['payment_method'] ? __( 'New paid booking', 'slotwise' ) : __( 'New booking', 'slotwise' ),
+			'new_label'      => $paid && 'woocommerce' === $row['payment_method'] ? __( 'New paid booking', 'slotdesk' ) : __( 'New booking', 'slotdesk' ),
 			'old_when'       => '',
 			'details'        => self::details( $b ),
 			'contact'        => 'team' === $audience ? self::contact( $b ) : '',
@@ -177,14 +177,14 @@ class SW_Notify {
 		if ( $paid && in_array( $b['status'], array( 'cancelled', 'rejected' ), true ) ) {
 			$vars['refund_line'] = 'team' === $audience
 				/* translators: %s: amount */
-				? sprintf( __( 'The customer paid %s. Refund it if your terms allow.', 'slotwise' ), $money( $b['paid'] ) )
+				? sprintf( __( 'The customer paid %s. Refund it if your terms allow.', 'slotdesk' ), $money( $b['paid'] ) )
 				/* translators: %s: amount */
-				: sprintf( __( 'You paid %s. We will be in touch about the refund.', 'slotwise' ), $money( $b['paid'] ) );
+				: sprintf( __( 'You paid %s. We will be in touch about the refund.', 'slotdesk' ), $money( $b['paid'] ) );
 		}
-		$review = (string) SW_Settings::get( 'reviewUrl' );
+		$review = (string) Slotdesk_Settings::get( 'reviewUrl' );
 		if ( '' !== $review ) {
 			/* translators: %s: link */
-			$vars['review_line'] = sprintf( __( 'We would love to hear what you think: %s', 'slotwise' ), $review );
+			$vars['review_line'] = sprintf( __( 'We would love to hear what you think: %s', 'slotdesk' ), $review );
 		}
 		return $vars;
 	}
@@ -196,20 +196,20 @@ class SW_Notify {
 	 * @return string
 	 */
 	public static function manage_line( array $row ) {
-		$r      = SW_Account::rules( $row );
+		$r      = Slotdesk_Account::rules( $row );
 		$format = fn( $dt ) => date_i18n( get_option( 'date_format' ), strtotime( $dt ) ) . ' ' . substr( $dt, 11, 5 );
 		if ( $r['canCancel'] && $r['canReschedule'] && $r['cancelUntil'] === $r['rescheduleUntil'] ) {
 			/* translators: %s: date and time */
-			return sprintf( __( 'You can change or cancel this booking online until %s.', 'slotwise' ), $format( $r['cancelUntil'] ) );
+			return sprintf( __( 'You can change or cancel this booking online until %s.', 'slotdesk' ), $format( $r['cancelUntil'] ) );
 		}
 		$parts = array();
 		if ( $r['canReschedule'] ) {
 			/* translators: %s: date and time */
-			$parts[] = sprintf( __( 'You can change this booking online until %s.', 'slotwise' ), $format( $r['rescheduleUntil'] ) );
+			$parts[] = sprintf( __( 'You can change this booking online until %s.', 'slotdesk' ), $format( $r['rescheduleUntil'] ) );
 		}
 		if ( $r['canCancel'] ) {
 			/* translators: %s: date and time */
-			$parts[] = sprintf( __( 'You can cancel it online until %s.', 'slotwise' ), $format( $r['cancelUntil'] ) );
+			$parts[] = sprintf( __( 'You can cancel it online until %s.', 'slotdesk' ), $format( $r['cancelUntil'] ) );
 		}
 		return implode( ' ', $parts );
 	}
@@ -223,7 +223,7 @@ class SW_Notify {
 	private static function team( array $b ) {
 		$to = array( self::business_email() );
 		if ( $b['staff'] ) {
-			$staff = SW_DB::find( 'staff', $b['staff']['id'] );
+			$staff = Slotdesk_DB::find( 'staff', $b['staff']['id'] );
 			if ( $staff && is_email( $staff['email'] ) ) {
 				$to[] = $staff['email'];
 			}
@@ -245,10 +245,10 @@ class SW_Notify {
 	public static function send_template( array $tpl, array $to, array $vars, $link, $booking_id = 0, $kind = '' ) {
 		$kind = '' !== $kind ? $kind : $tpl['key'];
 		if ( ! empty( $vars['_customer_id'] ) && false !== strpos( $tpl['subject'] . $tpl['body'], '{account_link}' ) ) {
-			$vars['account_link'] = SW_Account::account_url( (int) $vars['_customer_id'] );
+			$vars['account_link'] = Slotdesk_Account::account_url( (int) $vars['_customer_id'] );
 		}
-		list( $subject, $html ) = SW_Templates::render( $tpl['subject'], $tpl['body'], $vars );
-		$on = $tpl['enabled'] && SW_Settings::get( 'emailsEnabled' );
+		list( $subject, $html ) = Slotdesk_Templates::render( $tpl['subject'], $tpl['body'], $vars );
+		$on = $tpl['enabled'] && Slotdesk_Settings::get( 'emailsEnabled' );
 		foreach ( $to as $email ) {
 			$ok = $on && self::send( $email, $subject, $html, $link, $tpl['button'] );
 			self::log( $booking_id, $kind, $email, $subject, $on ? ( $ok ? 'sent' : 'failed' ) : 'off' );
@@ -266,7 +266,7 @@ class SW_Notify {
 	 * @param string $status     sent | failed | off.
 	 */
 	public static function log( $booking_id, $kind, $to, $subject, $status ) {
-		SW_DB::insert(
+		Slotdesk_DB::insert(
 			'messages',
 			array(
 				'booking_id' => (int) $booking_id,
@@ -274,7 +274,7 @@ class SW_Notify {
 				'recipient'  => substr( (string) $to, 0, 190 ),
 				'subject'    => mb_substr( (string) $subject, 0, 255 ),
 				'status'     => $status,
-				'created_at' => SW_DB::now(),
+				'created_at' => Slotdesk_DB::now(),
 			)
 		);
 	}
@@ -287,7 +287,7 @@ class SW_Notify {
 	 * @return bool
 	 */
 	public static function logged( $booking_id, $kind ) {
-		return (bool) SW_DB::value( 'SELECT id FROM {messages} WHERE booking_id = %d AND kind = %s LIMIT 1', array( $booking_id, $kind ) );
+		return (bool) Slotdesk_DB::value( 'SELECT id FROM {messages} WHERE booking_id = %d AND kind = %s LIMIT 1', array( $booking_id, $kind ) );
 	}
 
 	/**
@@ -298,10 +298,10 @@ class SW_Notify {
 	 * @return array
 	 */
 	public static function history( $booking_id = 0, $limit = 100 ) {
-		$labels = array_map( fn( $t ) => $t['label'], SW_Templates::defaults() );
+		$labels = array_map( fn( $t ) => $t['label'], Slotdesk_Templates::defaults() );
 		$rows   = $booking_id
-			? SW_DB::rows( 'SELECT * FROM {messages} WHERE booking_id = %d ORDER BY id DESC LIMIT %d', array( $booking_id, $limit ) )
-			: SW_DB::rows( 'SELECT m.*, b.ref FROM {messages} m LEFT JOIN {bookings} b ON b.id = m.booking_id ORDER BY m.id DESC LIMIT %d', array( $limit ) );
+			? Slotdesk_DB::rows( 'SELECT * FROM {messages} WHERE booking_id = %d ORDER BY id DESC LIMIT %d', array( $booking_id, $limit ) )
+			: Slotdesk_DB::rows( 'SELECT m.*, b.ref FROM {messages} m LEFT JOIN {bookings} b ON b.id = m.booking_id ORDER BY m.id DESC LIMIT %d', array( $limit ) );
 		return array_map(
 			function ( $m ) use ( $labels ) {
 				$key = strtok( $m['kind'], ':' );
@@ -327,7 +327,7 @@ class SW_Notify {
 	 * @return string
 	 */
 	public static function business_email() {
-		$email = SW_Settings::get( 'notifyEmail' );
+		$email = Slotdesk_Settings::get( 'notifyEmail' );
 		return $email ? $email : (string) get_option( 'admin_email' );
 	}
 
@@ -337,7 +337,7 @@ class SW_Notify {
 	 * @return string
 	 */
 	public static function business_name() {
-		$name = SW_Settings::get( 'businessName' );
+		$name = Slotdesk_Settings::get( 'businessName' );
 		return $name ? $name : wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 	}
 
@@ -352,7 +352,7 @@ class SW_Notify {
 		$when = date_i18n( $df, strtotime( $b['date'] ) );
 		if ( 'rental' === $b['type'] ) {
 			/* translators: 1: start date, 2: end date */
-			return sprintf( __( '%1$s – %2$s', 'slotwise' ), $when, date_i18n( $df, strtotime( $b['endDate'] ) ) );
+			return sprintf( __( '%1$s – %2$s', 'slotdesk' ), $when, date_i18n( $df, strtotime( $b['endDate'] ) ) );
 		}
 		return $when . ', ' . $b['start'] . '–' . $b['end'];
 	}
@@ -386,29 +386,29 @@ class SW_Notify {
 	 */
 	public static function details( array $b ) {
 		$rows = array(
-			__( 'Booking', 'slotwise' ) => $b['ref'],
-			__( 'Service', 'slotwise' ) => $b['service']['name'],
-			__( 'When', 'slotwise' )    => self::when( $b ),
+			__( 'Booking', 'slotdesk' ) => $b['ref'],
+			__( 'Service', 'slotdesk' ) => $b['service']['name'],
+			__( 'When', 'slotdesk' )    => self::when( $b ),
 		);
 		if ( $b['staff'] ) {
-			$rows[ __( 'With', 'slotwise' ) ] = $b['staff']['name'];
+			$rows[ __( 'With', 'slotdesk' ) ] = $b['staff']['name'];
 		}
 		if ( $b['location'] ) {
-			$rows[ __( 'Where', 'slotwise' ) ] = trim( $b['location']['name'] . ', ' . $b['location']['address'], ', ' );
+			$rows[ __( 'Where', 'slotdesk' ) ] = trim( $b['location']['name'] . ', ' . $b['location']['address'], ', ' );
 		}
 		if ( $b['quantity'] > 1 ) {
-			$rows[ 'rental' === $b['type'] ? __( 'Units', 'slotwise' ) : __( 'Guests', 'slotwise' ) ] = (string) $b['quantity'];
+			$rows[ 'rental' === $b['type'] ? __( 'Units', 'slotdesk' ) : __( 'Guests', 'slotdesk' ) ] = (string) $b['quantity'];
 		}
 		foreach ( $b['extras'] as $e ) {
-			$rows[ $e['name'] ] = $e['qty'] > 1 ? '× ' . $e['qty'] : __( 'Yes', 'slotwise' );
+			$rows[ $e['name'] ] = $e['qty'] > 1 ? '× ' . $e['qty'] : __( 'Yes', 'slotdesk' );
 		}
 		if ( $b['price'] > 0 ) {
-			$rows[ __( 'Total', 'slotwise' ) ] = number_format_i18n( $b['price'], 2 ) . ' ' . $b['currency'];
+			$rows[ __( 'Total', 'slotdesk' ) ] = number_format_i18n( $b['price'], 2 ) . ' ' . $b['currency'];
 			if ( $b['paid'] > 0 ) {
-				$rows[ __( 'Paid', 'slotwise' ) ] = number_format_i18n( $b['paid'], 2 ) . ' ' . $b['currency'];
+				$rows[ __( 'Paid', 'slotdesk' ) ] = number_format_i18n( $b['paid'], 2 ) . ' ' . $b['currency'];
 			}
 			if ( $b['paid'] > 0 && $b['due'] > 0 ) {
-				$rows[ __( 'To pay on the day', 'slotwise' ) ] = number_format_i18n( $b['due'], 2 ) . ' ' . $b['currency'];
+				$rows[ __( 'To pay on the day', 'slotdesk' ) ] = number_format_i18n( $b['due'], 2 ) . ' ' . $b['currency'];
 			}
 		}
 		$html = '<table style="border-collapse:collapse;margin:16px 0">';
@@ -427,7 +427,7 @@ class SW_Notify {
 	 * @return string
 	 */
 	public static function wrap( $body, $link, $label ) {
-		$accent = SW_Settings::get( 'accent' );
+		$accent = Slotdesk_Settings::get( 'accent' );
 		return '<div style="max-width:560px;margin:0 auto;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a">'
 			. '<p style="font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.06em"><strong>' . esc_html( self::business_name() ) . '</strong></p>'
 			. $body
@@ -446,7 +446,7 @@ class SW_Notify {
 	 * @return bool
 	 */
 	public static function send( $to, $subject, $body, $link, $label ) {
-		if ( ! apply_filters( 'slotwise_send_email', true, $to, $subject ) ) {
+		if ( ! apply_filters( 'slotdesk_send_email', true, $to, $subject ) ) {
 			return false;
 		}
 		return (bool) wp_mail( $to, '[' . self::business_name() . '] ' . $subject, self::wrap( $body, $link, $label ), array( 'Content-Type: text/html; charset=UTF-8' ) );

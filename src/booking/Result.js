@@ -15,7 +15,7 @@ function calendarLinks( b ) {
 	const end = allDay ? b.endDate.replace( /-/g, '' ) : stamp( b.endDate, b.end );
 	const title = b.service.name;
 	const where = b.location ? [ b.location.name, b.location.address ].filter( Boolean ).join( ', ' ) : '';
-	const details = sprintf( __( 'Booking %s', 'slotwise' ), b.ref ) + ( b.staff ? ' · ' + b.staff.name : '' );
+	const details = sprintf( __( 'Booking %s', 'slotdesk' ), b.ref ) + ( b.staff ? ' · ' + b.staff.name : '' );
 	const google =
 		'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
 		encodeURIComponent( title ) +
@@ -32,9 +32,9 @@ function calendarLinks( b ) {
 	const ics = [
 		'BEGIN:VCALENDAR',
 		'VERSION:2.0',
-		'PRODID:-//Slotwise//EN',
+		'PRODID:-//Slotdesk//EN',
 		'BEGIN:VEVENT',
-		`UID:${ b.ref }@slotwise`,
+		`UID:${ b.ref }@slotdesk`,
 		`DTSTAMP:${ dtstamp }`,
 		allDay ? `DTSTART;VALUE=DATE:${ start }` : `DTSTART:${ start }`,
 		allDay ? `DTEND;VALUE=DATE:${ end }` : `DTEND:${ end }`,
@@ -71,47 +71,47 @@ export default function Result( { initial, reference, token, fresh, url } ) {
 		return <Spinner />;
 	}
 	const states = {
-		approved: [ '✓', __( 'You are booked!', 'slotwise' ), __( 'Your booking is confirmed. We sent the details to your email.', 'slotwise' ) ],
-		pending: [ '…', __( 'Request received', 'slotwise' ), __( 'We will confirm your booking by email shortly.', 'slotwise' ) ],
-		cancelled: [ '×', __( 'Booking cancelled', 'slotwise' ), __( 'This booking has been cancelled.', 'slotwise' ) ],
-		rejected: [ '×', __( 'Booking not accepted', 'slotwise' ), __( 'Sorry, we could not accept this booking.', 'slotwise' ) ],
-		no_show: [ '–', __( 'Missed booking', 'slotwise' ), '' ],
+		approved: [ '✓', __( 'You are booked!', 'slotdesk' ), __( 'Your booking is confirmed. We sent the details to your email.', 'slotdesk' ) ],
+		pending: [ '…', __( 'Request received', 'slotdesk' ), __( 'We will confirm your booking by email shortly.', 'slotdesk' ) ],
+		cancelled: [ '×', __( 'Booking cancelled', 'slotdesk' ), __( 'This booking has been cancelled.', 'slotdesk' ) ],
+		rejected: [ '×', __( 'Booking not accepted', 'slotdesk' ), __( 'Sorry, we could not accept this booking.', 'slotdesk' ) ],
+		no_show: [ '–', __( 'Missed booking', 'slotdesk' ), '' ],
 	};
 	let [ icon, title, text ] = states[ b.status ] || states.pending;
 	const awaitingPayment = b.status === 'pending' && b.payment.method === 'woocommerce' && b.payment.status === 'unpaid';
 	if ( awaitingPayment ) {
-		title = __( 'Waiting for payment', 'slotwise' );
-		text = b.canPay ? __( 'Your place is held for a short time. Complete the payment to confirm it.', 'slotwise' ) : __( 'The payment was not completed and the place was released.', 'slotwise' );
+		title = __( 'Waiting for payment', 'slotdesk' );
+		text = b.canPay ? __( 'Your place is held for a short time. Complete the payment to confirm it.', 'slotdesk' ) : __( 'The payment was not completed and the place was released.', 'slotdesk' );
 	}
 	const when =
 		b.type === 'rental'
 			? `${ formatDate( b.date ) } – ${ formatDate( b.endDate ) } · ${ nightsLabel( b.nights, b.start === '00:00' ? 'day' : 'night' ) }`
 			: `${ longDate( b.date ) }, ${ time( b.start ) }–${ time( b.end ) }`;
 	const rows = [
-		[ __( 'Booking', 'slotwise' ), <code key="c">{ b.ref }</code> ],
-		[ __( 'Service', 'slotwise' ), b.service.name ],
-		[ __( 'When', 'slotwise' ), when ],
+		[ __( 'Booking', 'slotdesk' ), <code key="c">{ b.ref }</code> ],
+		[ __( 'Service', 'slotdesk' ), b.service.name ],
+		[ __( 'When', 'slotdesk' ), when ],
 	];
 	if ( b.staff ) {
-		rows.push( [ __( 'With', 'slotwise' ), b.staff.name ] );
+		rows.push( [ __( 'With', 'slotdesk' ), b.staff.name ] );
 	}
 	if ( b.location ) {
-		rows.push( [ __( 'Where', 'slotwise' ), [ b.location.name, b.location.address ].filter( Boolean ).join( ', ' ) ] );
+		rows.push( [ __( 'Where', 'slotdesk' ), [ b.location.name, b.location.address ].filter( Boolean ).join( ', ' ) ] );
 	}
 	if ( b.quantity > 1 ) {
-		rows.push( [ b.type === 'rental' ? __( 'Units', 'slotwise' ) : __( 'Guests', 'slotwise' ), b.quantity ] );
+		rows.push( [ b.type === 'rental' ? __( 'Units', 'slotdesk' ) : __( 'Guests', 'slotdesk' ), b.quantity ] );
 	}
-	b.extras.forEach( ( e ) => rows.push( [ e.name, e.qty > 1 ? `× ${ e.qty }` : __( 'Included', 'slotwise' ) ] ) );
+	b.extras.forEach( ( e ) => rows.push( [ e.name, e.qty > 1 ? `× ${ e.qty }` : __( 'Included', 'slotdesk' ) ] ) );
 	if ( b.discount > 0 ) {
-		rows.push( [ __( 'Discount', 'slotwise' ), '−' + money( b.discount, b.currency ) ] );
+		rows.push( [ __( 'Discount', 'slotdesk' ), '−' + money( b.discount, b.currency ) ] );
 	}
 	if ( b.price > 0 ) {
-		rows.push( [ __( 'Total', 'slotwise' ), money( b.price, b.currency ) ] );
+		rows.push( [ __( 'Total', 'slotdesk' ), money( b.price, b.currency ) ] );
 		if ( b.paid > 0 ) {
-			rows.push( [ __( 'Paid', 'slotwise' ), money( b.paid, b.currency ) ] );
+			rows.push( [ __( 'Paid', 'slotdesk' ), money( b.paid, b.currency ) ] );
 		}
 		if ( b.paid > 0 && b.due > 0 ) {
-			rows.push( [ __( 'To pay on the day', 'slotwise' ), money( b.due, b.currency ) ] );
+			rows.push( [ __( 'To pay on the day', 'slotdesk' ), money( b.due, b.currency ) ] );
 		}
 	}
 	const active = b.status === 'approved' || b.status === 'pending';
@@ -151,17 +151,17 @@ export default function Result( { initial, reference, token, fresh, url } ) {
 								} );
 						} }
 					>
-						{ __( 'Complete payment', 'slotwise' ) }
+						{ __( 'Complete payment', 'slotdesk' ) }
 					</Button>
 				</div>
 			) }
 			{ active && ! awaitingPayment && (
 				<div className="sw-actions sw-actions--center">
 					<a className="sw-button sw-button--secondary" href={ cal.google } target="_blank" rel="noreferrer">
-						{ __( 'Add to Google Calendar', 'slotwise' ) }
+						{ __( 'Add to Google Calendar', 'slotdesk' ) }
 					</a>
 					<a className="sw-button sw-button--secondary" href={ cal.ics } download={ `${ b.ref }.ics` }>
-						{ __( 'Download .ics', 'slotwise' ) }
+						{ __( 'Download .ics', 'slotdesk' ) }
 					</a>
 				</div>
 			) }
@@ -178,18 +178,18 @@ export default function Result( { initial, reference, token, fresh, url } ) {
 			) }
 			{ ! fresh && b.accountUrl && (
 				<a className="sw-link-button" href={ b.accountUrl }>
-					{ __( 'All my bookings', 'slotwise' ) }
+					{ __( 'All my bookings', 'slotdesk' ) }
 				</a>
 			) }
 			{ fresh && (
 				<p className="sw-muted sw-center">
-					{ __( 'Keep this link to see your booking any time:', 'slotwise' ) }{ ' ' }
-					<a href={ url }>{ __( 'your booking page', 'slotwise' ) }</a>
+					{ __( 'Keep this link to see your booking any time:', 'slotdesk' ) }{ ' ' }
+					<a href={ url }>{ __( 'your booking page', 'slotdesk' ) }</a>
 				</p>
 			) }
 			{ fresh && (
 				<a className="sw-link-button" href={ window.location.pathname }>
-					{ __( 'Make another booking', 'slotwise' ) }
+					{ __( 'Make another booking', 'slotdesk' ) }
 				</a>
 			) }
 		</div>
@@ -213,16 +213,16 @@ function Manage( { b, reference, token, onChange } ) {
 	const can = b.canCancel || b.canReschedule;
 	let rule = '';
 	if ( b.canCancel && b.canReschedule && b.cancelUntil === b.rescheduleUntil ) {
-		rule = sprintf( __( 'You can change or cancel this booking online until %s.', 'slotwise' ), until( b.cancelUntil ) );
+		rule = sprintf( __( 'You can change or cancel this booking online until %s.', 'slotdesk' ), until( b.cancelUntil ) );
 	} else if ( can ) {
 		rule = [
-			b.canReschedule ? sprintf( __( 'You can change it until %s.', 'slotwise' ), until( b.rescheduleUntil ) ) : '',
-			b.canCancel ? sprintf( __( 'You can cancel it until %s.', 'slotwise' ), until( b.cancelUntil ) ) : '',
+			b.canReschedule ? sprintf( __( 'You can change it until %s.', 'slotdesk' ), until( b.rescheduleUntil ) ) : '',
+			b.canCancel ? sprintf( __( 'You can cancel it until %s.', 'slotdesk' ), until( b.cancelUntil ) ) : '',
 		]
 			.filter( Boolean )
 			.join( ' ' );
 	} else if ( b.cancelUntil || b.rescheduleUntil ) {
-		rule = __( 'It is too late to change this booking online. Please contact us.', 'slotwise' );
+		rule = __( 'It is too late to change this booking online. Please contact us.', 'slotdesk' );
 	}
 	if ( ! rule ) {
 		return null;
@@ -241,18 +241,18 @@ function Manage( { b, reference, token, onChange } ) {
 	};
 
 	return (
-		<section className="sw-manage" aria-label={ __( 'Change your booking', 'slotwise' ) }>
+		<section className="sw-manage" aria-label={ __( 'Change your booking', 'slotdesk' ) }>
 			<p className="sw-manage__rule">{ rule }</p>
 			{ ! mode && can && (
 				<div className="sw-actions sw-actions--center">
 					{ b.canReschedule && (
 						<Button variant="secondary" onClick={ () => setMode( 'move' ) }>
-							{ b.type === 'rental' ? __( 'Change dates', 'slotwise' ) : __( 'Change date or time', 'slotwise' ) }
+							{ b.type === 'rental' ? __( 'Change dates', 'slotdesk' ) : __( 'Change date or time', 'slotdesk' ) }
 						</Button>
 					) }
 					{ b.canCancel && (
 						<Button variant="danger" onClick={ () => setMode( 'cancel' ) }>
-							{ __( 'Cancel booking', 'slotwise' ) }
+							{ __( 'Cancel booking', 'slotdesk' ) }
 						</Button>
 					) }
 				</div>
@@ -262,24 +262,24 @@ function Manage( { b, reference, token, onChange } ) {
 					className="sw-manage__box"
 					onSubmit={ ( e ) => {
 						e.preventDefault();
-						run( '/bookings/cancel', { reason }, __( 'Your booking is cancelled. We sent you a confirmation.', 'slotwise' ) );
+						run( '/bookings/cancel', { reason }, __( 'Your booking is cancelled. We sent you a confirmation.', 'slotdesk' ) );
 					} }
 				>
-					<strong>{ __( 'Cancel this booking?', 'slotwise' ) }</strong>
-					{ b.paid > 0 && <p className="sw-muted">{ sprintf( __( 'You paid %s. We will be in touch about the refund.', 'slotwise' ), money( b.paid, b.currency ) ) }</p> }
-					<Field label={ __( 'Reason (optional)', 'slotwise' ) }>{ ( id ) => <textarea id={ id } className="sw-input" rows="2" value={ reason } onChange={ ( e ) => setReason( e.target.value ) } /> }</Field>
+					<strong>{ __( 'Cancel this booking?', 'slotdesk' ) }</strong>
+					{ b.paid > 0 && <p className="sw-muted">{ sprintf( __( 'You paid %s. We will be in touch about the refund.', 'slotdesk' ), money( b.paid, b.currency ) ) }</p> }
+					<Field label={ __( 'Reason (optional)', 'slotdesk' ) }>{ ( id ) => <textarea id={ id } className="sw-input" rows="2" value={ reason } onChange={ ( e ) => setReason( e.target.value ) } /> }</Field>
 					{ error && <ErrorBox message={ error } /> }
 					<div className="sw-actions sw-actions--left">
 						<Button type="submit" variant="danger" busy={ busy }>
-							{ __( 'Yes, cancel it', 'slotwise' ) }
+							{ __( 'Yes, cancel it', 'slotdesk' ) }
 						</Button>
 						<Button variant="secondary" onClick={ () => setMode( '' ) }>
-							{ __( 'Keep my booking', 'slotwise' ) }
+							{ __( 'Keep my booking', 'slotdesk' ) }
 						</Button>
 					</div>
 				</form>
 			) }
-			{ mode === 'move' && <Move b={ b } reference={ reference } token={ token } busy={ busy } error={ error } onSave={ ( data ) => run( '/bookings/reschedule', data, __( 'Your booking was moved. We sent you the new details.', 'slotwise' ) ) } onClose={ () => setMode( '' ) } /> }
+			{ mode === 'move' && <Move b={ b } reference={ reference } token={ token } busy={ busy } error={ error } onSave={ ( data ) => run( '/bookings/reschedule', data, __( 'Your booking was moved. We sent you the new details.', 'slotdesk' ) ) } onClose={ () => setMode( '' ) } /> }
 		</section>
 	);
 }
@@ -309,7 +309,7 @@ function Move( { b, reference, token, busy, error, onSave, onClose } ) {
 	}
 	const svc = data.services.find( ( s ) => s.id === b.service.id );
 	if ( ! svc ) {
-		return <ErrorBox message={ __( 'This service can no longer be booked online. Please contact us.', 'slotwise' ) } />;
+		return <ErrorBox message={ __( 'This service can no longer be booked online. Please contact us.', 'slotdesk' ) } />;
 	}
 	const people = data.staff.filter( ( p ) => svc.staff.includes( p.id ) );
 	const extra = { ref: reference, key: token };
@@ -322,19 +322,19 @@ function Move( { b, reference, token, busy, error, onSave, onClose } ) {
 		setQty: () => {},
 		fixedQty: true,
 		extra,
-		nextLabel: busy ? __( 'Moving…', 'slotwise' ) : __( 'Move my booking', 'slotwise' ),
+		nextLabel: busy ? __( 'Moving…', 'slotdesk' ) : __( 'Move my booking', 'slotdesk' ),
 		onNext: () => onSave( { date: pick.date, time: pick.time, staffId, sessionId: pick.sessionId, from: pick.from, to: pick.to } ),
 	};
 	return (
 		<div className="sw-manage__box sw-manage__move">
 			<div className="sw-manage__move-head">
-				<strong>{ __( 'Choose the new time', 'slotwise' ) }</strong>
+				<strong>{ __( 'Choose the new time', 'slotdesk' ) }</strong>
 				<button type="button" className="sw-link" onClick={ onClose }>
-					{ __( 'Keep the current time', 'slotwise' ) }
+					{ __( 'Keep the current time', 'slotdesk' ) }
 				</button>
 			</div>
 			{ svc.type === 'appointment' && data.settings.chooseStaff && people.length > 1 && (
-				<Field label={ __( 'With', 'slotwise' ) }>
+				<Field label={ __( 'With', 'slotdesk' ) }>
 					{ ( id ) => (
 						<select
 							id={ id }
@@ -345,7 +345,7 @@ function Move( { b, reference, token, busy, error, onSave, onClose } ) {
 								setPick( {} );
 							} }
 						>
-							<option value={ 0 }>{ __( 'Anyone available', 'slotwise' ) }</option>
+							<option value={ 0 }>{ __( 'Anyone available', 'slotdesk' ) }</option>
 							{ people.map( ( p ) => (
 								<option key={ p.id } value={ p.id }>
 									{ p.name }

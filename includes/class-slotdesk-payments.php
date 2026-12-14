@@ -12,7 +12,7 @@
  *
  * Payments made on the spot are recorded by staff.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -20,9 +20,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Payments.
  */
-class SW_Payments {
+class Slotdesk_Payments {
 
-	const META = '_slotwise_booking_id';
+	const META = '_slotdesk_booking_id';
 
 	/**
 	 * Hooks.
@@ -30,7 +30,7 @@ class SW_Payments {
 	public static function init() {
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'order_changed' ), 10, 4 );
 		add_filter( 'woocommerce_get_return_url', array( __CLASS__, 'return_url' ), 10, 2 );
-		add_action( 'slotwise_booking_status', array( __CLASS__, 'booking_changed' ), 5, 3 );
+		add_action( 'slotdesk_booking_status', array( __CLASS__, 'booking_changed' ), 5, 3 );
 	}
 
 	/**
@@ -53,7 +53,7 @@ class SW_Payments {
 			return false;
 		}
 		$mode = $svc['payment'] ?? '';
-		return 'online' === $mode || ( '' === $mode && 'woocommerce' === SW_Settings::get( 'payment' ) );
+		return 'online' === $mode || ( '' === $mode && 'woocommerce' === Slotdesk_Settings::get( 'payment' ) );
 	}
 
 	/**
@@ -64,19 +64,19 @@ class SW_Payments {
 	 */
 	public static function start( array $row ) {
 		if ( ! self::has_woocommerce() ) {
-			return new WP_Error( 'sw_no_payments', __( 'Online payment is not available.', 'slotwise' ), array( 'status' => 500 ) );
+			return new WP_Error( 'sw_no_payments', __( 'Online payment is not available.', 'slotdesk' ), array( 'status' => 500 ) );
 		}
-		$b   = SW_Bookings::format( $row );
+		$b   = Slotdesk_Bookings::format( $row );
 		$due = (float) $row['deposit'] > 0 ? (float) $row['deposit'] : (float) $row['price'];
 		try {
-			$order = wc_create_order( array( 'created_via' => 'slotwise' ) );
+			$order = wc_create_order( array( 'created_via' => 'slotdesk' ) );
 			$fee   = new WC_Order_Item_Fee();
 			$when  = 'rental' === $b['type'] ? $b['date'] . ' – ' . $b['endDate'] : $b['date'] . ' ' . $b['start'];
 			/* translators: 1: service, 2: date and time, 3: reference */
-			$name  = sprintf( __( '%1$s, %2$s (%3$s)', 'slotwise' ), $b['service']['name'], $when, $b['ref'] );
+			$name  = sprintf( __( '%1$s, %2$s (%3$s)', 'slotdesk' ), $b['service']['name'], $when, $b['ref'] );
 			if ( (float) $row['deposit'] > 0 ) {
 				/* translators: %s: booking description */
-				$name = sprintf( __( 'Deposit: %s', 'slotwise' ), $name );
+				$name = sprintf( __( 'Deposit: %s', 'slotdesk' ), $name );
 			}
 			$fee->set_name( $name );
 			$fee->set_amount( $due );
@@ -95,9 +95,9 @@ class SW_Payments {
 			$order->set_status( 'pending' );
 			$order->save();
 		} catch ( Exception $e ) {
-			return new WP_Error( 'sw_order', __( 'We could not start the payment. Please try again.', 'slotwise' ), array( 'status' => 500 ) );
+			return new WP_Error( 'sw_order', __( 'We could not start the payment. Please try again.', 'slotdesk' ), array( 'status' => 500 ) );
 		}
-		SW_DB::update( 'bookings', (int) $row['id'], array( 'order_id' => $order->get_id() ) );
+		Slotdesk_DB::update( 'bookings', (int) $row['id'], array( 'order_id' => $order->get_id() ) );
 		return $order->get_checkout_payment_url();
 	}
 
@@ -108,11 +108,11 @@ class SW_Payments {
 	 * @return string|WP_Error
 	 */
 	public static function pay_url( array $row ) {
-		if ( 'pending' !== $row['status'] || 'unpaid' !== $row['payment_status'] || ! $row['hold_until'] || $row['hold_until'] <= SW_DB::now() || ! $row['order_id'] || ! function_exists( 'wc_get_order' ) ) {
-			return new WP_Error( 'sw_not_payable', __( 'This booking can no longer be paid online.', 'slotwise' ), array( 'status' => 400 ) );
+		if ( 'pending' !== $row['status'] || 'unpaid' !== $row['payment_status'] || ! $row['hold_until'] || $row['hold_until'] <= Slotdesk_DB::now() || ! $row['order_id'] || ! function_exists( 'wc_get_order' ) ) {
+			return new WP_Error( 'sw_not_payable', __( 'This booking can no longer be paid online.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$order = wc_get_order( (int) $row['order_id'] );
-		return $order ? $order->get_checkout_payment_url() : new WP_Error( 'sw_not_payable', __( 'This booking can no longer be paid online.', 'slotwise' ), array( 'status' => 400 ) );
+		return $order ? $order->get_checkout_payment_url() : new WP_Error( 'sw_not_payable', __( 'This booking can no longer be paid online.', 'slotdesk' ), array( 'status' => 400 ) );
 	}
 
 	/**
@@ -127,17 +127,17 @@ class SW_Payments {
 	 * @return array|WP_Error Row.
 	 */
 	public static function record( $id, $amount, $method ) {
-		$row = SW_DB::find( 'bookings', (int) $id );
+		$row = Slotdesk_DB::find( 'bookings', (int) $id );
 		if ( ! $row ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		$amount = round( (float) $amount, 2 );
 		if ( 0 === $amount ) {
-			return new WP_Error( 'sw_amount', __( 'Enter an amount.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_amount', __( 'Enter an amount.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$paid   = max( 0, round( (float) $row['paid'] + $amount, 2 ) );
 		$status = $paid <= 0 ? 'unpaid' : ( $paid + 0.004 >= (float) $row['price'] ? 'paid' : 'partial' );
-		SW_DB::update(
+		Slotdesk_DB::update(
 			'bookings',
 			$id,
 			array(
@@ -145,27 +145,27 @@ class SW_Payments {
 				'payment_status' => $status,
 				'payment_method' => $method,
 				'hold_until'     => null,
-				'updated_at'     => SW_DB::now(),
+				'updated_at'     => Slotdesk_DB::now(),
 			)
 		);
-		$after = SW_DB::find( 'bookings', $id );
+		$after = Slotdesk_DB::find( 'bookings', $id );
 
 		if ( 'woocommerce' === $method && $amount > 0 ) {
-			$svc      = SW_Catalog::service( (int) $row['service_id'] );
-			$approval = $svc && $svc['approval'] ? $svc['approval'] : SW_Settings::get( 'approval' );
+			$svc      = Slotdesk_Catalog::service( (int) $row['service_id'] );
+			$approval = $svc && $svc['approval'] ? $svc['approval'] : Slotdesk_Settings::get( 'approval' );
 			$target   = 'manual' === $approval ? 'pending' : 'approved';
 			if ( 'pending' === $row['status'] && 'approved' === $target ) {
-				$after = SW_Bookings::set_status( $id, 'approved', 'payment' );
+				$after = Slotdesk_Bookings::set_status( $id, 'approved', 'payment' );
 			} elseif ( 'cancelled' === $row['status'] ) {
 				// Paid after the hold ran out.
-				$after = SW_Bookings::set_status( $id, $target, 'payment' );
+				$after = Slotdesk_Bookings::set_status( $id, $target, 'payment' );
 				if ( is_wp_error( $after ) ) {
 					return $after;
 				}
 			}
-			do_action( 'slotwise_booking_paid', SW_DB::find( 'bookings', $id ), $amount );
+			do_action( 'slotdesk_booking_paid', Slotdesk_DB::find( 'bookings', $id ), $amount );
 		}
-		return is_wp_error( $after ) ? $after : SW_DB::find( 'bookings', $id );
+		return is_wp_error( $after ) ? $after : Slotdesk_DB::find( 'bookings', $id );
 	}
 
 	/**
@@ -178,22 +178,22 @@ class SW_Payments {
 	 */
 	public static function order_changed( $order_id, $from, $to, $order ) {
 		$id  = $order ? (int) $order->get_meta( self::META ) : 0;
-		$row = $id ? SW_DB::find( 'bookings', $id ) : null;
+		$row = $id ? Slotdesk_DB::find( 'bookings', $id ) : null;
 		if ( ! $row ) {
 			return;
 		}
 		if ( in_array( $to, array( 'processing', 'completed' ), true ) && ! in_array( $from, array( 'processing', 'completed' ), true ) ) {
 			$res = self::record( $id, (float) $order->get_total(), 'woocommerce' );
 			if ( is_wp_error( $res ) ) {
-				$order->add_order_note( __( 'Paid after the place was released and it has been booked by someone else. Please refund or rebook this customer.', 'slotwise' ) );
+				$order->add_order_note( __( 'Paid after the place was released and it has been booked by someone else. Please refund or rebook this customer.', 'slotdesk' ) );
 				$order->update_status( 'on-hold' );
 			}
-		} elseif ( in_array( $to, array( 'cancelled', 'failed' ), true ) && 'unpaid' === $row['payment_status'] && in_array( $row['status'], SW_Bookings::ACTIVE, true ) ) {
-			SW_Bookings::set_status( $id, 'cancelled', 'payment_failed' );
+		} elseif ( in_array( $to, array( 'cancelled', 'failed' ), true ) && 'unpaid' === $row['payment_status'] && in_array( $row['status'], Slotdesk_Bookings::ACTIVE, true ) ) {
+			Slotdesk_Bookings::set_status( $id, 'cancelled', 'payment_failed' );
 		} elseif ( 'refunded' === $to ) {
-			SW_DB::update( 'bookings', $id, array( 'payment_status' => 'refunded', 'paid' => 0 ) );
-			if ( in_array( $row['status'], SW_Bookings::ACTIVE, true ) ) {
-				SW_Bookings::set_status( $id, 'cancelled', 'refund' );
+			Slotdesk_DB::update( 'bookings', $id, array( 'payment_status' => 'refunded', 'paid' => 0 ) );
+			if ( in_array( $row['status'], Slotdesk_Bookings::ACTIVE, true ) ) {
+				Slotdesk_Bookings::set_status( $id, 'cancelled', 'refund' );
 			}
 		}
 	}
@@ -211,7 +211,7 @@ class SW_Payments {
 		}
 		$order = wc_get_order( (int) $row['order_id'] );
 		if ( $order && $order->has_status( array( 'pending', 'on-hold' ) ) ) {
-			$order->update_status( 'cancelled', __( 'Booking cancelled.', 'slotwise' ) );
+			$order->update_status( 'cancelled', __( 'Booking cancelled.', 'slotdesk' ) );
 		}
 	}
 
@@ -221,9 +221,9 @@ class SW_Payments {
 	 * @return int Released.
 	 */
 	public static function release_expired() {
-		$ids = SW_DB::rows( "SELECT id FROM {bookings} WHERE status = 'pending' AND hold_until IS NOT NULL AND hold_until <= %s", array( SW_DB::now() ) );
+		$ids = Slotdesk_DB::rows( "SELECT id FROM {bookings} WHERE status = 'pending' AND hold_until IS NOT NULL AND hold_until <= %s", array( Slotdesk_DB::now() ) );
 		foreach ( $ids as $r ) {
-			SW_Bookings::set_status( (int) $r['id'], 'cancelled', 'expired' );
+			Slotdesk_Bookings::set_status( (int) $r['id'], 'cancelled', 'expired' );
 		}
 		return count( $ids );
 	}
@@ -237,8 +237,8 @@ class SW_Payments {
 	 */
 	public static function return_url( $url, $order ) {
 		$id  = $order ? (int) $order->get_meta( self::META ) : 0;
-		$row = $id ? SW_DB::find( 'bookings', $id ) : null;
-		return $row ? SW_Frontend::booking_url( $row ) : $url;
+		$row = $id ? Slotdesk_DB::find( 'bookings', $id ) : null;
+		return $row ? Slotdesk_Frontend::booking_url( $row ) : $url;
 	}
 
 	/**

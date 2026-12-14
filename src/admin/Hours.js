@@ -35,13 +35,13 @@ export function WeekEditor( { week, onChange } ) {
 							<span>{ label }</span>
 						</label>
 						<div className="sw-week__ranges">
-							{ ! on && <span className="sw-muted">{ __( 'Closed', 'slotwise' ) }</span> }
+							{ ! on && <span className="sw-muted">{ __( 'Closed', 'slotdesk' ) }</span> }
 							{ ranges.map( ( r, i ) => (
 								<span key={ i } className="sw-week__range">
-									<input className="sw-input sw-input--time" type="time" value={ r[ 0 ] } aria-label={ sprintf( __( '%s start', 'slotwise' ), label ) } onChange={ ( e ) => set( d, ranges.map( ( x, j ) => ( j === i ? [ e.target.value, x[ 1 ] ] : x ) ) ) } />
+									<input className="sw-input sw-input--time" type="time" value={ r[ 0 ] } aria-label={ sprintf( __( '%s start', 'slotdesk' ), label ) } onChange={ ( e ) => set( d, ranges.map( ( x, j ) => ( j === i ? [ e.target.value, x[ 1 ] ] : x ) ) ) } />
 									<span aria-hidden="true">–</span>
-									<input className="sw-input sw-input--time" type="time" value={ r[ 1 ] === '24:00' ? '23:59' : r[ 1 ] } aria-label={ sprintf( __( '%s end', 'slotwise' ), label ) } onChange={ ( e ) => set( d, ranges.map( ( x, j ) => ( j === i ? [ x[ 0 ], e.target.value ] : x ) ) ) } />
-									<button type="button" className="sw-icon-button sw-icon-button--quiet" aria-label={ __( 'Remove period', 'slotwise' ) } onClick={ () => set( d, ranges.filter( ( x, j ) => j !== i ) ) }>
+									<input className="sw-input sw-input--time" type="time" value={ r[ 1 ] === '24:00' ? '23:59' : r[ 1 ] } aria-label={ sprintf( __( '%s end', 'slotdesk' ), label ) } onChange={ ( e ) => set( d, ranges.map( ( x, j ) => ( j === i ? [ x[ 0 ], e.target.value ] : x ) ) ) } />
+									<button type="button" className="sw-icon-button sw-icon-button--quiet" aria-label={ __( 'Remove period', 'slotdesk' ) } onClick={ () => set( d, ranges.filter( ( x, j ) => j !== i ) ) }>
 										×
 									</button>
 								</span>
@@ -57,13 +57,13 @@ export function WeekEditor( { week, onChange } ) {
 										set( d, [ ...ranges, [ start, String( h ).padStart( 2, '0' ) + start.slice( 2 ) ] ] );
 									} }
 								>
-									+ { __( 'Add period', 'slotwise' ) }
+									+ { __( 'Add period', 'slotdesk' ) }
 								</button>
 							) }
 						</div>
 						{ on && d === 1 && (
 							<button type="button" className="sw-link sw-week__copy" onClick={ () => onChange( Object.fromEntries( WEEKDAYS().map( ( [ x ] ) => [ x, x <= 5 ? ranges : week[ x ] ] ).filter( ( [ , v ] ) => v && v.length ) ) ) }>
-								{ __( 'Copy to weekdays', 'slotwise' ) }
+								{ __( 'Copy to weekdays', 'slotdesk' ) }
 							</button>
 						) }
 					</div>
@@ -92,7 +92,7 @@ export function TimeOff( { list, owner, onChange, toast, today, labels = {} } ) 
 		setBusy( true );
 		post( '/admin/time-off', { ...owner, ...form, start: partial ? form.start : '', end: partial ? form.end : '' } )
 			.then( () => {
-				toast( __( 'Saved.', 'slotwise' ) );
+				toast( __( 'Saved.', 'slotdesk' ) );
 				setForm( { ...form, note: '' } );
 				onChange();
 			} )
@@ -111,33 +111,33 @@ export function TimeOff( { list, owner, onChange, toast, today, labels = {} } ) 
 						<li key={ o.id }>
 							<span>
 								<strong>{ o.from === o.to ? formatDate( o.from ) : `${ formatDate( o.from ) } – ${ formatDate( o.to ) }` }</strong>
-								{ o.start ? ` · ${ time( o.start ) }–${ time( o.end ) }` : ` · ${ __( 'all day', 'slotwise' ) }` }
+								{ o.start ? ` · ${ time( o.start ) }–${ time( o.end ) }` : ` · ${ __( 'all day', 'slotdesk' ) }` }
 								{ o.note && <span className="sw-muted"> · { o.note }</span> }
 							</span>
-							<button type="button" className="sw-icon-button sw-icon-button--quiet" aria-label={ __( 'Remove', 'slotwise' ) } onClick={ () => remove( o.id ) }>
+							<button type="button" className="sw-icon-button sw-icon-button--quiet" aria-label={ __( 'Remove', 'slotdesk' ) } onClick={ () => remove( o.id ) }>
 								×
 							</button>
 						</li>
 					) ) }
 				</ul>
 			) : (
-				<p className="sw-muted">{ labels.empty || __( 'No time off planned.', 'slotwise' ) }</p>
+				<p className="sw-muted">{ labels.empty || __( 'No time off planned.', 'slotdesk' ) }</p>
 			) }
 			<form className="sw-timeoff__form" onSubmit={ add }>
-				<Field label={ __( 'From', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required value={ form.from } onChange={ ( e ) => setForm( { ...form, from: e.target.value, to: e.target.value > form.to ? e.target.value : form.to } ) } /> }</Field>
-				<Field label={ __( 'To', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required min={ form.from } value={ form.to } onChange={ ( e ) => setForm( { ...form, to: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'From', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required value={ form.from } onChange={ ( e ) => setForm( { ...form, from: e.target.value, to: e.target.value > form.to ? e.target.value : form.to } ) } /> }</Field>
+				<Field label={ __( 'To', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="date" required min={ form.from } value={ form.to } onChange={ ( e ) => setForm( { ...form, to: e.target.value } ) } /> }</Field>
 				<label className="sw-check sw-timeoff__partial">
-					<input type="checkbox" checked={ partial } onChange={ ( e ) => setPartial( e.target.checked ) } /> { __( 'Only some hours', 'slotwise' ) }
+					<input type="checkbox" checked={ partial } onChange={ ( e ) => setPartial( e.target.checked ) } /> { __( 'Only some hours', 'slotdesk' ) }
 				</label>
 				{ partial && (
 					<>
-						<Field label={ __( 'Start', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="time" required value={ form.start } onChange={ ( e ) => setForm( { ...form, start: e.target.value } ) } /> }</Field>
-						<Field label={ __( 'End', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="time" required value={ form.end } onChange={ ( e ) => setForm( { ...form, end: e.target.value } ) } /> }</Field>
+						<Field label={ __( 'Start', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="time" required value={ form.start } onChange={ ( e ) => setForm( { ...form, start: e.target.value } ) } /> }</Field>
+						<Field label={ __( 'End', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="time" required value={ form.end } onChange={ ( e ) => setForm( { ...form, end: e.target.value } ) } /> }</Field>
 					</>
 				) }
-				<Field label={ __( 'Reason', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ form.note } placeholder={ labels.placeholder || __( 'Holiday, training…', 'slotwise' ) } onChange={ ( e ) => setForm( { ...form, note: e.target.value } ) } /> }</Field>
+				<Field label={ __( 'Reason', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ form.note } placeholder={ labels.placeholder || __( 'Holiday, training…', 'slotdesk' ) } onChange={ ( e ) => setForm( { ...form, note: e.target.value } ) } /> }</Field>
 				<Button type="submit" variant="secondary" busy={ busy }>
-					{ labels.add || __( 'Add time off', 'slotwise' ) }
+					{ labels.add || __( 'Add time off', 'slotdesk' ) }
 				</Button>
 			</form>
 		</div>

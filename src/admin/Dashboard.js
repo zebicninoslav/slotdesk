@@ -39,7 +39,7 @@ export default function Dashboard( { ctx } ) {
 	const decide = ( b, status ) =>
 		put( '/admin/bookings/' + b.id, { status } )
 			.then( () => {
-				ctx.toast( status === 'approved' ? __( 'Approved. The customer was told.', 'slotwise' ) : __( 'Rejected.', 'slotwise' ) );
+				ctx.toast( status === 'approved' ? __( 'Approved. The customer was told.', 'slotdesk' ) : __( 'Rejected.', 'slotdesk' ) );
 				reload( true );
 			} )
 			.catch( ( e ) => ctx.toast( errorMessage( e ), true ) );
@@ -47,23 +47,23 @@ export default function Dashboard( { ctx } ) {
 
 	return (
 		<div className="sw-stack">
-			<PageHead title={ longDate( data.today ) } subtitle={ __( 'Your bookings at a glance.', 'slotwise' ) }>
-				<Button onClick={ () => ctx.newBooking() }>+ { __( 'New booking', 'slotwise' ) }</Button>
+			<PageHead title={ longDate( data.today ) } subtitle={ __( 'Your bookings at a glance.', 'slotdesk' ) }>
+				<Button onClick={ () => ctx.newBooking() }>+ { __( 'New booking', 'slotdesk' ) }</Button>
 			</PageHead>
 
 			{ setup && (
 				<section className="sw-card sw-welcome">
-					<h3>{ __( 'Welcome to Slotwise', 'slotwise' ) }</h3>
-					<p className="sw-muted">{ __( 'Three steps and you are taking bookings:', 'slotwise' ) }</p>
+					<h3>{ __( 'Welcome to Slotdesk', 'slotdesk' ) }</h3>
+					<p className="sw-muted">{ __( 'Three steps and you are taking bookings:', 'slotdesk' ) }</p>
 					<ol>
 						<li>
-							<a href="#/settings/hours">{ __( 'Set your business hours', 'slotwise' ) }</a>
+							<a href="#/settings/hours">{ __( 'Set your business hours', 'slotdesk' ) }</a>
 						</li>
 						<li>
-							<a href="#/staff">{ __( 'Add staff (optional)', 'slotwise' ) }</a>
+							<a href="#/staff">{ __( 'Add staff (optional)', 'slotdesk' ) }</a>
 						</li>
 						<li>
-							<a href="#/services">{ __( 'Add your first service', 'slotwise' ) }</a>
+							<a href="#/services">{ __( 'Add your first service', 'slotdesk' ) }</a>
 						</li>
 					</ol>
 				</section>
@@ -72,27 +72,27 @@ export default function Dashboard( { ctx } ) {
 			<div className="sw-stats">
 				<a className="sw-stat" href={ '#/calendar/day/' + data.today }>
 					<span className="sw-stat__value">{ data.todayList.length }</span>
-					<span className="sw-stat__label">{ __( 'Bookings today', 'slotwise' ) }</span>
+					<span className="sw-stat__label">{ __( 'Bookings today', 'slotdesk' ) }</span>
 				</a>
 				<a className={ `sw-stat ${ data.stats.pending ? 'sw-stat--warn' : '' }` } href="#/bookings?status=pending">
 					<span className="sw-stat__value">{ data.stats.pending }</span>
-					<span className="sw-stat__label">{ __( 'Waiting for approval', 'slotwise' ) }</span>
+					<span className="sw-stat__label">{ __( 'Waiting for approval', 'slotdesk' ) }</span>
 				</a>
 				<div className="sw-stat">
 					<span className="sw-stat__value">{ data.stats.bookings }</span>
-					<span className="sw-stat__label">{ sprintf( __( 'Approved this month · %d people', 'slotwise' ), data.stats.people ) }</span>
+					<span className="sw-stat__label">{ sprintf( __( 'Approved this month · %d people', 'slotdesk' ), data.stats.people ) }</span>
 				</div>
 				<div className="sw-stat">
 					<span className="sw-stat__value">{ money( data.stats.revenue, data.stats.currency ) }</span>
-					<span className="sw-stat__label">{ __( 'Booked revenue this month', 'slotwise' ) }</span>
+					<span className="sw-stat__label">{ __( 'Booked revenue this month', 'slotdesk' ) }</span>
 				</div>
 			</div>
 
 			<div className="sw-two-col">
 				<section className="sw-card">
 					<div className="sw-card__head">
-						<h3 className="sw-card__title">{ __( 'Today', 'slotwise' ) }</h3>
-						<a href={ '#/calendar/day/' + data.today }>{ __( 'Open day', 'slotwise' ) } →</a>
+						<h3 className="sw-card__title">{ __( 'Today', 'slotdesk' ) }</h3>
+						<a href={ '#/calendar/day/' + data.today }>{ __( 'Open day', 'slotdesk' ) } →</a>
 					</div>
 					{ data.todayList.length ? (
 						<ul className="sw-blist">
@@ -101,14 +101,14 @@ export default function Dashboard( { ctx } ) {
 							) ) }
 						</ul>
 					) : (
-						<p className="sw-empty">{ __( 'Nothing booked for today.', 'slotwise' ) }</p>
+						<p className="sw-empty">{ __( 'Nothing booked for today.', 'slotdesk' ) }</p>
 					) }
 				</section>
 				<div className="sw-stack">
 					{ data.pending.length > 0 && (
 						<section className="sw-card sw-card--attention">
 							<div className="sw-card__head">
-								<h3 className="sw-card__title">{ __( 'Waiting for approval', 'slotwise' ) }</h3>
+								<h3 className="sw-card__title">{ __( 'Waiting for approval', 'slotdesk' ) }</h3>
 							</div>
 							<ul className="sw-blist">
 								{ data.pending.map( ( b ) => (
@@ -119,10 +119,10 @@ export default function Dashboard( { ctx } ) {
 										actions={
 											<span className="sw-row-actions">
 												<Button className="sw-button--small" onClick={ () => decide( b, 'approved' ) }>
-													{ __( 'Approve', 'slotwise' ) }
+													{ __( 'Approve', 'slotdesk' ) }
 												</Button>
 												<Button variant="secondary" className="sw-button--small" onClick={ () => decide( b, 'rejected' ) }>
-													{ __( 'Reject', 'slotwise' ) }
+													{ __( 'Reject', 'slotdesk' ) }
 												</Button>
 											</span>
 										}
@@ -133,8 +133,8 @@ export default function Dashboard( { ctx } ) {
 					) }
 					<section className="sw-card">
 						<div className="sw-card__head">
-							<h3 className="sw-card__title">{ __( 'Next 7 days', 'slotwise' ) }</h3>
-							<a href="#/bookings">{ __( 'All bookings', 'slotwise' ) } →</a>
+							<h3 className="sw-card__title">{ __( 'Next 7 days', 'slotdesk' ) }</h3>
+							<a href="#/bookings">{ __( 'All bookings', 'slotdesk' ) } →</a>
 						</div>
 						{ data.upcoming.length ? (
 							<ul className="sw-blist">
@@ -143,7 +143,7 @@ export default function Dashboard( { ctx } ) {
 								) ) }
 							</ul>
 						) : (
-							<p className="sw-empty">{ __( 'No bookings in the next week yet.', 'slotwise' ) }</p>
+							<p className="sw-empty">{ __( 'No bookings in the next week yet.', 'slotdesk' ) }</p>
 						) }
 					</section>
 				</div>

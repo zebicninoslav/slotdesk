@@ -14,7 +14,7 @@ function CustomField( { f, value, onChange } ) {
 					case 'select':
 						return (
 							<select id={ id } className="sw-input" required={ f.required } value={ value || '' } onChange={ ( e ) => onChange( e.target.value ) }>
-								<option value="">{ __( 'Choose…', 'slotwise' ) }</option>
+								<option value="">{ __( 'Choose…', 'slotdesk' ) }</option>
 								{ f.options.map( ( o ) => (
 									<option key={ o }>{ o }</option>
 								) ) }
@@ -24,7 +24,7 @@ function CustomField( { f, value, onChange } ) {
 						return (
 							<label className="sw-check">
 								<input id={ id } type="checkbox" required={ f.required } checked={ !! value } onChange={ ( e ) => onChange( e.target.checked ) } />
-								<span>{ __( 'Yes', 'slotwise' ) }</span>
+								<span>{ __( 'Yes', 'slotdesk' ) }</span>
 							</label>
 						);
 					default:
@@ -37,8 +37,8 @@ function CustomField( { f, value, onChange } ) {
 
 const unitLabel = ( e, svc ) =>
 	( {
-		person: __( 'per person', 'slotwise' ),
-		night: svc.rental && svc.rental.unit === 'day' ? __( 'per day', 'slotwise' ) : __( 'per night', 'slotwise' ),
+		person: __( 'per person', 'slotdesk' ),
+		night: svc.rental && svc.rental.unit === 'day' ? __( 'per day', 'slotdesk' ) : __( 'per night', 'slotdesk' ),
 		booking: '',
 	} )[ e.unit ];
 
@@ -46,7 +46,7 @@ const unitLabel = ( e, svc ) =>
 function Extras( { svc, value, onChange } ) {
 	return (
 		<fieldset className="sw-extras">
-			<legend>{ __( 'Add extras', 'slotwise' ) }</legend>
+			<legend>{ __( 'Add extras', 'slotdesk' ) }</legend>
 			{ svc.extras.map( ( e ) => {
 				const n = value[ e.id ] || 0;
 				const set = ( x ) => onChange( { ...value, [ e.id ]: Math.max( 0, Math.min( e.max, x ) ) } );
@@ -67,11 +67,11 @@ function Extras( { svc, value, onChange } ) {
 									{ e.description && <small>{ e.description }</small> }
 								</span>
 								<div className="sw-stepper sw-stepper--small">
-									<button type="button" onClick={ () => set( n - 1 ) } disabled={ n <= 0 } aria-label={ sprintf( __( 'Fewer %s', 'slotwise' ), e.name ) }>
+									<button type="button" onClick={ () => set( n - 1 ) } disabled={ n <= 0 } aria-label={ sprintf( __( 'Fewer %s', 'slotdesk' ), e.name ) }>
 										−
 									</button>
 									<output aria-live="polite">{ n }</output>
-									<button type="button" onClick={ () => set( n + 1 ) } disabled={ n >= e.max } aria-label={ sprintf( __( 'More %s', 'slotwise' ), e.name ) }>
+									<button type="button" onClick={ () => set( n + 1 ) } disabled={ n >= e.max } aria-label={ sprintf( __( 'More %s', 'slotdesk' ), e.name ) }>
 										+
 									</button>
 								</div>
@@ -136,33 +136,33 @@ export default function Details( { svc, request, fields, phoneRequired, onQuote,
 	};
 	const taken = error && [ 'sw_taken', 'sw_full', 'sw_late', 'sw_closed' ].includes( error.code );
 
-	let label = __( 'Book now', 'slotwise' );
+	let label = __( 'Book now', 'slotdesk' );
 	if ( quote && quote.online && quote.payNow > 0 ) {
-		label = quote.deposit > 0 ? sprintf( __( 'Pay deposit %s', 'slotwise' ), money( quote.payNow ) ) : sprintf( __( 'Pay %s', 'slotwise' ), money( quote.payNow ) );
+		label = quote.deposit > 0 ? sprintf( __( 'Pay deposit %s', 'slotdesk' ), money( quote.payNow ) ) : sprintf( __( 'Pay %s', 'slotdesk' ), money( quote.payNow ) );
 	} else if ( quote && quote.total > 0 ) {
-		label = sprintf( __( 'Book for %s', 'slotwise' ), money( quote.total ) );
+		label = sprintf( __( 'Book for %s', 'slotdesk' ), money( quote.total ) );
 	}
 
 	return (
 		<form className="sw-form" onSubmit={ submit }>
 			{ svc.extras.length > 0 && <Extras svc={ svc } value={ extras } onChange={ setExtras } /> }
 
-			<h2 className="sw-panel__title">{ __( 'Your details', 'slotwise' ) }</h2>
+			<h2 className="sw-panel__title">{ __( 'Your details', 'slotdesk' ) }</h2>
 			<div className="sw-form__row">
-				<Field label={ __( 'Full name', 'slotwise' ) + ' *' }>
+				<Field label={ __( 'Full name', 'slotdesk' ) + ' *' }>
 					{ ( id ) => <input id={ id } className="sw-input" required autoComplete="name" value={ form.name } onChange={ set( 'name' ) } /> }
 				</Field>
-				<Field label={ __( 'Phone', 'slotwise' ) + ( phoneRequired ? ' *' : '' ) }>
+				<Field label={ __( 'Phone', 'slotdesk' ) + ( phoneRequired ? ' *' : '' ) }>
 					{ ( id ) => <input id={ id } className="sw-input" type="tel" required={ phoneRequired } autoComplete="tel" value={ form.phone } onChange={ set( 'phone' ) } /> }
 				</Field>
 			</div>
-			<Field label={ __( 'Email', 'slotwise' ) + ' *' } hint={ __( 'Your confirmation goes here.', 'slotwise' ) }>
+			<Field label={ __( 'Email', 'slotdesk' ) + ' *' } hint={ __( 'Your confirmation goes here.', 'slotdesk' ) }>
 				{ ( id ) => <input id={ id } className="sw-input" type="email" required autoComplete="email" value={ form.email } onChange={ set( 'email' ) } /> }
 			</Field>
 			{ fields.map( ( f ) => (
 				<CustomField key={ f.id } f={ f } value={ answers[ f.id ] } onChange={ ( v ) => setAnswers( { ...answers, [ f.id ]: v } ) } />
 			) ) }
-			<Field label={ __( 'Anything else? (optional)', 'slotwise' ) }>
+			<Field label={ __( 'Anything else? (optional)', 'slotdesk' ) }>
 				{ ( id ) => <textarea id={ id } className="sw-input" rows="2" value={ form.note } onChange={ set( 'note' ) } /> }
 			</Field>
 			<div className="sw-hp" aria-hidden="true">
@@ -174,15 +174,15 @@ export default function Details( { svc, request, fields, phoneRequired, onQuote,
 			<div className="sw-coupon">
 				{ ! codeOpen && ! applied && (
 					<button type="button" className="sw-link" onClick={ () => setCodeOpen( true ) }>
-						{ __( 'Have a discount code?', 'slotwise' ) }
+						{ __( 'Have a discount code?', 'slotdesk' ) }
 					</button>
 				) }
 				{ ( codeOpen || applied ) && (
 					<div className="sw-coupon__row">
 						<input
 							className="sw-input"
-							aria-label={ __( 'Discount code', 'slotwise' ) }
-							placeholder={ __( 'Discount code', 'slotwise' ) }
+							aria-label={ __( 'Discount code', 'slotdesk' ) }
+							placeholder={ __( 'Discount code', 'slotdesk' ) }
 							value={ code }
 							onChange={ ( e ) => setCode( e.target.value.toUpperCase() ) }
 							onKeyDown={ ( e ) => {
@@ -200,25 +200,25 @@ export default function Details( { svc, request, fields, phoneRequired, onQuote,
 									setCode( '' );
 								} }
 							>
-								{ __( 'Remove', 'slotwise' ) }
+								{ __( 'Remove', 'slotdesk' ) }
 							</Button>
 						) : (
 							<Button variant="secondary" disabled={ ! code.trim() } onClick={ () => setApplied( code.trim() ) }>
-								{ __( 'Apply', 'slotwise' ) }
+								{ __( 'Apply', 'slotdesk' ) }
 							</Button>
 						) }
 					</div>
 				) }
 				{ quote && applied && quote.couponError && <p className="sw-coupon__msg is-error">{ quote.couponError }</p> }
-				{ quote && quote.coupon && <p className="sw-coupon__msg is-ok">{ sprintf( __( 'Code %1$s applied: −%2$s', 'slotwise' ), quote.coupon, money( quote.discount ) ) }</p> }
+				{ quote && quote.coupon && <p className="sw-coupon__msg is-ok">{ sprintf( __( 'Code %1$s applied: −%2$s', 'slotdesk' ), quote.coupon, money( quote.discount ) ) }</p> }
 			</div>
 
-			{ error && <ErrorBox message={ errorMessage( error ) } onRetry={ taken ? onTaken : null } retryLabel={ __( 'Choose another time', 'slotwise' ) } /> }
+			{ error && <ErrorBox message={ errorMessage( error ) } onRetry={ taken ? onTaken : null } retryLabel={ __( 'Choose another time', 'slotdesk' ) } /> }
 			{ quote && quote.online && quote.payNow > 0 && (
 				<p className="sw-pay-note">
 					{ quote.deposit > 0
-						? sprintf( __( 'You pay a deposit of %1$s now and %2$s on the day. Your place is held while you pay.', 'slotwise' ), money( quote.payNow ), money( quote.total - quote.payNow ) )
-						: __( 'Next you pay securely online. Your place is held while you pay.', 'slotwise' ) }
+						? sprintf( __( 'You pay a deposit of %1$s now and %2$s on the day. Your place is held while you pay.', 'slotdesk' ), money( quote.payNow ), money( quote.total - quote.payNow ) )
+						: __( 'Next you pay securely online. Your place is held while you pay.', 'slotdesk' ) }
 				</p>
 			) }
 			<div className="sw-actions">

@@ -9,21 +9,21 @@ import Emails from './Emails';
 import Integrations from './Integrations';
 
 const TABS = () => [
-	[ 'general', __( 'General', 'slotwise' ) ],
-	[ 'hours', __( 'Hours & holidays', 'slotwise' ) ],
-	[ 'form', __( 'Booking form', 'slotwise' ) ],
-	[ 'customers', __( 'Changes & reminders', 'slotwise' ) ],
-	[ 'emails', __( 'Emails', 'slotwise' ) ],
-	[ 'integrations', __( 'Integrations', 'slotwise' ) ],
-	[ 'places', __( 'Categories & locations', 'slotwise' ) ],
-	[ 'embed', __( 'Booking page', 'slotwise' ) ],
+	[ 'general', __( 'General', 'slotdesk' ) ],
+	[ 'hours', __( 'Hours & holidays', 'slotdesk' ) ],
+	[ 'form', __( 'Booking form', 'slotdesk' ) ],
+	[ 'customers', __( 'Changes & reminders', 'slotdesk' ) ],
+	[ 'emails', __( 'Emails', 'slotdesk' ) ],
+	[ 'integrations', __( 'Integrations', 'slotdesk' ) ],
+	[ 'places', __( 'Categories & locations', 'slotdesk' ) ],
+	[ 'embed', __( 'Booking page', 'slotdesk' ) ],
 ];
 
 export default function Settings( { tab: t, ctx } ) {
 	const tab = TABS().some( ( [ k ] ) => k === t ) ? t : 'general';
 	return (
 		<div className="sw-stack">
-			<PageHead title={ __( 'Settings', 'slotwise' ) } />
+			<PageHead title={ __( 'Settings', 'slotdesk' ) } />
 			<div className="sw-tabs" role="tablist">
 				{ TABS().map( ( [ k, l ] ) => (
 					<a key={ k } role="tab" aria-selected={ tab === k } href={ '#/settings/' + k }>
@@ -39,8 +39,8 @@ export default function Settings( { tab: t, ctx } ) {
 			{ tab === 'integrations' && <Integrations ctx={ ctx } /> }
 			{ tab === 'places' && (
 				<div className="sw-two-col">
-					<Terms table="categories" title={ __( 'Categories', 'slotwise' ) } hint={ __( 'Group services into tabs on the booking page.', 'slotwise' ) } ctx={ ctx } />
-					<Terms table="locations" title={ __( 'Locations', 'slotwise' ) } hint={ __( 'Where a service takes place. Shown in emails.', 'slotwise' ) } ctx={ ctx } withAddress />
+					<Terms table="categories" title={ __( 'Categories', 'slotdesk' ) } hint={ __( 'Group services into tabs on the booking page.', 'slotdesk' ) } ctx={ ctx } />
+					<Terms table="locations" title={ __( 'Locations', 'slotdesk' ) } hint={ __( 'Where a service takes place. Shown in emails.', 'slotdesk' ) } ctx={ ctx } withAddress />
 				</div>
 			) }
 			{ tab === 'embed' && <Embed ctx={ ctx } /> }
@@ -62,7 +62,7 @@ function useSettings( ctx ) {
 		return put( '/admin/settings', patch || s )
 			.then( ( r ) => {
 				setS( r.settings );
-				ctx.toast( __( 'Settings saved.', 'slotwise' ) );
+				ctx.toast( __( 'Settings saved.', 'slotdesk' ) );
 				ctx.reloadMeta();
 			} )
 			.catch( ( e ) => ctx.toast( errorMessage( e ), true ) )
@@ -89,11 +89,11 @@ function General( { ctx } ) {
 			} }
 		>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Business', 'slotwise' ) }</h3>
+				<h3 className="sw-card__title">{ __( 'Business', 'slotdesk' ) }</h3>
 				<div className="sw-form-grid">
-					<Field label={ __( 'Business name', 'slotwise' ) } hint={ __( 'Used in emails. Empty uses the site title.', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ s.businessName } onChange={ ( e ) => set( { businessName: e.target.value } ) } /> }</Field>
-					<Field label={ __( 'Currency', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" maxLength="3" value={ s.currency } onChange={ ( e ) => set( { currency: e.target.value.toUpperCase() } ) } /> }</Field>
-					<Field label={ __( 'Clock', 'slotwise' ) }>
+					<Field label={ __( 'Business name', 'slotdesk' ) } hint={ __( 'Used in emails. Empty uses the site title.', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ s.businessName } onChange={ ( e ) => set( { businessName: e.target.value } ) } /> }</Field>
+					<Field label={ __( 'Currency', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" maxLength="3" value={ s.currency } onChange={ ( e ) => set( { currency: e.target.value.toUpperCase() } ) } /> }</Field>
+					<Field label={ __( 'Clock', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ s.timeFormat } onChange={ ( e ) => set( { timeFormat: e.target.value } ) }>
 								<option value="24">14:30</option>
@@ -101,92 +101,92 @@ function General( { ctx } ) {
 							</select>
 						) }
 					</Field>
-					<Field label={ __( 'Week starts on', 'slotwise' ) }>
+					<Field label={ __( 'Week starts on', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ s.weekStart } onChange={ ( e ) => set( { weekStart: Number( e.target.value ) } ) }>
-								<option value={ 1 }>{ __( 'Monday', 'slotwise' ) }</option>
-								<option value={ 0 }>{ __( 'Sunday', 'slotwise' ) }</option>
+								<option value={ 1 }>{ __( 'Monday', 'slotdesk' ) }</option>
+								<option value={ 0 }>{ __( 'Sunday', 'slotdesk' ) }</option>
 							</select>
 						) }
 					</Field>
-					<Field label={ __( 'Accent colour', 'slotwise' ) } hint={ __( 'Buttons and highlights on the booking page.', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input sw-input--color" type="color" value={ s.accent } onChange={ ( e ) => set( { accent: e.target.value } ) } /> }</Field>
+					<Field label={ __( 'Accent colour', 'slotdesk' ) } hint={ __( 'Buttons and highlights on the booking page.', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input sw-input--color" type="color" value={ s.accent } onChange={ ( e ) => set( { accent: e.target.value } ) } /> }</Field>
 				</div>
 			</section>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Booking', 'slotwise' ) }</h3>
+				<h3 className="sw-card__title">{ __( 'Booking', 'slotdesk' ) }</h3>
 				<div className="sw-form-grid">
-					<Field label={ __( 'New bookings', 'slotwise' ) }>
+					<Field label={ __( 'New bookings', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ s.approval } onChange={ ( e ) => set( { approval: e.target.value } ) }>
-								<option value="auto">{ __( 'Confirm automatically', 'slotwise' ) }</option>
-								<option value="manual">{ __( 'I approve each one', 'slotwise' ) }</option>
+								<option value="auto">{ __( 'Confirm automatically', 'slotdesk' ) }</option>
+								<option value="manual">{ __( 'I approve each one', 'slotdesk' ) }</option>
 							</select>
 						) }
 					</Field>
-					<Field label={ __( 'Start times every', 'slotwise' ) } hint={ __( 'Default for appointments.', 'slotwise' ) }>
+					<Field label={ __( 'Start times every', 'slotdesk' ) } hint={ __( 'Default for appointments.', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ s.step } onChange={ ( e ) => set( { step: Number( e.target.value ) } ) }>
 								{ [ 5, 10, 15, 20, 30, 45, 60, 90, 120 ].map( ( m ) => (
 									<option key={ m } value={ m }>
-										{ sprintf( __( '%d min', 'slotwise' ), m ) }
+										{ sprintf( __( '%d min', 'slotdesk' ), m ) }
 									</option>
 								) ) }
 							</select>
 						) }
 					</Field>
 				</div>
-				<Toggle checked={ s.chooseStaff } onChange={ ( v ) => set( { chooseStaff: v } ) } label={ __( 'Customers choose a staff member', 'slotwise' ) } hint={ __( 'Off: they only pick a time and the least busy person gets it.', 'slotwise' ) } />
-				<Toggle checked={ s.phoneRequired } onChange={ ( v ) => set( { phoneRequired: v } ) } label={ __( 'Phone number is required', 'slotwise' ) } />
+				<Toggle checked={ s.chooseStaff } onChange={ ( v ) => set( { chooseStaff: v } ) } label={ __( 'Customers choose a staff member', 'slotdesk' ) } hint={ __( 'Off: they only pick a time and the least busy person gets it.', 'slotdesk' ) } />
+				<Toggle checked={ s.phoneRequired } onChange={ ( v ) => set( { phoneRequired: v } ) } label={ __( 'Phone number is required', 'slotdesk' ) } />
 			</section>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Payments', 'slotwise' ) }</h3>
+				<h3 className="sw-card__title">{ __( 'Payments', 'slotdesk' ) }</h3>
 				<fieldset className="sw-choices">
-					<legend className="sw-sr">{ __( 'How customers pay', 'slotwise' ) }</legend>
+					<legend className="sw-sr">{ __( 'How customers pay', 'slotdesk' ) }</legend>
 					<label className="sw-choice">
 						<input type="radio" name="sw-payment" checked={ s.payment === 'none' } onChange={ () => set( { payment: 'none' } ) } />
 						<span>
-							<strong>{ __( 'On the spot', 'slotwise' ) }</strong>
-							<span className="sw-muted">{ __( 'Customers book without paying. You record payments in the booking.', 'slotwise' ) }</span>
+							<strong>{ __( 'On the spot', 'slotdesk' ) }</strong>
+							<span className="sw-muted">{ __( 'Customers book without paying. You record payments in the booking.', 'slotdesk' ) }</span>
 						</span>
 					</label>
 					<label className="sw-choice">
 						<input type="radio" name="sw-payment" checked={ s.payment === 'woocommerce' } disabled={ ! ( data && data.hasWooCommerce ) } onChange={ () => set( { payment: 'woocommerce' } ) } />
 						<span>
-							<strong>{ __( 'Online when booking (WooCommerce)', 'slotwise' ) }</strong>
+							<strong>{ __( 'Online when booking (WooCommerce)', 'slotdesk' ) }</strong>
 							<span className="sw-muted">
 								{ data && data.hasWooCommerce
-									? __( 'Any payment method your shop offers. The place is held while the customer pays and the booking is confirmed when the payment arrives.', 'slotwise' )
-									: __( 'Install and activate WooCommerce, with at least one payment method, to take payments online.', 'slotwise' ) }
+									? __( 'Any payment method your shop offers. The place is held while the customer pays and the booking is confirmed when the payment arrives.', 'slotdesk' )
+									: __( 'Install and activate WooCommerce, with at least one payment method, to take payments online.', 'slotdesk' ) }
 							</span>
 						</span>
 					</label>
 				</fieldset>
 				<div className="sw-form-grid">
-					<Field label={ __( 'Hold unpaid places for', 'slotwise' ) }>{ ( id ) => <span className="sw-number"><input id={ id } className="sw-input" type="number" min="5" max="1440" value={ s.holdMinutes } onChange={ ( e ) => set( { holdMinutes: Number( e.target.value ) } ) } /><span className="sw-number__suffix">{ __( 'minutes', 'slotwise' ) }</span></span> }</Field>
-					<Field label={ __( 'Deposit', 'slotwise' ) } hint={ __( 'Services can set their own.', 'slotwise' ) }>
+					<Field label={ __( 'Hold unpaid places for', 'slotdesk' ) }>{ ( id ) => <span className="sw-number"><input id={ id } className="sw-input" type="number" min="5" max="1440" value={ s.holdMinutes } onChange={ ( e ) => set( { holdMinutes: Number( e.target.value ) } ) } /><span className="sw-number__suffix">{ __( 'minutes', 'slotdesk' ) }</span></span> }</Field>
+					<Field label={ __( 'Deposit', 'slotdesk' ) } hint={ __( 'Services can set their own.', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ s.deposit.type } onChange={ ( e ) => set( { deposit: { ...s.deposit, type: e.target.value } } ) }>
-								<option value="none">{ __( 'No deposit: pay in full', 'slotwise' ) }</option>
-								<option value="percent">{ __( 'Percentage', 'slotwise' ) }</option>
-								<option value="fixed">{ __( 'Fixed amount', 'slotwise' ) }</option>
+								<option value="none">{ __( 'No deposit: pay in full', 'slotdesk' ) }</option>
+								<option value="percent">{ __( 'Percentage', 'slotdesk' ) }</option>
+								<option value="fixed">{ __( 'Fixed amount', 'slotdesk' ) }</option>
 							</select>
 						) }
 					</Field>
 					{ s.deposit.type !== 'none' && (
-						<Field label={ s.deposit.type === 'percent' ? __( 'Deposit %', 'slotwise' ) : __( 'Deposit amount', 'slotwise' ) }>
+						<Field label={ s.deposit.type === 'percent' ? __( 'Deposit %', 'slotdesk' ) : __( 'Deposit amount', 'slotdesk' ) }>
 							{ ( id ) => <input id={ id } className="sw-input" type="number" min="0" step={ s.deposit.type === 'percent' ? 1 : 0.01 } value={ s.deposit.value } onChange={ ( e ) => set( { deposit: { ...s.deposit, value: Number( e.target.value ) } } ) } /> }
 						</Field>
 					) }
 				</div>
 			</section>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Emails', 'slotwise' ) }</h3>
-				<Toggle checked={ s.emailsEnabled } onChange={ ( v ) => set( { emailsEnabled: v } ) } label={ __( 'Send booking emails', 'slotwise' ) } hint={ __( 'Confirmations, changes and cancellations to customers; new bookings to you and the staff member.', 'slotwise' ) } />
-				<Field label={ __( 'Send new bookings to', 'slotwise' ) } hint={ __( 'Empty uses the site admin email.', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="email" value={ s.notifyEmail } onChange={ ( e ) => set( { notifyEmail: e.target.value } ) } /> }</Field>
+				<h3 className="sw-card__title">{ __( 'Emails', 'slotdesk' ) }</h3>
+				<Toggle checked={ s.emailsEnabled } onChange={ ( v ) => set( { emailsEnabled: v } ) } label={ __( 'Send booking emails', 'slotdesk' ) } hint={ __( 'Confirmations, changes and cancellations to customers; new bookings to you and the staff member.', 'slotdesk' ) } />
+				<Field label={ __( 'Send new bookings to', 'slotdesk' ) } hint={ __( 'Empty uses the site admin email.', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="email" value={ s.notifyEmail } onChange={ ( e ) => set( { notifyEmail: e.target.value } ) } /> }</Field>
 			</section>
 			<div>
 				<Button type="submit" busy={ busy }>
-					{ __( 'Save settings', 'slotwise' ) }
+					{ __( 'Save settings', 'slotdesk' ) }
 				</Button>
 			</div>
 		</form>
@@ -200,7 +200,7 @@ function HoursField( { label, hint, value, onChange, max = 720 } ) {
 			{ ( id ) => (
 				<span className="sw-number">
 					<input id={ id } className="sw-input" type="number" min="0" max={ max } value={ value } onChange={ ( e ) => onChange( Number( e.target.value ) ) } />
-					<span className="sw-number__suffix">{ __( 'hours', 'slotwise' ) }</span>
+					<span className="sw-number__suffix">{ __( 'hours', 'slotdesk' ) }</span>
 				</span>
 			) }
 		</Field>
@@ -225,32 +225,32 @@ function SelfService( { ctx } ) {
 			} }
 		>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Customers change their own bookings', 'slotwise' ) }</h3>
+				<h3 className="sw-card__title">{ __( 'Customers change their own bookings', 'slotdesk' ) }</h3>
 				<p className="sw-muted">
-					{ __( 'From the link in their emails or the My bookings page. You get an email for every change.', 'slotwise' ) }{ ' ' }
+					{ __( 'From the link in their emails or the My bookings page. You get an email for every change.', 'slotdesk' ) }{ ' ' }
 					{ data && data.accountPage && (
 						<a href={ data.accountPage } target="_blank" rel="noreferrer">
-							{ __( 'Open My bookings', 'slotwise' ) } ↗
+							{ __( 'Open My bookings', 'slotdesk' ) } ↗
 						</a>
 					) }
 				</p>
-				<Toggle checked={ s.customerCancel } onChange={ ( v ) => set( { customerCancel: v } ) } label={ __( 'Customers can cancel online', 'slotwise' ) } />
+				<Toggle checked={ s.customerCancel } onChange={ ( v ) => set( { customerCancel: v } ) } label={ __( 'Customers can cancel online', 'slotdesk' ) } />
 				{ s.customerCancel && (
 					<div className="sw-form-grid">
-						<HoursField label={ __( 'Until', 'slotwise' ) } hint={ __( 'Hours before the start. 0 = until it starts.', 'slotwise' ) } max={ 2160 } value={ s.cancelHours } onChange={ ( v ) => set( { cancelHours: v } ) } />
+						<HoursField label={ __( 'Until', 'slotdesk' ) } hint={ __( 'Hours before the start. 0 = until it starts.', 'slotdesk' ) } max={ 2160 } value={ s.cancelHours } onChange={ ( v ) => set( { cancelHours: v } ) } />
 					</div>
 				) }
-				<Toggle checked={ s.customerReschedule } onChange={ ( v ) => set( { customerReschedule: v } ) } label={ __( 'Customers can move a booking to another time', 'slotwise' ) } hint={ __( 'Same service, guests and extras. The new time follows your normal booking rules and the price is worked out again.', 'slotwise' ) } />
+				<Toggle checked={ s.customerReschedule } onChange={ ( v ) => set( { customerReschedule: v } ) } label={ __( 'Customers can move a booking to another time', 'slotdesk' ) } hint={ __( 'Same service, guests and extras. The new time follows your normal booking rules and the price is worked out again.', 'slotdesk' ) } />
 				{ s.customerReschedule && (
 					<div className="sw-form-grid">
-						<HoursField label={ __( 'Until', 'slotwise' ) } hint={ __( 'Hours before the start.', 'slotwise' ) } max={ 2160 } value={ s.rescheduleHours } onChange={ ( v ) => set( { rescheduleHours: v } ) } />
-						<Field label={ __( 'How many times', 'slotwise' ) }>
+						<HoursField label={ __( 'Until', 'slotdesk' ) } hint={ __( 'Hours before the start.', 'slotdesk' ) } max={ 2160 } value={ s.rescheduleHours } onChange={ ( v ) => set( { rescheduleHours: v } ) } />
+						<Field label={ __( 'How many times', 'slotdesk' ) }>
 							{ ( id ) => (
 								<select id={ id } className="sw-input" value={ s.rescheduleLimit } onChange={ ( e ) => set( { rescheduleLimit: Number( e.target.value ) } ) }>
-									<option value={ 0 }>{ __( 'No limit', 'slotwise' ) }</option>
+									<option value={ 0 }>{ __( 'No limit', 'slotdesk' ) }</option>
 									{ [ 1, 2, 3, 5 ].map( ( n ) => (
 										<option key={ n } value={ n }>
-											{ sprintf( __( 'Up to %d', 'slotwise' ), n ) }
+											{ sprintf( __( 'Up to %d', 'slotdesk' ), n ) }
 										</option>
 									) ) }
 								</select>
@@ -260,29 +260,29 @@ function SelfService( { ctx } ) {
 				) }
 			</section>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Reminders', 'slotwise' ) }</h3>
-				<p className="sw-muted">{ __( 'Emails to customers with a confirmed booking. Set 0 to switch one off. You can change the wording under Emails.', 'slotwise' ) }</p>
+				<h3 className="sw-card__title">{ __( 'Reminders', 'slotdesk' ) }</h3>
+				<p className="sw-muted">{ __( 'Emails to customers with a confirmed booking. Set 0 to switch one off. You can change the wording under Emails.', 'slotdesk' ) }</p>
 				<div className="sw-form-grid">
-					<HoursField label={ __( 'Reminder', 'slotwise' ) } hint={ __( 'Hours before the start.', 'slotwise' ) } value={ s.reminderHours } onChange={ ( v ) => set( { reminderHours: v } ) } />
-					<HoursField label={ __( 'Second reminder', 'slotwise' ) } hint={ __( 'For example 2 hours before.', 'slotwise' ) } value={ s.reminder2Hours } onChange={ ( v ) => set( { reminder2Hours: v } ) } />
-					<HoursField label={ __( 'Thank-you email', 'slotwise' ) } hint={ __( 'Hours after the end.', 'slotwise' ) } value={ s.followUpHours } onChange={ ( v ) => set( { followUpHours: v } ) } />
-					<Field label={ __( 'Review link', 'slotwise' ) } hint={ __( 'Optional, added to the thank-you email: Google, Facebook, TripAdvisor…', 'slotwise' ) }>
+					<HoursField label={ __( 'Reminder', 'slotdesk' ) } hint={ __( 'Hours before the start.', 'slotdesk' ) } value={ s.reminderHours } onChange={ ( v ) => set( { reminderHours: v } ) } />
+					<HoursField label={ __( 'Second reminder', 'slotdesk' ) } hint={ __( 'For example 2 hours before.', 'slotdesk' ) } value={ s.reminder2Hours } onChange={ ( v ) => set( { reminder2Hours: v } ) } />
+					<HoursField label={ __( 'Thank-you email', 'slotdesk' ) } hint={ __( 'Hours after the end.', 'slotdesk' ) } value={ s.followUpHours } onChange={ ( v ) => set( { followUpHours: v } ) } />
+					<Field label={ __( 'Review link', 'slotdesk' ) } hint={ __( 'Optional, added to the thank-you email: Google, Facebook, TripAdvisor…', 'slotdesk' ) }>
 						{ ( id ) => <input id={ id } className="sw-input" type="url" placeholder="https://" value={ s.reviewUrl } onChange={ ( e ) => set( { reviewUrl: e.target.value } ) } /> }
 					</Field>
 				</div>
 			</section>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Waiting list', 'slotwise' ) }</h3>
+				<h3 className="sw-card__title">{ __( 'Waiting list', 'slotdesk' ) }</h3>
 				<Toggle
 					checked={ s.waitlist }
 					onChange={ ( v ) => set( { waitlist: v } ) }
-					label={ __( 'Customers can join a waiting list for full dates', 'slotwise' ) }
-					hint={ __( 'When a place frees up, everyone waiting gets an email and the first to book gets it.', 'slotwise' ) }
+					label={ __( 'Customers can join a waiting list for full dates', 'slotdesk' ) }
+					hint={ __( 'When a place frees up, everyone waiting gets an email and the first to book gets it.', 'slotdesk' ) }
 				/>
 			</section>
 			<div>
 				<Button type="submit" busy={ busy }>
-					{ __( 'Save settings', 'slotwise' ) }
+					{ __( 'Save settings', 'slotdesk' ) }
 				</Button>
 			</div>
 		</form>
@@ -307,8 +307,8 @@ function Hours( { ctx } ) {
 	return (
 		<div className="sw-two-col">
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Business hours', 'slotwise' ) }</h3>
-				<p className="sw-muted">{ __( 'Used by staff without their own hours and by services without staff. Add a second period for a lunch break.', 'slotwise' ) }</p>
+				<h3 className="sw-card__title">{ __( 'Business hours', 'slotdesk' ) }</h3>
+				<p className="sw-muted">{ __( 'Used by staff without their own hours and by services without staff. Add a second period for a lunch break.', 'slotdesk' ) }</p>
 				<WeekEditor week={ week } onChange={ setWeek } />
 				<div>
 					<Button
@@ -318,32 +318,32 @@ function Hours( { ctx } ) {
 							put( '/admin/business-hours', { week } )
 								.then( ( r ) => {
 									setWeek( r.week );
-									ctx.toast( __( 'Hours saved.', 'slotwise' ) );
+									ctx.toast( __( 'Hours saved.', 'slotdesk' ) );
 								} )
 								.catch( ( e ) => ctx.toast( errorMessage( e ), true ) )
 								.finally( () => setBusy( false ) );
 						} }
 					>
-						{ __( 'Save hours', 'slotwise' ) }
+						{ __( 'Save hours', 'slotdesk' ) }
 					</Button>
 				</div>
 			</section>
 			<section className="sw-card sw-form-card">
-				<h3 className="sw-card__title">{ __( 'Holidays and closures', 'slotwise' ) }</h3>
-				<p className="sw-muted">{ __( 'Nothing can be booked on these days, for any service.', 'slotwise' ) }</p>
-				<TimeOff list={ data.closures } owner={ {} } onChange={ () => reload( true ) } toast={ ctx.toast } today={ ctx.today } labels={ { empty: __( 'No closures planned.', 'slotwise' ), add: __( 'Add closure', 'slotwise' ), placeholder: __( 'Public holiday…', 'slotwise' ) } } />
+				<h3 className="sw-card__title">{ __( 'Holidays and closures', 'slotdesk' ) }</h3>
+				<p className="sw-muted">{ __( 'Nothing can be booked on these days, for any service.', 'slotdesk' ) }</p>
+				<TimeOff list={ data.closures } owner={ {} } onChange={ () => reload( true ) } toast={ ctx.toast } today={ ctx.today } labels={ { empty: __( 'No closures planned.', 'slotdesk' ), add: __( 'Add closure', 'slotdesk' ), placeholder: __( 'Public holiday…', 'slotdesk' ) } } />
 			</section>
 		</div>
 	);
 }
 
 const FIELD_TYPES = () => [
-	[ 'text', __( 'Short text', 'slotwise' ) ],
-	[ 'textarea', __( 'Long text', 'slotwise' ) ],
-	[ 'select', __( 'Choice list', 'slotwise' ) ],
-	[ 'checkbox', __( 'Checkbox', 'slotwise' ) ],
-	[ 'number', __( 'Number', 'slotwise' ) ],
-	[ 'date', __( 'Date', 'slotwise' ) ],
+	[ 'text', __( 'Short text', 'slotdesk' ) ],
+	[ 'textarea', __( 'Long text', 'slotdesk' ) ],
+	[ 'select', __( 'Choice list', 'slotdesk' ) ],
+	[ 'checkbox', __( 'Checkbox', 'slotdesk' ) ],
+	[ 'number', __( 'Number', 'slotdesk' ) ],
+	[ 'date', __( 'Date', 'slotdesk' ) ],
 ];
 
 function FormFields( { ctx } ) {
@@ -366,14 +366,14 @@ function FormFields( { ctx } ) {
 	return (
 		<div className="sw-stack">
 			<section className="sw-card sw-form-card">
-				<p className="sw-muted">{ __( 'Name, email and phone are always asked. Add your own questions below; answers appear on the booking and in your email.', 'slotwise' ) }</p>
-				{ ! fields.length && <p className="sw-empty">{ __( 'No extra questions.', 'slotwise' ) }</p> }
+				<p className="sw-muted">{ __( 'Name, email and phone are always asked. Add your own questions below; answers appear on the booking and in your email.', 'slotdesk' ) }</p>
+				{ ! fields.length && <p className="sw-empty">{ __( 'No extra questions.', 'slotdesk' ) }</p> }
 				<ol className="sw-field-list">
 					{ fields.map( ( f, i ) => (
 						<li key={ f.id || i } className="sw-field-row">
 							<div className="sw-form-grid">
-								<Field label={ __( 'Question', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" required value={ f.label } onChange={ ( e ) => update( i, { label: e.target.value } ) } /> }</Field>
-								<Field label={ __( 'Answer type', 'slotwise' ) }>
+								<Field label={ __( 'Question', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" required value={ f.label } onChange={ ( e ) => update( i, { label: e.target.value } ) } /> }</Field>
+								<Field label={ __( 'Answer type', 'slotdesk' ) }>
 									{ ( id ) => (
 										<select id={ id } className="sw-input" value={ f.type } onChange={ ( e ) => update( i, { type: e.target.value } ) }>
 											{ FIELD_TYPES().map( ( [ k, l ] ) => (
@@ -384,7 +384,7 @@ function FormFields( { ctx } ) {
 										</select>
 									) }
 								</Field>
-								<Field label={ __( 'Ask for', 'slotwise' ) }>
+								<Field label={ __( 'Ask for', 'slotdesk' ) }>
 									{ ( id ) => (
 										<select
 											id={ id }
@@ -392,7 +392,7 @@ function FormFields( { ctx } ) {
 											value={ f.services.length ? String( f.services[ 0 ] ) : '' }
 											onChange={ ( e ) => update( i, { services: e.target.value ? [ Number( e.target.value ) ] : [] } ) }
 										>
-											<option value="">{ __( 'All services', 'slotwise' ) }</option>
+											<option value="">{ __( 'All services', 'slotdesk' ) }</option>
 											{ ctx.services.map( ( x ) => (
 												<option key={ x.id } value={ x.id }>
 													{ x.name }
@@ -403,23 +403,23 @@ function FormFields( { ctx } ) {
 								</Field>
 							</div>
 							{ f.type === 'select' && (
-								<Field label={ __( 'Choices (one per line)', 'slotwise' ) }>
+								<Field label={ __( 'Choices (one per line)', 'slotdesk' ) }>
 									{ ( id ) => <textarea id={ id } className="sw-input" rows="3" value={ Array.isArray( f.options ) ? f.options.join( '\n' ) : f.options } onChange={ ( e ) => update( i, { options: e.target.value.split( '\n' ) } ) } /> }
 								</Field>
 							) }
 							<div className="sw-field-row__foot">
 								<label className="sw-check">
-									<input type="checkbox" checked={ f.required } onChange={ ( e ) => update( i, { required: e.target.checked } ) } /> { __( 'Required', 'slotwise' ) }
+									<input type="checkbox" checked={ f.required } onChange={ ( e ) => update( i, { required: e.target.checked } ) } /> { __( 'Required', 'slotdesk' ) }
 								</label>
 								<span className="sw-row-actions">
 									<button type="button" className="sw-link" disabled={ i === 0 } onClick={ () => move( i, -1 ) }>
-										↑ { __( 'Up', 'slotwise' ) }
+										↑ { __( 'Up', 'slotdesk' ) }
 									</button>
 									<button type="button" className="sw-link" disabled={ i === fields.length - 1 } onClick={ () => move( i, 1 ) }>
-										↓ { __( 'Down', 'slotwise' ) }
+										↓ { __( 'Down', 'slotdesk' ) }
 									</button>
 									<button type="button" className="sw-link sw-link--danger" onClick={ () => setFields( fields.filter( ( x, j ) => j !== i ) ) }>
-										{ __( 'Remove', 'slotwise' ) }
+										{ __( 'Remove', 'slotdesk' ) }
 									</button>
 								</span>
 							</div>
@@ -428,13 +428,13 @@ function FormFields( { ctx } ) {
 				</ol>
 				<div>
 					<Button variant="secondary" onClick={ () => setFields( [ ...fields, { id: '', label: '', type: 'text', required: false, options: [], services: [] } ] ) }>
-						+ { __( 'Add question', 'slotwise' ) }
+						+ { __( 'Add question', 'slotdesk' ) }
 					</Button>
 				</div>
 			</section>
 			<div>
 				<Button busy={ busy } onClick={ () => save( { fields } ) }>
-					{ __( 'Save form', 'slotwise' ) }
+					{ __( 'Save form', 'slotdesk' ) }
 				</Button>
 			</div>
 		</div>
@@ -474,9 +474,9 @@ function Terms( { table, title, hint, withAddress, ctx } ) {
 				<ul className="sw-term-list">
 					{ data.map( ( t ) => (
 						<li key={ t.id }>
-							<input className="sw-input" aria-label={ __( 'Name', 'slotwise' ) } defaultValue={ t.name } onBlur={ ( e ) => e.target.value !== t.name && rename( t, { name: e.target.value } ) } />
-							{ withAddress && <input className="sw-input" aria-label={ __( 'Address', 'slotwise' ) } defaultValue={ t.address } placeholder={ __( 'Address', 'slotwise' ) } onBlur={ ( e ) => e.target.value !== t.address && rename( t, { address: e.target.value } ) } /> }
-							<button type="button" className="sw-icon-button sw-icon-button--quiet" aria-label={ __( 'Delete', 'slotwise' ) } onClick={ () => remove( t ) }>
+							<input className="sw-input" aria-label={ __( 'Name', 'slotdesk' ) } defaultValue={ t.name } onBlur={ ( e ) => e.target.value !== t.name && rename( t, { name: e.target.value } ) } />
+							{ withAddress && <input className="sw-input" aria-label={ __( 'Address', 'slotdesk' ) } defaultValue={ t.address } placeholder={ __( 'Address', 'slotdesk' ) } onBlur={ ( e ) => e.target.value !== t.address && rename( t, { address: e.target.value } ) } /> }
+							<button type="button" className="sw-icon-button sw-icon-button--quiet" aria-label={ __( 'Delete', 'slotdesk' ) } onClick={ () => remove( t ) }>
 								×
 							</button>
 						</li>
@@ -484,10 +484,10 @@ function Terms( { table, title, hint, withAddress, ctx } ) {
 				</ul>
 			) }
 			<form className="sw-inline-form" onSubmit={ add }>
-				<input className="sw-input" required placeholder={ __( 'Name', 'slotwise' ) } aria-label={ __( 'Name', 'slotwise' ) } value={ form.name } onChange={ ( e ) => setForm( { ...form, name: e.target.value } ) } />
-				{ withAddress && <input className="sw-input" placeholder={ __( 'Address', 'slotwise' ) } aria-label={ __( 'Address', 'slotwise' ) } value={ form.address } onChange={ ( e ) => setForm( { ...form, address: e.target.value } ) } /> }
+				<input className="sw-input" required placeholder={ __( 'Name', 'slotdesk' ) } aria-label={ __( 'Name', 'slotdesk' ) } value={ form.name } onChange={ ( e ) => setForm( { ...form, name: e.target.value } ) } />
+				{ withAddress && <input className="sw-input" placeholder={ __( 'Address', 'slotdesk' ) } aria-label={ __( 'Address', 'slotdesk' ) } value={ form.address } onChange={ ( e ) => setForm( { ...form, address: e.target.value } ) } /> }
 				<Button type="submit" variant="secondary">
-					{ __( 'Add', 'slotwise' ) }
+					{ __( 'Add', 'slotdesk' ) }
 				</Button>
 			</form>
 		</section>
@@ -496,21 +496,21 @@ function Terms( { table, title, hint, withAddress, ctx } ) {
 
 function Embed( { ctx } ) {
 	const codes = [
-		[ '[slotwise]', __( 'All services', 'slotwise' ) ],
-		[ '[slotwise category="1"]', __( 'One category', 'slotwise' ) ],
-		[ '[slotwise service="3"]', __( 'One service, starting at the calendar', 'slotwise' ) ],
-		[ '[slotwise staff="2"]', __( 'One staff member', 'slotwise' ) ],
-		[ '[slotwise_account]', __( 'The customer’s own bookings (My bookings page)', 'slotwise' ) ],
+		[ '[slotdesk]', __( 'All services', 'slotdesk' ) ],
+		[ '[slotdesk category="1"]', __( 'One category', 'slotdesk' ) ],
+		[ '[slotdesk service="3"]', __( 'One service, starting at the calendar', 'slotdesk' ) ],
+		[ '[slotdesk staff="2"]', __( 'One staff member', 'slotdesk' ) ],
+		[ '[slotdesk_account]', __( 'The customer’s own bookings (My bookings page)', 'slotdesk' ) ],
 	];
 	return (
 		<section className="sw-card sw-form-card">
-			<h3 className="sw-card__title">{ __( 'Your booking page', 'slotwise' ) }</h3>
+			<h3 className="sw-card__title">{ __( 'Your booking page', 'slotdesk' ) }</h3>
 			<p>
 				<a href={ ctx.config.bookingPage } target="_blank" rel="noreferrer">
 					{ ctx.config.bookingPage }
 				</a>
 			</p>
-			<p className="sw-muted">{ __( 'Put the booking form on any page with the Slotwise block or a shortcode. IDs are shown in the address bar when you edit a service, category or staff member.', 'slotwise' ) }</p>
+			<p className="sw-muted">{ __( 'Put the booking form on any page with the Slotdesk block or a shortcode. IDs are shown in the address bar when you edit a service, category or staff member.', 'slotdesk' ) }</p>
 			<table className="sw-table sw-table--plain">
 				<tbody>
 					{ codes.map( ( [ c, l ] ) => (

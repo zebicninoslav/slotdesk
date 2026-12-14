@@ -1,8 +1,8 @@
 <?php
 /**
- * Public REST API (slotwise/v1): what guests need to book.
+ * Public REST API (slotdesk/v1): what guests need to book.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,9 +10,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Public REST.
  */
-class SW_Rest {
+class Slotdesk_Rest {
 
-	const NS = 'slotwise/v1';
+	const NS = 'slotdesk/v1';
 
 	/**
 	 * Routes.
@@ -58,26 +58,26 @@ class SW_Rest {
 	public static function catalog() {
 		$services = array_map(
 			function ( $s ) {
-				$s['online'] = SW_Payments::online_for( $s );
+				$s['online'] = Slotdesk_Payments::online_for( $s );
 				unset( $s['approval'], $s['status'], $s['position'], $s['imageId'], $s['payment'] );
 				$s['staff'] = 'appointment' === $s['type'] ? $s['staff'] : array();
 				return $s;
 			},
-			SW_Catalog::services( true )
+			Slotdesk_Catalog::services( true )
 		);
 		$used_staff = array_unique( array_merge( array(), ...array_map( fn( $s ) => $s['staff'], $services ) ) );
 		$staff      = array_values(
 			array_map(
 				fn( $s ) => array_intersect_key( $s, array_flip( array( 'id', 'name', 'color', 'image', 'bio' ) ) ),
-				array_filter( SW_Catalog::staff( true ), fn( $s ) => in_array( $s['id'], $used_staff, true ) )
+				array_filter( Slotdesk_Catalog::staff( true ), fn( $s ) => in_array( $s['id'], $used_staff, true ) )
 			)
 		);
-		$settings = SW_Settings::all();
+		$settings = Slotdesk_Settings::all();
 		return rest_ensure_response(
 			array(
 				'services'   => $services,
-				'categories' => SW_Catalog::terms( 'categories' ),
-				'locations'  => SW_Catalog::terms( 'locations' ),
+				'categories' => Slotdesk_Catalog::terms( 'categories' ),
+				'locations'  => Slotdesk_Catalog::terms( 'locations' ),
 				'staff'      => $staff,
 				'fields'     => array_map( fn( $f ) => $f, $settings['fields'] ),
 				'settings'   => array(
@@ -88,8 +88,8 @@ class SW_Rest {
 					'weekStart'     => $settings['weekStart'],
 					'waitlist'      => $settings['waitlist'],
 				),
-				'accountUrl' => SW_Frontend::account_page_url(),
-				'today'      => SW_DB::today(),
+				'accountUrl' => Slotdesk_Frontend::account_page_url(),
+				'today'      => Slotdesk_DB::today(),
 			)
 		);
 	}
@@ -101,7 +101,7 @@ class SW_Rest {
 	 * @return string
 	 */
 	public static function month( $v ) {
-		return is_string( $v ) && preg_match( '/^20\d\d-(0[1-9]|1[0-2])$/', $v ) ? $v : substr( SW_DB::today(), 0, 7 );
+		return is_string( $v ) && preg_match( '/^20\d\d-(0[1-9]|1[0-2])$/', $v ) ? $v : substr( Slotdesk_DB::today(), 0, 7 );
 	}
 
 	/**
@@ -111,8 +111,8 @@ class SW_Rest {
 	 * @return array|WP_Error
 	 */
 	private static function service( $id ) {
-		$svc = SW_Catalog::service( (int) $id, true );
-		return $svc ? $svc : new WP_Error( 'sw_service', __( 'This service is not available.', 'slotwise' ), array( 'status' => 404 ) );
+		$svc = Slotdesk_Catalog::service( (int) $id, true );
+		return $svc ? $svc : new WP_Error( 'sw_service', __( 'This service is not available.', 'slotdesk' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -127,7 +127,7 @@ class SW_Rest {
 		if ( empty( $r['ref'] ) || empty( $r['key'] ) ) {
 			return 0;
 		}
-		$row = SW_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
+		$row = Slotdesk_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
 		return $row && (int) $row['service_id'] === $svc['id'] ? (int) $row['id'] : 0;
 	}
 
@@ -142,8 +142,8 @@ class SW_Rest {
 		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$key = 'sw_rl_' . $bucket . '_' . md5( $ip );
 		$n   = (int) get_transient( $key );
-		if ( $n >= (int) apply_filters( 'slotwise_rate_limit', $max, $bucket ) ) {
-			return new WP_Error( 'sw_slow', __( 'Too many attempts. Please wait a few minutes and try again.', 'slotwise' ), array( 'status' => 429 ) );
+		if ( $n >= (int) apply_filters( 'slotdesk_rate_limit', $max, $bucket ) ) {
+			return new WP_Error( 'sw_slow', __( 'Too many attempts. Please wait a few minutes and try again.', 'slotdesk' ), array( 'status' => 429 ) );
 		}
 		set_transient( $key, $n + 1, 10 * MINUTE_IN_SECONDS );
 		return true;
@@ -164,7 +164,7 @@ class SW_Rest {
 		$res   = rest_ensure_response(
 			array(
 				'month' => $month,
-				'days'  => SW_Availability::month( $svc, $month, (int) $r['staff'], max( 1, (int) $r['quantity'] ), self::own( $r, $svc ) ),
+				'days'  => Slotdesk_Availability::month( $svc, $month, (int) $r['staff'], max( 1, (int) $r['quantity'] ), self::own( $r, $svc ) ),
 			)
 		);
 		$res->header( 'Cache-Control', 'no-store' );
@@ -182,11 +182,11 @@ class SW_Rest {
 		if ( is_wp_error( $svc ) ) {
 			return $svc;
 		}
-		$date = SW_DB::date( (string) $r['date'] );
+		$date = Slotdesk_DB::date( (string) $r['date'] );
 		if ( ! $date || 'appointment' !== $svc['type'] ) {
-			return new WP_Error( 'sw_date', __( 'Please choose a date.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_date', __( 'Please choose a date.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		$slots = SW_Availability::slots( $svc, $date, (int) $r['staff'], max( 1, (int) $r['quantity'] ), array( 'ignore' => self::own( $r, $svc ) ) );
+		$slots = Slotdesk_Availability::slots( $svc, $date, (int) $r['staff'], max( 1, (int) $r['quantity'] ), array( 'ignore' => self::own( $r, $svc ) ) );
 		$res   = rest_ensure_response(
 			array(
 				'date'  => $date,
@@ -212,7 +212,7 @@ class SW_Rest {
 	 */
 	public static function book( $r ) {
 		if ( '' !== (string) $r['website'] ) {
-			return new WP_Error( 'sw_spam', __( 'Your booking could not be sent.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_spam', __( 'Your booking could not be sent.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$slow = self::throttle( 'book' );
 		if ( is_wp_error( $slow ) ) {
@@ -221,24 +221,24 @@ class SW_Rest {
 
 		$params = $r->get_params();
 		unset( $params['status'], $params['internalNote'], $params['customerId'] );
-		$row = SW_Bookings::create( $params );
+		$row = Slotdesk_Bookings::create( $params );
 		if ( is_wp_error( $row ) ) {
 			return $row;
 		}
 		$pay_url = null;
 		if ( 'woocommerce' === $row['payment_method'] && 'unpaid' === $row['payment_status'] ) {
-			$pay_url = SW_Payments::start( $row );
+			$pay_url = Slotdesk_Payments::start( $row );
 			if ( is_wp_error( $pay_url ) ) {
-				SW_Bookings::set_status( (int) $row['id'], 'cancelled', 'payment_failed' );
+				Slotdesk_Bookings::set_status( (int) $row['id'], 'cancelled', 'payment_failed' );
 				return $pay_url;
 			}
 		}
 		$out = apply_filters(
-			'slotwise_booking_response',
+			'slotdesk_booking_response',
 			array(
-				'booking' => SW_Bookings::format( $row, false ),
+				'booking' => Slotdesk_Bookings::format( $row, false ),
 				'token'   => $row['token'],
-				'url'     => SW_Frontend::booking_url( $row ),
+				'url'     => Slotdesk_Frontend::booking_url( $row ),
 				'payUrl'  => $pay_url,
 			),
 			$row
@@ -253,14 +253,14 @@ class SW_Rest {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function view( $r ) {
-		$row = SW_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
+		$row = Slotdesk_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
 		if ( ! $row ) {
-			return new WP_Error( 'sw_not_found', __( 'We could not find this booking. Please use the link from your email.', 'slotwise' ), array( 'status' => 404 ) );
+			return new WP_Error( 'sw_not_found', __( 'We could not find this booking. Please use the link from your email.', 'slotdesk' ), array( 'status' => 404 ) );
 		}
-		$out               = SW_Bookings::format( $row, false ) + SW_Account::rules( $row );
-		$out['canPay']     = ! is_wp_error( SW_Payments::pay_url( $row ) );
-		$out['accountUrl'] = SW_Frontend::account_page_url();
-		return rest_ensure_response( apply_filters( 'slotwise_booking_view', $out, $row ) );
+		$out               = Slotdesk_Bookings::format( $row, false ) + Slotdesk_Account::rules( $row );
+		$out['canPay']     = ! is_wp_error( Slotdesk_Payments::pay_url( $row ) );
+		$out['accountUrl'] = Slotdesk_Frontend::account_page_url();
+		return rest_ensure_response( apply_filters( 'slotdesk_booking_view', $out, $row ) );
 	}
 
 	/**
@@ -270,11 +270,11 @@ class SW_Rest {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function pay( $r ) {
-		$row = SW_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
+		$row = Slotdesk_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
 		if ( ! $row ) {
-			return new WP_Error( 'sw_not_found', __( 'We could not find this booking.', 'slotwise' ), array( 'status' => 404 ) );
+			return new WP_Error( 'sw_not_found', __( 'We could not find this booking.', 'slotdesk' ), array( 'status' => 404 ) );
 		}
-		$url = SW_Payments::pay_url( $row );
+		$url = Slotdesk_Payments::pay_url( $row );
 		return is_wp_error( $url ) ? $url : rest_ensure_response( array( 'payUrl' => $url ) );
 	}
 
@@ -290,11 +290,11 @@ class SW_Rest {
 		if ( is_wp_error( $svc ) ) {
 			return $svc;
 		}
-		$plan = SW_Bookings::resolve( $svc, $r->get_params() );
+		$plan = Slotdesk_Bookings::resolve( $svc, $r->get_params() );
 		if ( is_wp_error( $plan ) ) {
 			return $plan;
 		}
-		return rest_ensure_response( SW_Pricing::quote( $svc, $plan, SW_Bookings::extras_input( $r['extras'] ?? array() ), (string) $r['coupon'] ) );
+		return rest_ensure_response( Slotdesk_Pricing::quote( $svc, $plan, Slotdesk_Bookings::extras_input( $r['extras'] ?? array() ), (string) $r['coupon'] ) );
 	}
 
 	/**
@@ -304,8 +304,8 @@ class SW_Rest {
 	 * @return array|WP_Error
 	 */
 	private static function own_booking( $r ) {
-		$row = SW_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
-		return $row ? $row : new WP_Error( 'sw_not_found', __( 'We could not find this booking. Please use the link from your email.', 'slotwise' ), array( 'status' => 404 ) );
+		$row = Slotdesk_Bookings::by_token( (string) $r['ref'], (string) $r['key'] );
+		return $row ? $row : new WP_Error( 'sw_not_found', __( 'We could not find this booking. Please use the link from your email.', 'slotdesk' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -315,9 +315,9 @@ class SW_Rest {
 	 * @return WP_REST_Response
 	 */
 	private static function customer_view( array $row ) {
-		$out               = SW_Bookings::format( $row, false ) + SW_Account::rules( $row );
-		$out['canPay']     = ! is_wp_error( SW_Payments::pay_url( $row ) );
-		$out['accountUrl'] = SW_Frontend::account_page_url();
+		$out               = Slotdesk_Bookings::format( $row, false ) + Slotdesk_Account::rules( $row );
+		$out['canPay']     = ! is_wp_error( Slotdesk_Payments::pay_url( $row ) );
+		$out['accountUrl'] = Slotdesk_Frontend::account_page_url();
 		return rest_ensure_response( $out );
 	}
 
@@ -332,7 +332,7 @@ class SW_Rest {
 		if ( is_wp_error( $row ) ) {
 			return $row;
 		}
-		$new = SW_Account::cancel( $row, (string) $r['reason'] );
+		$new = Slotdesk_Account::cancel( $row, (string) $r['reason'] );
 		return is_wp_error( $new ) ? $new : self::customer_view( $new );
 	}
 
@@ -347,7 +347,7 @@ class SW_Rest {
 		if ( is_wp_error( $row ) ) {
 			return $row;
 		}
-		$new = SW_Account::reschedule( $row, $r->get_params() );
+		$new = Slotdesk_Account::reschedule( $row, $r->get_params() );
 		return is_wp_error( $new ) ? $new : self::customer_view( $new );
 	}
 
@@ -359,11 +359,11 @@ class SW_Rest {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function account( $r ) {
-		$ids = SW_Account::authorise( (int) $r['customer'], (string) $r['key'] );
+		$ids = Slotdesk_Account::authorise( (int) $r['customer'], (string) $r['key'] );
 		if ( ! $ids ) {
-			return new WP_Error( 'sw_signin', __( 'This link has expired. Enter your email and we will send you a new one.', 'slotwise' ), array( 'status' => 401 ) );
+			return new WP_Error( 'sw_signin', __( 'This link has expired. Enter your email and we will send you a new one.', 'slotdesk' ), array( 'status' => 401 ) );
 		}
-		$res = rest_ensure_response( SW_Account::overview( $ids ) );
+		$res = rest_ensure_response( Slotdesk_Account::overview( $ids ) );
 		$res->header( 'Cache-Control', 'no-store' );
 		return $res;
 	}
@@ -379,7 +379,7 @@ class SW_Rest {
 		if ( is_wp_error( $slow ) ) {
 			return $slow;
 		}
-		$ok = SW_Account::send_link( (string) $r['email'] );
+		$ok = Slotdesk_Account::send_link( (string) $r['email'] );
 		return is_wp_error( $ok ) ? $ok : rest_ensure_response( array( 'sent' => true ) );
 	}
 
@@ -391,13 +391,13 @@ class SW_Rest {
 	 */
 	public static function waitlist_join( $r ) {
 		if ( '' !== (string) $r['website'] ) {
-			return new WP_Error( 'sw_spam', __( 'Your request could not be sent.', 'slotwise' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sw_spam', __( 'Your request could not be sent.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$slow = self::throttle( 'waitlist' );
 		if ( is_wp_error( $slow ) ) {
 			return $slow;
 		}
-		$entry = SW_Waitlist::join( $r->get_params() );
+		$entry = Slotdesk_Waitlist::join( $r->get_params() );
 		return is_wp_error( $entry ) ? $entry : new WP_REST_Response( $entry, 201 );
 	}
 
@@ -408,11 +408,11 @@ class SW_Rest {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function waitlist_leave( $r ) {
-		$row = SW_DB::find( 'waitlist', (int) $r['id'] );
+		$row = Slotdesk_DB::find( 'waitlist', (int) $r['id'] );
 		if ( ! $row || ! is_string( $r['key'] ) || ! hash_equals( $row['token'], (string) $r['key'] ) ) {
-			return new WP_Error( 'sw_not_found', __( 'We could not find this waiting list entry.', 'slotwise' ), array( 'status' => 404 ) );
+			return new WP_Error( 'sw_not_found', __( 'We could not find this waiting list entry.', 'slotdesk' ), array( 'status' => 404 ) );
 		}
-		$out = SW_Waitlist::remove( (int) $row['id'] );
+		$out = Slotdesk_Waitlist::remove( (int) $row['id'] );
 		return is_wp_error( $out ) ? $out : rest_ensure_response( array( 'removed' => true ) );
 	}
 }

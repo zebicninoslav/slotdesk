@@ -8,7 +8,7 @@ import { get, post, errorMessage } from '../shared/api';
 import { money, time, longDate, formatDate, nightsLabel } from '../shared/format';
 import { Button, Field, Spinner, ErrorBox } from '../shared/ui';
 
-const STORE = 'slotwise_account';
+const STORE = 'slotdesk_account';
 
 const readStored = () => {
 	try {
@@ -80,7 +80,7 @@ export default function Account() {
 		<div className="sw-account">
 			<div className="sw-account__head">
 				<div>
-					<h2 className="sw-panel__title">{ __( 'My bookings', 'slotwise' ) }</h2>
+					<h2 className="sw-panel__title">{ __( 'My bookings', 'slotdesk' ) }</h2>
 					<p className="sw-muted">
 						{ data.customer.name }
 						{ data.customer.email && ` · ${ data.customer.email }` }
@@ -88,7 +88,7 @@ export default function Account() {
 				</div>
 				<div className="sw-account__actions">
 					<a className="sw-button sw-button--primary" href={ data.bookUrl }>
-						{ __( 'Book again', 'slotwise' ) }
+						{ __( 'Book again', 'slotdesk' ) }
 					</a>
 					{ creds.customer && (
 						<button
@@ -100,13 +100,13 @@ export default function Account() {
 								setSignedOut( true );
 							} }
 						>
-							{ __( 'Sign out', 'slotwise' ) }
+							{ __( 'Sign out', 'slotdesk' ) }
 						</button>
 					) }
 				</div>
 			</div>
 
-			<h3 className="sw-account__title">{ __( 'Coming up', 'slotwise' ) }</h3>
+			<h3 className="sw-account__title">{ __( 'Coming up', 'slotdesk' ) }</h3>
 			{ data.upcoming.length ? (
 				<div className="sw-account__list">
 					{ data.upcoming.map( ( b ) => (
@@ -114,12 +114,12 @@ export default function Account() {
 					) ) }
 				</div>
 			) : (
-				<p className="sw-account__empty">{ __( 'Nothing booked right now.', 'slotwise' ) }</p>
+				<p className="sw-account__empty">{ __( 'Nothing booked right now.', 'slotdesk' ) }</p>
 			) }
 
 			{ data.waitlist.length > 0 && (
 				<>
-					<h3 className="sw-account__title">{ __( 'Waiting lists', 'slotwise' ) }</h3>
+					<h3 className="sw-account__title">{ __( 'Waiting lists', 'slotdesk' ) }</h3>
 					<div className="sw-account__list">
 						{ data.waitlist.map( ( w ) => (
 							<WaitCard key={ w.id } w={ w } onLeft={ load } />
@@ -130,7 +130,7 @@ export default function Account() {
 
 			{ data.past.length > 0 && (
 				<details className="sw-account__past">
-					<summary>{ sprintf( __( 'Past and cancelled (%d)', 'slotwise' ), data.past.length ) }</summary>
+					<summary>{ sprintf( __( 'Past and cancelled (%d)', 'slotdesk' ), data.past.length ) }</summary>
 					<div className="sw-account__list">
 						{ data.past.map( ( b ) => (
 							<BookingCard key={ b.id } b={ b } past />
@@ -143,11 +143,11 @@ export default function Account() {
 }
 
 const LABEL = {
-	approved: () => __( 'Confirmed', 'slotwise' ),
-	pending: () => __( 'Waiting for confirmation', 'slotwise' ),
-	cancelled: () => __( 'Cancelled', 'slotwise' ),
-	rejected: () => __( 'Not accepted', 'slotwise' ),
-	no_show: () => __( 'Missed', 'slotwise' ),
+	approved: () => __( 'Confirmed', 'slotdesk' ),
+	pending: () => __( 'Waiting for confirmation', 'slotdesk' ),
+	cancelled: () => __( 'Cancelled', 'slotdesk' ),
+	rejected: () => __( 'Not accepted', 'slotdesk' ),
+	no_show: () => __( 'Missed', 'slotdesk' ),
 };
 
 function BookingCard( { b, past } ) {
@@ -169,12 +169,12 @@ function BookingCard( { b, past } ) {
 					{ b.staff && ` · ${ b.staff.name }` }
 				</span>
 				<span className="sw-bcard__meta">
-					<span className={ `sw-state sw-state--${ awaiting ? 'unpaid' : b.status }` }>{ awaiting ? __( 'Waiting for payment', 'slotwise' ) : LABEL[ b.status ] ? LABEL[ b.status ]() : b.status }</span>
+					<span className={ `sw-state sw-state--${ awaiting ? 'unpaid' : b.status }` }>{ awaiting ? __( 'Waiting for payment', 'slotdesk' ) : LABEL[ b.status ] ? LABEL[ b.status ]() : b.status }</span>
 					<code>{ b.ref }</code>
-					{ ! past && b.due > 0 && b.paid > 0 && <span>{ sprintf( __( '%s to pay on the day', 'slotwise' ), money( b.due, b.currency ) ) }</span> }
+					{ ! past && b.due > 0 && b.paid > 0 && <span>{ sprintf( __( '%s to pay on the day', 'slotdesk' ), money( b.due, b.currency ) ) }</span> }
 				</span>
 			</span>
-			<span className="sw-bcard__go">{ ! past && ( b.canCancel || b.canReschedule ) ? __( 'Change', 'slotwise' ) : __( 'View', 'slotwise' ) } →</span>
+			<span className="sw-bcard__go">{ ! past && ( b.canCancel || b.canReschedule ) ? __( 'Change', 'slotdesk' ) : __( 'View', 'slotdesk' ) } →</span>
 		</a>
 	);
 }
@@ -191,13 +191,13 @@ function WaitCard( { w, onLeft } ) {
 				<strong>{ w.service.name }</strong>
 				<span>{ w.when }</span>
 				<span className="sw-bcard__meta">
-					<span className={ `sw-state sw-state--${ w.status === 'notified' ? 'approved' : 'pending' }` }>{ w.status === 'notified' ? __( 'A place opened up', 'slotwise' ) : __( 'On the waiting list', 'slotwise' ) }</span>
+					<span className={ `sw-state sw-state--${ w.status === 'notified' ? 'approved' : 'pending' }` }>{ w.status === 'notified' ? __( 'A place opened up', 'slotdesk' ) : __( 'On the waiting list', 'slotdesk' ) }</span>
 				</span>
 			</span>
 			<span className="sw-bcard__actions">
 				{ w.status === 'notified' && (
 					<a className="sw-button sw-button--primary sw-button--small" href={ w.bookUrl }>
-						{ __( 'Book now', 'slotwise' ) }
+						{ __( 'Book now', 'slotdesk' ) }
 					</a>
 				) }
 				<Button
@@ -211,7 +211,7 @@ function WaitCard( { w, onLeft } ) {
 							.finally( () => setBusy( false ) );
 					} }
 				>
-					{ __( 'Leave the list', 'slotwise' ) }
+					{ __( 'Leave the list', 'slotdesk' ) }
 				</Button>
 			</span>
 		</div>
@@ -229,10 +229,10 @@ function SignIn( { expired } ) {
 				<div className="sw-result__icon" aria-hidden="true">
 					✉
 				</div>
-				<h2 className="sw-result__title">{ __( 'Check your inbox', 'slotwise' ) }</h2>
-				<p className="sw-result__text">{ sprintf( __( 'If %s has bookings with us, a link to them is on its way. It can take a minute.', 'slotwise' ), email ) }</p>
+				<h2 className="sw-result__title">{ __( 'Check your inbox', 'slotdesk' ) }</h2>
+				<p className="sw-result__text">{ sprintf( __( 'If %s has bookings with us, a link to them is on its way. It can take a minute.', 'slotdesk' ), email ) }</p>
 				<button type="button" className="sw-link-button" onClick={ () => setSent( false ) }>
-					{ __( 'Use another email', 'slotwise' ) }
+					{ __( 'Use another email', 'slotdesk' ) }
 				</button>
 			</div>
 		);
@@ -250,12 +250,12 @@ function SignIn( { expired } ) {
 					.finally( () => setBusy( false ) );
 			} }
 		>
-			<h2 className="sw-panel__title">{ __( 'My bookings', 'slotwise' ) }</h2>
-			<p className="sw-muted">{ expired || __( 'Enter the email you booked with and we will send you a link to see, change or cancel your bookings. No password needed.', 'slotwise' ) }</p>
-			<Field label={ __( 'Email', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="email" required autoComplete="email" value={ email } onChange={ ( e ) => setEmail( e.target.value ) } /> }</Field>
+			<h2 className="sw-panel__title">{ __( 'My bookings', 'slotdesk' ) }</h2>
+			<p className="sw-muted">{ expired || __( 'Enter the email you booked with and we will send you a link to see, change or cancel your bookings. No password needed.', 'slotdesk' ) }</p>
+			<Field label={ __( 'Email', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="email" required autoComplete="email" value={ email } onChange={ ( e ) => setEmail( e.target.value ) } /> }</Field>
 			{ error && <ErrorBox message={ error } /> }
 			<Button type="submit" busy={ busy }>
-				{ __( 'Email me a link', 'slotwise' ) }
+				{ __( 'Email me a link', 'slotdesk' ) }
 			</Button>
 		</form>
 	);

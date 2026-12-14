@@ -42,10 +42,10 @@ export function WhenPicker( { svc, staffList, value, onChange, ignore = 0, today
 		<div className="sw-when-admin">
 			<div className="sw-form-grid">
 				{ svc.type === 'appointment' && people.length > 0 && (
-					<Field label={ __( 'Staff', 'slotwise' ) }>
+					<Field label={ __( 'Staff', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ v.staffId || 0 } onChange={ ( e ) => set( { staffId: Number( e.target.value ), time: '' } ) }>
-								<option value={ 0 }>{ __( 'Anyone available', 'slotwise' ) }</option>
+								<option value={ 0 }>{ __( 'Anyone available', 'slotdesk' ) }</option>
 								{ people.map( ( p ) => (
 									<option key={ p.id } value={ p.id }>
 										{ p.name }
@@ -56,22 +56,22 @@ export function WhenPicker( { svc, staffList, value, onChange, ignore = 0, today
 					</Field>
 				) }
 				{ svc.type !== 'rental' && (
-					<Field label={ svc.type === 'event' ? __( 'From date', 'slotwise' ) : __( 'Date', 'slotwise' ) }>
+					<Field label={ svc.type === 'event' ? __( 'From date', 'slotdesk' ) : __( 'Date', 'slotdesk' ) }>
 						{ ( id ) => <input id={ id } className="sw-input" type="date" required value={ v.date || '' } onChange={ ( e ) => set( { date: e.target.value, time: '', sessionId: 0 } ) } /> }
 					</Field>
 				) }
 				{ svc.type === 'rental' && (
 					<>
-						<Field label={ svc.rental.unit === 'day' ? __( 'First day', 'slotwise' ) : __( 'Check-in', 'slotwise' ) }>
+						<Field label={ svc.rental.unit === 'day' ? __( 'First day', 'slotdesk' ) : __( 'Check-in', 'slotdesk' ) }>
 							{ ( id ) => <input id={ id } className="sw-input" type="date" required value={ v.from || '' } onChange={ ( e ) => set( { from: e.target.value, to: v.to && v.to > e.target.value ? v.to : addDays( e.target.value, svc.rental.unit === 'day' ? 0 : svc.rental.minNights ) } ) } /> }
 						</Field>
-						<Field label={ svc.rental.unit === 'day' ? __( 'Last day', 'slotwise' ) : __( 'Check-out', 'slotwise' ) }>
+						<Field label={ svc.rental.unit === 'day' ? __( 'Last day', 'slotdesk' ) : __( 'Check-out', 'slotdesk' ) }>
 							{ ( id ) => <input id={ id } className="sw-input" type="date" required min={ v.from } value={ v.to || '' } onChange={ ( e ) => set( { to: e.target.value } ) } /> }
 						</Field>
 					</>
 				) }
 				{ qtyMax > 1 && (
-					<Field label={ svc.type === 'rental' ? __( 'Units', 'slotwise' ) : __( 'Guests', 'slotwise' ) }>
+					<Field label={ svc.type === 'rental' ? __( 'Units', 'slotdesk' ) : __( 'Guests', 'slotdesk' ) }>
 						{ ( id ) => <input id={ id } className="sw-input" type="number" min="1" max={ qtyMax } value={ v.quantity || 1 } onChange={ ( e ) => set( { quantity: Math.max( 1, Number( e.target.value ) || 1 ), time: '' } ) } /> }
 					</Field>
 				) }
@@ -80,9 +80,9 @@ export function WhenPicker( { svc, staffList, value, onChange, ignore = 0, today
 			{ svc.type === 'appointment' && v.date && (
 				<div className="sw-slot-pick">
 					{ ! options && ! error && <Spinner /> }
-					{ options && ! options.slots.length && <p className="sw-muted">{ __( 'No free times on this day.', 'slotwise' ) }</p> }
+					{ options && ! options.slots.length && <p className="sw-muted">{ __( 'No free times on this day.', 'slotdesk' ) }</p> }
 					{ options && (
-						<div className="sw-slot-pick__list" role="group" aria-label={ __( 'Free times', 'slotwise' ) }>
+						<div className="sw-slot-pick__list" role="group" aria-label={ __( 'Free times', 'slotdesk' ) }>
 							{ options.slots.map( ( s ) => (
 								<button key={ s.time } type="button" className="sw-chip-button" aria-pressed={ v.time === s.time } onClick={ () => set( { time: s.time } ) }>
 									{ time( s.time ) }
@@ -95,13 +95,13 @@ export function WhenPicker( { svc, staffList, value, onChange, ignore = 0, today
 			{ svc.type === 'event' && v.date && (
 				<div className="sw-slot-pick">
 					{ ! options && ! error && <Spinner /> }
-					{ options && ! options.sessions.length && <p className="sw-muted">{ __( 'No dates scheduled after this day. Add them in the service.', 'slotwise' ) }</p> }
+					{ options && ! options.sessions.length && <p className="sw-muted">{ __( 'No dates scheduled after this day. Add them in the service.', 'slotdesk' ) }</p> }
 					{ options && options.sessions.length > 0 && (
 						<div className="sw-session-pick">
 							{ options.sessions.slice( 0, 12 ).map( ( s ) => (
 								<button key={ s.id } type="button" className="sw-chip-button" aria-pressed={ v.sessionId === s.id } disabled={ s.status !== 'active' } onClick={ () => set( { sessionId: s.id } ) }>
 									{ formatDate( s.date, { weekday: 'short', day: 'numeric', month: 'short' } ) } { time( s.start ) }
-									<small>{ s.status !== 'active' ? __( 'cancelled', 'slotwise' ) : sprintf( __( '%1$d/%2$d', 'slotwise' ), s.booked, s.capacity ) }</small>
+									<small>{ s.status !== 'active' ? __( 'cancelled', 'slotdesk' ) : sprintf( __( '%1$d/%2$d', 'slotdesk' ), s.booked, s.capacity ) }</small>
 								</button>
 							) ) }
 						</div>
@@ -192,22 +192,22 @@ export function NewBooking( { services, staff, preset = {}, today, onClose, onSa
 
 	return (
 		<Dialog
-			title={ __( 'New booking', 'slotwise' ) }
+			title={ __( 'New booking', 'slotdesk' ) }
 			onClose={ onClose }
 			drawer
 			footer={
 				<>
 					<Button variant="secondary" onClick={ onClose }>
-						{ __( 'Cancel', 'slotwise' ) }
+						{ __( 'Cancel', 'slotdesk' ) }
 					</Button>
 					<Button type="submit" form="sw-new-booking" busy={ busy } disabled={ ! whenReady( svc, when ) }>
-						{ __( 'Save booking', 'slotwise' ) }
+						{ __( 'Save booking', 'slotdesk' ) }
 					</Button>
 				</>
 			}
 		>
 			<form id="sw-new-booking" className="sw-stack" onSubmit={ save }>
-				<Field label={ __( 'Service', 'slotwise' ) }>
+				<Field label={ __( 'Service', 'slotdesk' ) }>
 					{ ( id ) => (
 						<select
 							id={ id }
@@ -222,7 +222,7 @@ export function NewBooking( { services, staff, preset = {}, today, onClose, onSa
 							{ services.map( ( s ) => (
 								<option key={ s.id } value={ s.id }>
 									{ s.name }
-									{ s.status === 'hidden' ? ` (${ __( 'hidden', 'slotwise' ) })` : '' }
+									{ s.status === 'hidden' ? ` (${ __( 'hidden', 'slotdesk' ) })` : '' }
 								</option>
 							) ) }
 						</select>
@@ -231,7 +231,7 @@ export function NewBooking( { services, staff, preset = {}, today, onClose, onSa
 				<WhenPicker svc={ svc } staffList={ staff } value={ when } onChange={ setWhen } today={ today } />
 				{ svc && svc.extras.length > 0 && (
 					<fieldset className="sw-fieldset">
-						<legend>{ __( 'Extras', 'slotwise' ) }</legend>
+						<legend>{ __( 'Extras', 'slotdesk' ) }</legend>
 						<div className="sw-chips-pick">
 							{ svc.extras.map( ( x ) => (
 								<label key={ x.id } className="sw-check">
@@ -242,11 +242,11 @@ export function NewBooking( { services, staff, preset = {}, today, onClose, onSa
 					</fieldset>
 				) }
 				<div className="sw-form-grid">
-					<Field label={ __( 'Discount code', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input sw-input--code" value={ coupon } onChange={ ( e ) => setCoupon( e.target.value.toUpperCase() ) } /> }</Field>
+					<Field label={ __( 'Discount code', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input sw-input--code" value={ coupon } onChange={ ( e ) => setCoupon( e.target.value.toUpperCase() ) } /> }</Field>
 					<div className="sw-quote-mini" aria-live="polite">
 						{ quote && (
 							<>
-								<span className="sw-muted">{ __( 'Total', 'slotwise' ) }</span>
+								<span className="sw-muted">{ __( 'Total', 'slotdesk' ) }</span>
 								<strong>{ money( quote.total ) }</strong>
 								{ quote.couponError && coupon && <span className="sw-danger-text">{ quote.couponError }</span> }
 								{ quote.discount > 0 && <span className="sw-minus">−{ money( quote.discount ) }</span> }
@@ -255,26 +255,26 @@ export function NewBooking( { services, staff, preset = {}, today, onClose, onSa
 					</div>
 				</div>
 				<fieldset className="sw-fieldset">
-					<legend>{ __( 'Customer', 'slotwise' ) }</legend>
+					<legend>{ __( 'Customer', 'slotdesk' ) }</legend>
 					{ picked ? (
 						<div className="sw-picked">
 							<span>
 								<strong>{ picked.name }</strong> <span className="sw-muted">{ [ picked.email, picked.phone ].filter( Boolean ).join( ' · ' ) }</span>
 							</span>
 							<button type="button" className="sw-link" onClick={ () => setPicked( null ) }>
-								{ __( 'Change', 'slotwise' ) }
+								{ __( 'Change', 'slotdesk' ) }
 							</button>
 						</div>
 					) : (
 						<div className="sw-form-grid">
-							<Field label={ __( 'Name', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" required autoComplete="off" value={ customer.name } onChange={ ( e ) => setCustomer( { ...customer, name: e.target.value } ) } /> }</Field>
-							<Field label={ __( 'Phone', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" type="tel" value={ customer.phone } onChange={ ( e ) => setCustomer( { ...customer, phone: e.target.value } ) } /> }</Field>
-							<Field label={ __( 'Email (optional)', 'slotwise' ) } hint={ __( 'With an email the customer gets a confirmation.', 'slotwise' ) }>
+							<Field label={ __( 'Name', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" required autoComplete="off" value={ customer.name } onChange={ ( e ) => setCustomer( { ...customer, name: e.target.value } ) } /> }</Field>
+							<Field label={ __( 'Phone', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" type="tel" value={ customer.phone } onChange={ ( e ) => setCustomer( { ...customer, phone: e.target.value } ) } /> }</Field>
+							<Field label={ __( 'Email (optional)', 'slotdesk' ) } hint={ __( 'With an email the customer gets a confirmation.', 'slotdesk' ) }>
 								{ ( id ) => <input id={ id } className="sw-input" type="email" value={ customer.email } onChange={ ( e ) => setCustomer( { ...customer, email: e.target.value } ) } /> }
 							</Field>
 							{ found.length > 0 && (
 								<div className="sw-suggest">
-									<span className="sw-muted">{ __( 'Existing customers', 'slotwise' ) }</span>
+									<span className="sw-muted">{ __( 'Existing customers', 'slotdesk' ) }</span>
 									{ found.map( ( c ) => (
 										<button key={ c.id } type="button" onClick={ () => setPicked( c ) }>
 											<strong>{ c.name }</strong> <span className="sw-muted">{ c.email || c.phone }</span>
@@ -286,15 +286,15 @@ export function NewBooking( { services, staff, preset = {}, today, onClose, onSa
 					) }
 				</fieldset>
 				<div className="sw-form-grid">
-					<Field label={ __( 'Status', 'slotwise' ) }>
+					<Field label={ __( 'Status', 'slotdesk' ) }>
 						{ ( id ) => (
 							<select id={ id } className="sw-input" value={ extra.status } onChange={ ( e ) => setExtra( { ...extra, status: e.target.value } ) }>
-								<option value="approved">{ __( 'Approved', 'slotwise' ) }</option>
-								<option value="pending">{ __( 'Pending', 'slotwise' ) }</option>
+								<option value="approved">{ __( 'Approved', 'slotdesk' ) }</option>
+								<option value="pending">{ __( 'Pending', 'slotdesk' ) }</option>
 							</select>
 						) }
 					</Field>
-					<Field label={ __( 'Internal note', 'slotwise' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ extra.internalNote } onChange={ ( e ) => setExtra( { ...extra, internalNote: e.target.value } ) } /> }</Field>
+					<Field label={ __( 'Internal note', 'slotdesk' ) }>{ ( id ) => <input id={ id } className="sw-input" value={ extra.internalNote } onChange={ ( e ) => setExtra( { ...extra, internalNote: e.target.value } ) } /> }</Field>
 				</div>
 				{ error && <ErrorBox message={ error } /> }
 			</form>
@@ -305,11 +305,11 @@ export function NewBooking( { services, staff, preset = {}, today, onClose, onSa
 // ---------------------------------------------------------------------------
 
 const PAY_STATUS = {
-	none: () => __( 'Free', 'slotwise' ),
-	unpaid: () => __( 'Not paid', 'slotwise' ),
-	partial: () => __( 'Deposit paid', 'slotwise' ),
-	paid: () => __( 'Paid', 'slotwise' ),
-	refunded: () => __( 'Refunded', 'slotwise' ),
+	none: () => __( 'Free', 'slotdesk' ),
+	unpaid: () => __( 'Not paid', 'slotdesk' ),
+	partial: () => __( 'Deposit paid', 'slotdesk' ),
+	paid: () => __( 'Paid', 'slotdesk' ),
+	refunded: () => __( 'Refunded', 'slotdesk' ),
 };
 
 export function PayBadge( { b } ) {
@@ -326,7 +326,7 @@ function PaymentPanel( { b, onChange, toast } ) {
 		setBusy( true );
 		post( `/admin/bookings/${ b.id }/payment`, { amount, method: 'on_site' } )
 			.then( ( x ) => {
-				toast( __( 'Payment recorded.', 'slotwise' ) );
+				toast( __( 'Payment recorded.', 'slotdesk' ) );
 				onChange( x );
 			} )
 			.catch( ( e ) => toast( errorMessage( e ), true ) )
@@ -335,7 +335,7 @@ function PaymentPanel( { b, onChange, toast } ) {
 	return (
 		<section className="sw-card sw-card--flat sw-pay">
 			<div className="sw-card__head">
-				<h3 className="sw-card__title">{ __( 'Payment', 'slotwise' ) }</h3>
+				<h3 className="sw-card__title">{ __( 'Payment', 'slotdesk' ) }</h3>
 				<PayBadge b={ b } />
 			</div>
 			{ b.lines.length > 0 && (
@@ -350,42 +350,42 @@ function PaymentPanel( { b, onChange, toast } ) {
 			) }
 			<dl className="sw-details">
 				<div>
-					<dt>{ __( 'Total', 'slotwise' ) }</dt>
+					<dt>{ __( 'Total', 'slotdesk' ) }</dt>
 					<dd>{ money( b.price, b.currency ) }</dd>
 				</div>
 				{ b.deposit > 0 && (
 					<div>
-						<dt>{ __( 'Deposit', 'slotwise' ) }</dt>
+						<dt>{ __( 'Deposit', 'slotdesk' ) }</dt>
 						<dd>{ money( b.deposit, b.currency ) }</dd>
 					</div>
 				) }
 				<div>
-					<dt>{ __( 'Paid', 'slotwise' ) }</dt>
+					<dt>{ __( 'Paid', 'slotdesk' ) }</dt>
 					<dd>
 						{ money( b.paid, b.currency ) }
 						{ b.orderUrl && (
 							<>
 								{ ' · ' }
-								<a href={ b.orderUrl }>{ sprintf( __( 'Order #%d', 'slotwise' ), b.orderId ) }</a>
+								<a href={ b.orderUrl }>{ sprintf( __( 'Order #%d', 'slotdesk' ), b.orderId ) }</a>
 							</>
 						) }
 					</dd>
 				</div>
 				<div>
-					<dt>{ __( 'Left to pay', 'slotwise' ) }</dt>
+					<dt>{ __( 'Left to pay', 'slotdesk' ) }</dt>
 					<dd>
 						<strong>{ money( b.due, b.currency ) }</strong>
 					</dd>
 				</div>
 			</dl>
-			{ b.holdUntil && b.payment.status === 'unpaid' && <p className="sw-muted">{ sprintf( __( 'Waiting for online payment until %s.', 'slotwise' ), time( b.holdUntil.slice( 11, 16 ) ) ) }</p> }
+			{ b.holdUntil && b.payment.status === 'unpaid' && <p className="sw-muted">{ sprintf( __( 'Waiting for online payment until %s.', 'slotdesk' ), time( b.holdUntil.slice( 11, 16 ) ) ) }</p> }
 			{ b.due > 0 && b.status !== 'cancelled' && b.status !== 'rejected' && (
 				<div className="sw-inline-form">
 					<span className="sw-number">
-						<input className="sw-input" type="number" min="0" step="0.01" aria-label={ __( 'Amount received', 'slotwise' ) } value={ amount } onChange={ ( e ) => setAmount( Number( e.target.value ) ) } />
+						<input className="sw-input" type="number" min="0" step="0.01" aria-label={ __( 'Amount received', 'slotdesk' ) } value={ amount } onChange={ ( e ) => setAmount( Number( e.target.value ) ) } />
 					</span>
 					<Button variant="secondary" busy={ busy } disabled={ ! amount } onClick={ record }>
-						{ __( 'Record payment', 'slotwise' ) }
+						{ __( 'Record payment', 'slotdesk' ) }
 					</Button>
 				</div>
 			) }
@@ -433,7 +433,7 @@ export function BookingDrawer( { id, services, staff, today, onClose, onChanged,
 			: `${ longDate( b.date ) }, ${ time( b.start ) }–${ time( b.end ) }` );
 
 	return (
-		<Dialog title={ b ? b.service.name : __( 'Booking', 'slotwise' ) } subtitle={ b && <code>{ b.ref }</code> } onClose={ onClose } drawer>
+		<Dialog title={ b ? b.service.name : __( 'Booking', 'slotdesk' ) } subtitle={ b && <code>{ b.ref }</code> } onClose={ onClose } drawer>
 			{ error && <ErrorBox message={ error } /> }
 			{ ! b && ! error && <Spinner /> }
 			{ b && (
@@ -441,16 +441,16 @@ export function BookingDrawer( { id, services, staff, today, onClose, onChanged,
 					<div className="sw-drawer-head">
 						<StatusBadge status={ b.status } />
 						<TypeBadge type={ b.type } />
-						{ b.source === 'admin' && <span className="sw-muted">{ __( 'Added by staff', 'slotwise' ) }</span> }
+						{ b.source === 'admin' && <span className="sw-muted">{ __( 'Added by staff', 'slotdesk' ) }</span> }
 					</div>
 					<dl className="sw-details">
 						<div>
-							<dt>{ __( 'When', 'slotwise' ) }</dt>
+							<dt>{ __( 'When', 'slotdesk' ) }</dt>
 							<dd>{ when }</dd>
 						</div>
 						{ b.staff && (
 							<div>
-								<dt>{ __( 'Staff', 'slotwise' ) }</dt>
+								<dt>{ __( 'Staff', 'slotdesk' ) }</dt>
 								<dd className="sw-inline">
 									<Avatar person={ staff.find( ( p ) => p.id === b.staff.id ) || b.staff } size={ 22 } /> { b.staff.name }
 								</dd>
@@ -458,13 +458,13 @@ export function BookingDrawer( { id, services, staff, today, onClose, onChanged,
 						) }
 						{ b.location && (
 							<div>
-								<dt>{ __( 'Location', 'slotwise' ) }</dt>
+								<dt>{ __( 'Location', 'slotdesk' ) }</dt>
 								<dd>{ b.location.name }</dd>
 							</div>
 						) }
 						{ b.quantity > 1 && (
 							<div>
-								<dt>{ b.type === 'rental' ? __( 'Units', 'slotwise' ) : __( 'Guests', 'slotwise' ) }</dt>
+								<dt>{ b.type === 'rental' ? __( 'Units', 'slotdesk' ) : __( 'Guests', 'slotdesk' ) }</dt>
 								<dd>{ b.quantity }</dd>
 							</div>
 						) }
@@ -473,14 +473,14 @@ export function BookingDrawer( { id, services, staff, today, onClose, onChanged,
 					<PaymentPanel b={ b } onChange={ ( x ) => { setB( x ); onChanged(); } } toast={ toast } />
 
 					<section className="sw-card sw-card--flat">
-						<h3 className="sw-card__title">{ __( 'Customer', 'slotwise' ) }</h3>
+						<h3 className="sw-card__title">{ __( 'Customer', 'slotdesk' ) }</h3>
 						{ b.customer ? (
 							<div className="sw-contact">
 								<strong>{ b.customer.name }</strong>
 								{ b.customer.phone && <a href={ 'tel:' + b.customer.phone.replace( /\s/g, '' ) }>{ b.customer.phone }</a> }
 								{ b.customer.email && <a href={ 'mailto:' + b.customer.email }>{ b.customer.email }</a> }
 								<a href={ '#/bookings?customer=' + b.customer.id } onClick={ onClose }>
-									{ __( 'All bookings of this customer', 'slotwise' ) } →
+									{ __( 'All bookings of this customer', 'slotdesk' ) } →
 								</a>
 							</div>
 						) : (
@@ -501,61 +501,61 @@ export function BookingDrawer( { id, services, staff, today, onClose, onChanged,
 
 					{ ( b.cancelReason || b.reschedules > 0 ) && (
 						<p className="sw-notice">
-							{ b.reschedules > 0 && sprintf( _n( 'The customer moved this booking once.', 'The customer moved this booking %d times.', b.reschedules, 'slotwise' ), b.reschedules ) }
+							{ b.reschedules > 0 && sprintf( _n( 'The customer moved this booking once.', 'The customer moved this booking %d times.', b.reschedules, 'slotdesk' ), b.reschedules ) }
 							{ b.reschedules > 0 && b.cancelReason && ' ' }
-							{ b.cancelReason && sprintf( __( 'Reason for cancelling: “%s”', 'slotwise' ), b.cancelReason ) }
+							{ b.cancelReason && sprintf( __( 'Reason for cancelling: “%s”', 'slotdesk' ), b.cancelReason ) }
 						</p>
 					) }
 
 					<div className="sw-actions sw-actions--left">
 						{ b.status === 'pending' && (
-							<Button busy={ busy === 'approved' } onClick={ () => change( { status: 'approved' }, __( 'Approved. The customer was told.', 'slotwise' ), 'approved' ) }>
-								{ __( 'Approve', 'slotwise' ) }
+							<Button busy={ busy === 'approved' } onClick={ () => change( { status: 'approved' }, __( 'Approved. The customer was told.', 'slotdesk' ), 'approved' ) }>
+								{ __( 'Approve', 'slotdesk' ) }
 							</Button>
 						) }
 						{ b.status === 'pending' && (
-							<Button variant="danger" busy={ busy === 'rejected' } onClick={ () => change( { status: 'rejected' }, __( 'Rejected.', 'slotwise' ), 'rejected' ) }>
-								{ __( 'Reject', 'slotwise' ) }
+							<Button variant="danger" busy={ busy === 'rejected' } onClick={ () => change( { status: 'rejected' }, __( 'Rejected.', 'slotdesk' ), 'rejected' ) }>
+								{ __( 'Reject', 'slotdesk' ) }
 							</Button>
 						) }
 						{ active && ! moving && (
 							<Button variant="secondary" onClick={ () => setMoving( { date: b.date, time: '', staffId: b.staff ? b.staff.id : 0, quantity: b.quantity, sessionId: 0, from: b.date, to: b.type === 'rental' && b.start === '00:00' ? addDays( b.endDate, -1 ) : b.endDate } ) }>
-								{ __( 'Move', 'slotwise' ) }
+								{ __( 'Move', 'slotdesk' ) }
 							</Button>
 						) }
 						{ b.status === 'approved' && b.date <= today && (
-							<Button variant="secondary" busy={ busy === 'no_show' } onClick={ () => change( { status: 'no_show' }, __( 'Marked as no-show.', 'slotwise' ), 'no_show' ) }>
-								{ __( 'No-show', 'slotwise' ) }
+							<Button variant="secondary" busy={ busy === 'no_show' } onClick={ () => change( { status: 'no_show' }, __( 'Marked as no-show.', 'slotdesk' ), 'no_show' ) }>
+								{ __( 'No-show', 'slotdesk' ) }
 							</Button>
 						) }
 						{ active && (
-							<Button variant="danger" busy={ busy === 'cancelled' } onClick={ () => change( { status: 'cancelled' }, __( 'Cancelled. The customer was told.', 'slotwise' ), 'cancelled' ) }>
-								{ __( 'Cancel booking', 'slotwise' ) }
+							<Button variant="danger" busy={ busy === 'cancelled' } onClick={ () => change( { status: 'cancelled' }, __( 'Cancelled. The customer was told.', 'slotdesk' ), 'cancelled' ) }>
+								{ __( 'Cancel booking', 'slotdesk' ) }
 							</Button>
 						) }
 						{ ! active && (
-							<Button variant="secondary" busy={ busy === 'restore' } onClick={ () => change( { status: 'approved' }, __( 'Booking restored.', 'slotwise' ), 'restore' ) }>
-								{ __( 'Restore', 'slotwise' ) }
+							<Button variant="secondary" busy={ busy === 'restore' } onClick={ () => change( { status: 'approved' }, __( 'Booking restored.', 'slotdesk' ), 'restore' ) }>
+								{ __( 'Restore', 'slotdesk' ) }
 							</Button>
 						) }
 					</div>
 
 					{ moving && svc && (
 						<section className="sw-card sw-card--flat sw-move">
-							<h3 className="sw-card__title">{ __( 'Move booking', 'slotwise' ) }</h3>
+							<h3 className="sw-card__title">{ __( 'Move booking', 'slotdesk' ) }</h3>
 							<WhenPicker svc={ svc } staffList={ staff } value={ moving } onChange={ setMoving } ignore={ b.id } today={ today } />
 							<div className="sw-actions">
 								<Button variant="secondary" onClick={ () => setMoving( null ) }>
-									{ __( 'Back', 'slotwise' ) }
+									{ __( 'Back', 'slotdesk' ) }
 								</Button>
-								<Button busy={ busy === 'move' } disabled={ ! whenReady( svc, moving ) } onClick={ () => change( whenPayload( svc, moving ), __( 'Moved. The customer was told.', 'slotwise' ), 'move' ) }>
-									{ __( 'Save new time', 'slotwise' ) }
+								<Button busy={ busy === 'move' } disabled={ ! whenReady( svc, moving ) } onClick={ () => change( whenPayload( svc, moving ), __( 'Moved. The customer was told.', 'slotdesk' ), 'move' ) }>
+									{ __( 'Save new time', 'slotdesk' ) }
 								</Button>
 							</div>
 						</section>
 					) }
 
-					<Field label={ __( 'Internal note', 'slotwise' ) } hint={ __( 'Only staff see this.', 'slotwise' ) }>
+					<Field label={ __( 'Internal note', 'slotdesk' ) } hint={ __( 'Only staff see this.', 'slotdesk' ) }>
 						{ ( fid ) => (
 							<textarea
 								id={ fid }
@@ -563,13 +563,13 @@ export function BookingDrawer( { id, services, staff, today, onClose, onChanged,
 								rows="2"
 								value={ note }
 								onChange={ ( e ) => setNote( e.target.value ) }
-								onBlur={ () => note !== b.internalNote && change( { internalNote: note }, __( 'Note saved.', 'slotwise' ), 'note' ) }
+								onBlur={ () => note !== b.internalNote && change( { internalNote: note }, __( 'Note saved.', 'slotdesk' ), 'note' ) }
 							/>
 						) }
 					</Field>
 					{ b.messages && b.messages.length > 0 && (
 						<details className="sw-history">
-							<summary>{ sprintf( _n( '%d email', '%d emails', b.messages.length, 'slotwise' ), b.messages.length ) }</summary>
+							<summary>{ sprintf( _n( '%d email', '%d emails', b.messages.length, 'slotdesk' ), b.messages.length ) }</summary>
 							<ul>
 								{ b.messages.map( ( m ) => (
 									<li key={ m.id }>
@@ -587,14 +587,14 @@ export function BookingDrawer( { id, services, staff, today, onClose, onChanged,
 						</details>
 					) }
 					<p className="sw-muted">
-						{ sprintf( __( 'Booked %s', 'slotwise' ), formatDate( b.createdAt.slice( 0, 10 ) ) ) }
+						{ sprintf( __( 'Booked %s', 'slotdesk' ), formatDate( b.createdAt.slice( 0, 10 ) ) ) }
 						{ ' · ' }
-						{ b.source === 'online' ? __( 'online', 'slotwise' ) : __( 'by staff', 'slotwise' ) }
+						{ b.source === 'online' ? __( 'online', 'slotdesk' ) : __( 'by staff', 'slotdesk' ) }
 						{ b.link && (
 							<>
 								{ ' · ' }
 								<a href={ b.link } target="_blank" rel="noreferrer">
-									{ __( 'Customer’s page', 'slotwise' ) } ↗
+									{ __( 'Customer’s page', 'slotdesk' ) } ↗
 								</a>
 							</>
 						) }

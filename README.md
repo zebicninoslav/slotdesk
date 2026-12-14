@@ -1,4 +1,4 @@
-# Slotwise
+# Slotdesk
 
 One booking system for WordPress that covers three kinds of booking:
 
@@ -10,9 +10,9 @@ It comes with working hours, breaks, time off, buffers, custom booking forms, a 
 
 **Live demos in WordPress Playground:**
 
-- [Customer view: the booking page →](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/zebicninoslav/slotwise/main/playground/blueprint.json)
-- [Owner view: the admin app →](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/zebicninoslav/slotwise/main/playground/blueprint-admin.json)
-- [With online payments (WooCommerce) →](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/zebicninoslav/slotwise/main/playground/blueprint-woocommerce.json). This one installs WooCommerce first, so allow a minute. Try the cabin to see a 30% deposit.
+- [Customer view: the booking page →](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/zebicninoslav/slotdesk/main/playground/blueprint.json)
+- [Owner view: the admin app →](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/zebicninoslav/slotdesk/main/playground/blueprint-admin.json)
+- [With online payments (WooCommerce) →](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/zebicninoslav/slotdesk/main/playground/blueprint-woocommerce.json). This one installs WooCommerce first, so allow a minute. Try the cabin to see a 30% deposit.
 
 Both demos load a sample studio by the river:
 
@@ -78,7 +78,7 @@ Log in as `admin` / `password`.
 - **Waiting list:** who waits for what, who has been told a place is free and who booked. You can email someone by hand or remove them.
 - **Emails:** sixteen emails, each with its own wording, which you edit with placeholders (`{first_name}`, `{when}`, `{details}`…). A live preview uses your latest booking, there is a test send to yourself, a reset to default and an on/off switch. Each booking shows its own email history, and a "Sent emails" log shows everything.
 - **Reminders:** one or two reminders before a booking (for example 24 h and 2 h) and a thank-you email after it, with your review link. Each is sent once per booking, and a booking made inside the reminder window doesn't get one.
-- **Google Calendar (two-way):** each staff member connects their own Google Calendar, and so can the business. Bookings appear there and follow every change: approved, moved, given to someone else, or deleted when cancelled. Busy times in that calendar (a dentist appointment, a day off) can no longer be booked online. Events marked "free" and events Slotwise made itself don't block anything. Slotwise uses **your own Google Cloud OAuth client**, so no keys are shared and your data goes only between your site and Google. The Integrations tab walks you through the five-minute setup and gives you the redirect address to copy.
+- **Google Calendar (two-way):** each staff member connects their own Google Calendar, and so can the business. Bookings appear there and follow every change: approved, moved, given to someone else, or deleted when cancelled. Busy times in that calendar (a dentist appointment, a day off) can no longer be booked online. Events marked "free" and events Slotdesk made itself don't block anything. Slotdesk uses **your own Google Cloud OAuth client**, so no keys are shared and your data goes only between your site and Google. The Integrations tab walks you through the five-minute setup and gives you the redirect address to copy.
 - **Calendar links (iCal):** a private subscription link for all bookings and one per staff member, for Apple Calendar, Outlook or Google Calendar. "New link" stops the old one.
 - **Webhooks:** send new, confirmed, cancelled, moved and paid bookings, and waiting-list sign-ups, to Zapier, Make, n8n or your own server. Each event is signed JSON. Deliveries run in the background, failed ones are retried three times, and there is a test button and a delivery log.
 - **CSV export:** bookings by date and status, with your form questions as columns, and customers with their booking count and total. The files open cleanly in Excel, and customer text can't turn into a formula.
@@ -89,45 +89,45 @@ Log in as `admin` / `password`.
 | Part | Details |
 | --- | --- |
 | Data | Fourteen custom tables: services, categories, locations, staff, service–staff links, schedules, time off, event sessions, customers, bookings, discount codes, price rules, sent emails and the waiting list. Times are stored in the site's time zone. Every query is prepared. |
-| Availability | For each staff member who does the service, Slotwise takes that day's working periods and removes time off. It then removes existing bookings with their own buffers, plus any event dates that person leads, and lays start times on the service's grid. Group services let bookings share a start time up to the number of places. |
+| Availability | For each staff member who does the service, Slotdesk takes that day's working periods and removes time off. It then removes existing bookings with their own buffers, plus any event dates that person leads, and lays start times on the service's grid. Group services let bookings share a start time up to the number of places. |
 | Rentals | Each date is a night (or a day) with N units. A stay is possible only if every date it covers has enough free units and is not closed. |
 | Double booking | Every request is checked again right after it is saved, counting only bookings saved before it. If two people take the last place at the same moment, the second one gets a clear "just taken" message and goes back to pick another time. |
-| Pricing | `SW_Pricing::quote()` turns a planned booking into lines: base price, the change from each rule (applied date by date, in order), extras, then the code. It also works out the total, the deposit and what is due now. The same quote is used for the customer's summary, the saved booking and re-pricing when a booking is moved. |
+| Pricing | `Slotdesk_Pricing::quote()` turns a planned booking into lines: base price, the change from each rule (applied date by date, in order), extras, then the code. It also works out the total, the deposit and what is due now. The same quote is used for the customer's summary, the saved booking and re-pricing when a booking is moved. |
 | Payments | Online payment goes through WooCommerce, so every gateway the shop has works. A booking becomes an order with one fee line for the amount due now. Paying confirms the booking, or leaves it waiting when the service needs approval. A failed or refunded order cancels the booking. Payment on the spot is recorded by staff. |
 | Holds | While a customer pays, the place is held (`hold_until`). An expired hold stops counting immediately, and a five-minute cron job cancels it together with its order. If someone pays after the hold expired, the booking is restored when the place is still free. If it is not, the order is put on hold with a note to refund, so nothing is double-booked. |
 | Customer changes | A move is checked exactly like a new online booking (notice, booking window, hours, seats), leaving out the customer's own place, and is priced again with the same extras and code. Cancelling and moving have their own deadlines, and both email you. |
 | Emails | Templates are stored only where you changed them, so improved default wording still reaches everyone else. Placeholders are filled with escaped text, empty lines disappear, links become clickable. Every email is logged on its booking, which is also how reminders are sent only once. |
 | Background job | Every five minutes: release unpaid holds, send due reminders and thank-yous, close past waiting-list entries and offer places that opened up for any reason (a cancellation, removed time off, more seats). Cancellations and moves also offer the freed place straight away. |
 | Google Calendar | OAuth 2.0 with the site owner's client (offline access, so it keeps working). The token is refreshed when needed, and the page shows when access was removed in Google. Changes go to Google in the background after each booking event. Each event carries the booking ID, so it can be found, moved between calendars and recreated if someone deleted it by hand. Busy times are read every five minutes for the next 120 days, stored, and subtracted from working hours like time off, so availability never waits for Google. |
-| Webhooks | `X-Slotwise-Event`, `X-Slotwise-Delivery` and `X-Slotwise-Signature: sha256=…` (an HMAC of the body with the webhook's secret). Retries after 1 minute, 10 minutes and 1 hour. |
-| API | `slotwise/v1` with public routes for the catalog, availability, slots, booking and viewing your booking with its secret key, and `admin/*` routes (capability `manage_slotwise`) for everything in the admin app. |
+| Webhooks | `X-Slotdesk-Event`, `X-Slotdesk-Delivery` and `X-Slotdesk-Signature: sha256=…` (an HMAC of the body with the webhook's secret). Retries after 1 minute, 10 minutes and 1 hour. |
+| API | `slotdesk/v1` with public routes for the catalog, availability, slots, booking and viewing your booking with its secret key, and `admin/*` routes (capability `manage_slotdesk`) for everything in the admin app. |
 | Spam | Hidden honeypot field and 10 attempts per IP address per 10 minutes. |
-| Front end | Two React apps on WordPress's own React: the booking widget (`[slotwise]` shortcode or the Slotwise block) and the admin app. Both are bundled with esbuild into `build/`, with `*.asset.php` dependency files. |
+| Front end | Two React apps on WordPress's own React: the booking widget (`[slotdesk]` shortcode or the Slotdesk block) and the admin app. Both are bundled with esbuild into `build/`, with `*.asset.php` dependency files. |
 
 ```
-slotwise.php
+slotdesk.php
 includes/
-  class-sw-db.php            table names, query helpers, dates
-  class-sw-install.php       tables, capability, default hours, booking page
-  class-sw-settings.php      settings and custom form fields
-  class-sw-catalog.php       services, categories, locations, staff
-  class-sw-schedule.php      weekly hours, breaks, time off
-  class-sw-availability.php  free times, event seats, rental units
-  class-sw-pricing.php       extras, price rules, codes, deposits, quotes
-  class-sw-payments.php      WooCommerce orders, holds, recording payments
-  class-sw-bookings.php      booking, moving, statuses, customers
-  class-sw-templates.php     editable email wording and placeholders
-  class-sw-notify.php        sending emails and their history
-  class-sw-account.php       customer cancelling and moving, My bookings links
-  class-sw-waitlist.php      waiting lists and offers
-  class-sw-reminders.php     reminders and thank-you emails
-  class-sw-google.php        Google Calendar sync with your own OAuth client
-  class-sw-feeds.php         iCal links and CSV export
-  class-sw-webhooks.php      signed webhooks with retries
-  class-sw-rest.php          public API
-  class-sw-rest-admin.php    admin API
-  class-sw-frontend.php      shortcode, block, booking page
-  class-sw-admin.php         wp-admin screen
+  class-slotdesk-db.php            table names, query helpers, dates
+  class-slotdesk-install.php       tables, capability, default hours, booking page
+  class-slotdesk-settings.php      settings and custom form fields
+  class-slotdesk-catalog.php       services, categories, locations, staff
+  class-slotdesk-schedule.php      weekly hours, breaks, time off
+  class-slotdesk-availability.php  free times, event seats, rental units
+  class-slotdesk-pricing.php       extras, price rules, codes, deposits, quotes
+  class-slotdesk-payments.php      WooCommerce orders, holds, recording payments
+  class-slotdesk-bookings.php      booking, moving, statuses, customers
+  class-slotdesk-templates.php     editable email wording and placeholders
+  class-slotdesk-notify.php        sending emails and their history
+  class-slotdesk-account.php       customer cancelling and moving, My bookings links
+  class-slotdesk-waitlist.php      waiting lists and offers
+  class-slotdesk-reminders.php     reminders and thank-you emails
+  class-slotdesk-google.php        Google Calendar sync with your own OAuth client
+  class-slotdesk-feeds.php         iCal links and CSV export
+  class-slotdesk-webhooks.php      signed webhooks with retries
+  class-slotdesk-rest.php          public API
+  class-slotdesk-rest-admin.php    admin API
+  class-slotdesk-frontend.php      shortcode, block, booking page
+  class-slotdesk-admin.php         wp-admin screen
 src/booking/                 booking widget
 src/admin/                   admin app
 tests/php/                   tests against a real SQLite database
@@ -137,13 +137,13 @@ playground/                  live demo
 ## Install
 
 1. Download the repository as a ZIP and upload it in **Plugins → Add New → Upload**.
-2. Activate it. A **Book online** page is created with the `[slotwise]` shortcode, and a **My bookings** page with `[slotwise_account]`. Monday–Friday 9–17 with a lunch break and Saturday 9–13 are set as starting business hours.
-3. Open **Slotwise** in wp-admin, adjust your hours, add staff if you have any, and add your first service.
+2. Activate it. A **Book online** page is created with the `[slotdesk]` shortcode, and a **My bookings** page with `[slotdesk_account]`. Monday–Friday 9–17 with a lunch break and Saturday 9–13 are set as starting business hours.
+3. Open **Slotdesk** in wp-admin, adjust your hours, add staff if you have any, and add your first service.
 
 Shortcodes:
 
-- `[slotwise]` shows all services.
-- `[slotwise category="1"]`, `[slotwise service="3"]` or `[slotwise staff="2"]` narrow it down.
+- `[slotdesk]` shows all services.
+- `[slotdesk category="1"]`, `[slotdesk service="3"]` or `[slotdesk staff="2"]` narrow it down.
 
 Requires WordPress 6.4+ and PHP 8.1+.
 
@@ -195,16 +195,16 @@ The PHP tests create the tables from the plugin's own install SQL in an in-memor
 
 ### Hooks
 
-- `slotwise_booking_created` (booking row), `slotwise_booking_status` (row, old status, changed by), `slotwise_booking_moved` (new row, old row).
-- `slotwise_quote` (filter) changes a price breakdown, for example to add your own line.
-- `slotwise_booking_paid` (action) runs when an online payment arrives.
-- `slotwise_booking_rescheduled` (new row, old row) runs when a customer moves a booking; `slotwise_waitlist_joined` (entry) when someone joins a waiting list.
-- `slotwise_send_email` (filter) can stop any email.
-- `slotwise_google_event` (filter) changes the Google Calendar event for a booking.
-- `slotwise_staff_busy` (filter) adds busy periods for a staff member on a date, e.g. from another calendar system.
-- `slotwise_rate_limit` (filter) sets attempts per 10 minutes (booking, waiting list, sign-in links).
-- `slotwise_booking_response`, `slotwise_booking_view` (filters) add data to the booking API responses.
-- Define `SLOTWISE_KEEP_DATA` to keep data when the plugin is uninstalled.
+- `slotdesk_booking_created` (booking row), `slotdesk_booking_status` (row, old status, changed by), `slotdesk_booking_moved` (new row, old row).
+- `slotdesk_quote` (filter) changes a price breakdown, for example to add your own line.
+- `slotdesk_booking_paid` (action) runs when an online payment arrives.
+- `slotdesk_booking_rescheduled` (new row, old row) runs when a customer moves a booking; `slotdesk_waitlist_joined` (entry) when someone joins a waiting list.
+- `slotdesk_send_email` (filter) can stop any email.
+- `slotdesk_google_event` (filter) changes the Google Calendar event for a booking.
+- `slotdesk_staff_busy` (filter) adds busy periods for a staff member on a date, e.g. from another calendar system.
+- `slotdesk_rate_limit` (filter) sets attempts per 10 minutes (booking, waiting list, sign-in links).
+- `slotdesk_booking_response`, `slotdesk_booking_view` (filters) add data to the booking API responses.
+- Define `SLOTDESK_KEEP_DATA` to keep data when the plugin is uninstalled.
 
 ## Roadmap
 

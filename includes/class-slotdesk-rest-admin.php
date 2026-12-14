@@ -1,8 +1,8 @@
 <?php
 /**
- * Admin REST API (slotwise/v1/admin/*). Everything needs manage_slotwise.
+ * Admin REST API (slotdesk/v1/admin/*). Everything needs manage_slotdesk.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Admin REST.
  */
-class SW_Rest_Admin {
+class Slotdesk_Rest_Admin {
 
 	/**
 	 * Routes.
@@ -68,7 +68,7 @@ class SW_Rest_Admin {
 					'permission_callback' => array( __CLASS__, 'can_manage' ),
 				);
 			}
-			register_rest_route( SW_Rest::NS, $path, $handlers );
+			register_rest_route( Slotdesk_Rest::NS, $path, $handlers );
 		}
 	}
 
@@ -78,9 +78,9 @@ class SW_Rest_Admin {
 	 * @return true|WP_Error
 	 */
 	public static function can_manage() {
-		return current_user_can( SW_Install::CAP )
+		return current_user_can( Slotdesk_Install::CAP )
 			? true
-			: new WP_Error( 'rest_forbidden', __( 'You are not allowed to manage bookings.', 'slotwise' ), array( 'status' => is_user_logged_in() ? 403 : 401 ) );
+			: new WP_Error( 'rest_forbidden', __( 'You are not allowed to manage bookings.', 'slotdesk' ), array( 'status' => is_user_logged_in() ? 403 : 401 ) );
 	}
 
 	/**
@@ -95,7 +95,7 @@ class SW_Rest_Admin {
 			return $v;
 		}
 		if ( null === $v ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		return new WP_REST_Response( $v, $status );
 	}
@@ -107,10 +107,10 @@ class SW_Rest_Admin {
 	 * @return array [ from, to ]
 	 */
 	private static function range( $r ) {
-		$from = SW_DB::date( (string) $r['from'] ) ?? SW_DB::today();
-		$to   = SW_DB::date( (string) $r['to'] ) ?? SW_DB::add_days( $from, 6 );
-		if ( $to < $from || SW_DB::nights( $from, $to ) > 62 ) {
-			$to = SW_DB::add_days( $from, 6 );
+		$from = Slotdesk_DB::date( (string) $r['from'] ) ?? Slotdesk_DB::today();
+		$to   = Slotdesk_DB::date( (string) $r['to'] ) ?? Slotdesk_DB::add_days( $from, 6 );
+		if ( $to < $from || Slotdesk_DB::nights( $from, $to ) > 62 ) {
+			$to = Slotdesk_DB::add_days( $from, 6 );
 		}
 		return array( $from, $to );
 	}
@@ -123,30 +123,30 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function overview() {
-		$today = SW_DB::today();
+		$today = Slotdesk_DB::today();
 		$month = substr( $today, 0, 7 );
 		$m_end = gmdate( 'Y-m-t', strtotime( $month . '-01 12:00:00 UTC' ) );
-		$stats = SW_DB::rows(
+		$stats = Slotdesk_DB::rows(
 			"SELECT COUNT(*) AS n, COALESCE(SUM(price),0) AS revenue, COALESCE(SUM(quantity),0) AS people FROM {bookings} WHERE status = 'approved' AND start_at >= %s AND start_at < %s",
-			array( $month . '-01 00:00:00', SW_DB::add_days( $m_end, 1 ) . ' 00:00:00' )
+			array( $month . '-01 00:00:00', Slotdesk_DB::add_days( $m_end, 1 ) . ' 00:00:00' )
 		)[0];
-		$pending = SW_Bookings::query( array( 'status' => 'pending', 'from' => $today, 'perPage' => 20 ) );
+		$pending = Slotdesk_Bookings::query( array( 'status' => 'pending', 'from' => $today, 'perPage' => 20 ) );
 		return rest_ensure_response(
 			array(
 				'today'    => $today,
-				'todayList' => SW_Bookings::query( array( 'from' => $today, 'to' => $today, 'status' => 'pending,approved', 'perPage' => 100 ) )['items'],
+				'todayList' => Slotdesk_Bookings::query( array( 'from' => $today, 'to' => $today, 'status' => 'pending,approved', 'perPage' => 100 ) )['items'],
 				'pending'  => $pending['items'],
-				'upcoming' => SW_Bookings::query( array( 'from' => SW_DB::add_days( $today, 1 ), 'to' => SW_DB::add_days( $today, 7 ), 'status' => 'pending,approved', 'perPage' => 10 ) )['items'],
+				'upcoming' => Slotdesk_Bookings::query( array( 'from' => Slotdesk_DB::add_days( $today, 1 ), 'to' => Slotdesk_DB::add_days( $today, 7 ), 'status' => 'pending,approved', 'perPage' => 10 ) )['items'],
 				'stats'    => array(
 					'bookings' => (int) $stats['n'],
 					'revenue'  => round( (float) $stats['revenue'], 2 ),
 					'people'   => (int) $stats['people'],
 					'pending'  => $pending['total'],
-					'currency' => SW_Settings::get( 'currency' ),
+					'currency' => Slotdesk_Settings::get( 'currency' ),
 				),
 				'counts'   => array(
-					'services' => (int) SW_DB::value( 'SELECT COUNT(*) FROM {services}' ),
-					'staff'    => (int) SW_DB::value( 'SELECT COUNT(*) FROM {staff}' ),
+					'services' => (int) Slotdesk_DB::value( 'SELECT COUNT(*) FROM {services}' ),
+					'staff'    => (int) Slotdesk_DB::value( 'SELECT COUNT(*) FROM {staff}' ),
 				),
 			)
 		);
@@ -160,7 +160,7 @@ class SW_Rest_Admin {
 	 */
 	public static function calendar( $r ) {
 		list( $from, $to ) = self::range( $r );
-		$bookings          = SW_Bookings::query(
+		$bookings          = Slotdesk_Bookings::query(
 			array(
 				'from'    => $from,
 				'to'      => $to,
@@ -171,9 +171,9 @@ class SW_Rest_Admin {
 			)
 		)['items'];
 		$sessions = array();
-		foreach ( SW_Catalog::services() as $svc ) {
+		foreach ( Slotdesk_Catalog::services() as $svc ) {
 			if ( 'event' === $svc['type'] && ( ! (int) $r['service'] || (int) $r['service'] === $svc['id'] ) ) {
-				foreach ( SW_Availability::sessions( $svc, $from, $to, true ) as $s ) {
+				foreach ( Slotdesk_Availability::sessions( $svc, $from, $to, true ) as $s ) {
 					if ( ! (int) $r['staff'] || (int) $r['staff'] === $s['staffId'] ) {
 						$sessions[] = $s + array( 'serviceName' => $svc['name'], 'color' => $svc['color'] );
 					}
@@ -181,23 +181,23 @@ class SW_Rest_Admin {
 			}
 		}
 		$hours = array();
-		foreach ( SW_Catalog::staff( true ) as $p ) {
-			for ( $d = $from; $d <= $to; $d = SW_DB::add_days( $d, 1 ) ) {
-				$hours[ $p['id'] ][ $d ] = array_map( fn( $x ) => array( SW_DB::hm( $x[0] ), SW_DB::hm( $x[1] ) ), SW_Schedule::working( $p['id'], $d ) );
+		foreach ( Slotdesk_Catalog::staff( true ) as $p ) {
+			for ( $d = $from; $d <= $to; $d = Slotdesk_DB::add_days( $d, 1 ) ) {
+				$hours[ $p['id'] ][ $d ] = array_map( fn( $x ) => array( Slotdesk_DB::hm( $x[0] ), Slotdesk_DB::hm( $x[1] ) ), Slotdesk_Schedule::working( $p['id'], $d ) );
 			}
 		}
 		return rest_ensure_response(
 			array(
 				'from'     => $from,
 				'to'       => $to,
-				'today'    => SW_DB::today(),
-				'now'      => substr( SW_DB::now(), 11, 5 ),
+				'today'    => Slotdesk_DB::today(),
+				'now'      => substr( Slotdesk_DB::now(), 11, 5 ),
 				'bookings' => $bookings,
 				'sessions' => $sessions,
-				'timeOff'  => SW_Schedule::time_off_between( $from, $to ),
+				'timeOff'  => Slotdesk_Schedule::time_off_between( $from, $to ),
 				'hours'    => (object) $hours,
-				'staff'    => SW_Catalog::staff( true ),
-				'services' => SW_Catalog::services(),
+				'staff'    => Slotdesk_Catalog::staff( true ),
+				'services' => Slotdesk_Catalog::services(),
 			)
 		);
 	}
@@ -209,7 +209,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function bookings( $r ) {
-		return rest_ensure_response( SW_Bookings::query( $r->get_params() ) );
+		return rest_ensure_response( Slotdesk_Bookings::query( $r->get_params() ) );
 	}
 
 	/**
@@ -219,7 +219,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function booking( $r ) {
-		$row = SW_DB::find( 'bookings', (int) $r['id'] );
+		$row = Slotdesk_DB::find( 'bookings', (int) $r['id'] );
 		if ( ! $row ) {
 			return self::out( null );
 		}
@@ -233,9 +233,9 @@ class SW_Rest_Admin {
 	 * @return array
 	 */
 	private static function full( array $row ) {
-		$out             = SW_Bookings::format( $row );
-		$out['messages'] = SW_Notify::history( (int) $row['id'], 50 );
-		$out['link']     = SW_Frontend::booking_url( $row );
+		$out             = Slotdesk_Bookings::format( $row );
+		$out['messages'] = Slotdesk_Notify::history( (int) $row['id'], 50 );
+		$out['link']     = Slotdesk_Frontend::booking_url( $row );
 		return $out;
 	}
 
@@ -246,7 +246,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function add_booking( $r ) {
-		$row = SW_Bookings::create( $r->get_params(), true );
+		$row = Slotdesk_Bookings::create( $r->get_params(), true );
 		return self::out( is_wp_error( $row ) ? $row : self::full( $row ), 201 );
 	}
 
@@ -259,7 +259,7 @@ class SW_Rest_Admin {
 	public static function update_booking( $r ) {
 		$in = $r->get_params();
 		unset( $in['id'] );
-		$row = SW_Bookings::update( (int) $r['id'], $in );
+		$row = Slotdesk_Bookings::update( (int) $r['id'], $in );
 		return self::out( is_wp_error( $row ) ? $row : self::full( $row ) );
 	}
 
@@ -271,21 +271,21 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function slots( $r ) {
-		$svc  = SW_Catalog::service( (int) $r['service'] );
-		$date = SW_DB::date( (string) $r['date'] );
+		$svc  = Slotdesk_Catalog::service( (int) $r['service'] );
+		$date = Slotdesk_DB::date( (string) $r['date'] );
 		if ( ! $svc || ! $date ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		if ( 'event' === $svc['type'] ) {
-			return rest_ensure_response( array( 'sessions' => SW_Availability::sessions( $svc, $date, SW_DB::add_days( $date, 60 ), true ) ) );
+			return rest_ensure_response( array( 'sessions' => Slotdesk_Availability::sessions( $svc, $date, Slotdesk_DB::add_days( $date, 60 ), true ) ) );
 		}
 		if ( 'rental' === $svc['type'] ) {
-			$units = SW_Availability::units( $svc, $date, SW_DB::add_days( $date, 60 ), (int) $r['ignore'] );
+			$units = Slotdesk_Availability::units( $svc, $date, Slotdesk_DB::add_days( $date, 60 ), (int) $r['ignore'] );
 			return rest_ensure_response( array( 'units' => array_map( fn( $u ) => array( 'left' => $u[0], 'closed' => $u[1] ), $units ) ) );
 		}
 		return rest_ensure_response(
 			array(
-				'slots' => SW_Availability::slots(
+				'slots' => Slotdesk_Availability::slots(
 					$svc,
 					$date,
 					(int) $r['staff'],
@@ -309,10 +309,10 @@ class SW_Rest_Admin {
 	public static function services() {
 		return rest_ensure_response(
 			array(
-				'services'   => SW_Catalog::services(),
-				'categories' => SW_Catalog::terms( 'categories' ),
-				'locations'  => SW_Catalog::terms( 'locations' ),
-				'staff'      => SW_Catalog::staff(),
+				'services'   => Slotdesk_Catalog::services(),
+				'categories' => Slotdesk_Catalog::terms( 'categories' ),
+				'locations'  => Slotdesk_Catalog::terms( 'locations' ),
+				'staff'      => Slotdesk_Catalog::staff(),
 			)
 		);
 	}
@@ -326,7 +326,7 @@ class SW_Rest_Admin {
 	public static function save_service( $r ) {
 		$in = $r->get_params();
 		unset( $in['id'] );
-		return self::out( SW_Catalog::save_service( $in, (int) $r['id'] ), $r['id'] ? 200 : 201 );
+		return self::out( Slotdesk_Catalog::save_service( $in, (int) $r['id'] ), $r['id'] ? 200 : 201 );
 	}
 
 	/**
@@ -336,7 +336,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function delete_service( $r ) {
-		return self::out( SW_Catalog::delete_service( (int) $r['id'] ) );
+		return self::out( Slotdesk_Catalog::delete_service( (int) $r['id'] ) );
 	}
 
 	/**
@@ -346,13 +346,13 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function sessions( $r ) {
-		$svc = SW_Catalog::service( (int) $r['id'] );
+		$svc = Slotdesk_Catalog::service( (int) $r['id'] );
 		if ( ! $svc || 'event' !== $svc['type'] ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
-		$from = SW_DB::date( (string) $r['from'] ) ?? SW_DB::add_days( SW_DB::today(), -7 );
-		$to   = SW_DB::date( (string) $r['to'] ) ?? SW_DB::add_days( SW_DB::today(), 120 );
-		return rest_ensure_response( SW_Availability::sessions( $svc, $from, $to, true ) );
+		$from = Slotdesk_DB::date( (string) $r['from'] ) ?? Slotdesk_DB::add_days( Slotdesk_DB::today(), -7 );
+		$to   = Slotdesk_DB::date( (string) $r['to'] ) ?? Slotdesk_DB::add_days( Slotdesk_DB::today(), 120 );
+		return rest_ensure_response( Slotdesk_Availability::sessions( $svc, $from, $to, true ) );
 	}
 
 	/**
@@ -363,35 +363,35 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function add_sessions( $r ) {
-		$svc = SW_Catalog::service( (int) $r['id'] );
+		$svc = Slotdesk_Catalog::service( (int) $r['id'] );
 		if ( ! $svc || 'event' !== $svc['type'] ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
-		$from  = SW_DB::date( (string) $r['date'] );
-		$until = SW_DB::date( (string) $r['until'] ) ?? $from;
-		$times = array_values( array_filter( array_map( array( 'SW_DB', 'time' ), (array) $r['times'] ) ) );
+		$from  = Slotdesk_DB::date( (string) $r['date'] );
+		$until = Slotdesk_DB::date( (string) $r['until'] ) ?? $from;
+		$times = array_values( array_filter( array_map( array( 'Slotdesk_DB', 'time' ), (array) $r['times'] ) ) );
 		$days  = array_values( array_filter( array_map( 'intval', (array) $r['weekdays'] ), fn( $d ) => $d >= 1 && $d <= 7 ) );
-		if ( ! $from || ! $times || $until < $from || SW_DB::nights( $from, $until ) > 366 ) {
-			return new WP_Error( 'sw_session', __( 'Choose a date and at least one start time.', 'slotwise' ), array( 'status' => 400 ) );
+		if ( ! $from || ! $times || $until < $from || Slotdesk_DB::nights( $from, $until ) > 366 ) {
+			return new WP_Error( 'sw_session', __( 'Choose a date and at least one start time.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$dur      = max( 5, (int) ( $r['duration'] ?? $svc['duration'] ) );
 		$capacity = max( 1, min( 1000, (int) ( $r['capacity'] ?? $svc['capacity'] ) ) );
 		$staff    = (int) $r['staffId'];
 		$made     = 0;
-		for ( $d = $from; $d <= $until; $d = SW_DB::add_days( $d, 1 ) ) {
-			if ( $from !== $until && $days && ! in_array( SW_DB::weekday( $d ), $days, true ) ) {
+		for ( $d = $from; $d <= $until; $d = Slotdesk_DB::add_days( $d, 1 ) ) {
+			if ( $from !== $until && $days && ! in_array( Slotdesk_DB::weekday( $d ), $days, true ) ) {
 				continue;
 			}
 			foreach ( $times as $t ) {
 				$start = $d . ' ' . $t . ':00';
-				if ( SW_DB::value( 'SELECT id FROM {sessions} WHERE service_id = %d AND start_at = %s', array( $svc['id'], $start ) ) ) {
+				if ( Slotdesk_DB::value( 'SELECT id FROM {sessions} WHERE service_id = %d AND start_at = %s', array( $svc['id'], $start ) ) ) {
 					continue;
 				}
-				SW_DB::insert(
+				Slotdesk_DB::insert(
 					'sessions',
 					array(
 						'service_id'  => $svc['id'],
-						'staff_id'    => $staff && SW_DB::find( 'staff', $staff ) ? $staff : 0,
+						'staff_id'    => $staff && Slotdesk_DB::find( 'staff', $staff ) ? $staff : 0,
 						'location_id' => (int) $r['locationId'],
 						'start_at'    => $start,
 						'end_at'      => ( new DateTimeImmutable( $start ) )->modify( "+$dur minutes" )->format( 'Y-m-d H:i:s' ),
@@ -414,17 +414,17 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function update_session( $r ) {
-		$row = SW_DB::find( 'sessions', (int) $r['id'] );
+		$row = Slotdesk_DB::find( 'sessions', (int) $r['id'] );
 		if ( ! $row ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		$data = array();
 		if ( isset( $r['capacity'] ) ) {
-			$booked = (int) SW_DB::value( 'SELECT COALESCE(SUM(quantity),0) FROM {bookings} WHERE session_id = %d AND ' . SW_Availability::active_sql(), array( $row['id'] ) );
+			$booked = (int) Slotdesk_DB::value( 'SELECT COALESCE(SUM(quantity),0) FROM {bookings} WHERE session_id = %d AND ' . Slotdesk_Availability::active_sql(), array( $row['id'] ) );
 			$cap    = max( 1, (int) $r['capacity'] );
 			if ( $cap < $booked ) {
 				/* translators: %d: seats booked */
-				return new WP_Error( 'sw_capacity', sprintf( __( '%d seats are already booked.', 'slotwise' ), $booked ), array( 'status' => 400 ) );
+				return new WP_Error( 'sw_capacity', sprintf( __( '%d seats are already booked.', 'slotdesk' ), $booked ), array( 'status' => 400 ) );
 			}
 			$data['capacity'] = $cap;
 		}
@@ -438,10 +438,10 @@ class SW_Rest_Admin {
 			$data['note'] = mb_substr( sanitize_text_field( (string) $r['note'] ), 0, 190 );
 		}
 		if ( $data ) {
-			SW_DB::update( 'sessions', $row['id'], $data );
+			Slotdesk_DB::update( 'sessions', $row['id'], $data );
 		}
-		$svc = SW_Catalog::service( (int) $row['service_id'] );
-		return self::out( SW_Availability::session_left( $svc, (int) $row['id'], true ) );
+		$svc = Slotdesk_Catalog::service( (int) $row['service_id'] );
+		return self::out( Slotdesk_Availability::session_left( $svc, (int) $row['id'], true ) );
 	}
 
 	/**
@@ -451,10 +451,10 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function delete_session( $r ) {
-		if ( (int) SW_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE session_id = %d AND ' . SW_Availability::active_sql(), array( (int) $r['id'] ) ) ) {
-			return new WP_Error( 'sw_has_bookings', __( 'This date has bookings. Cancel it instead, so guests can be told.', 'slotwise' ), array( 'status' => 400 ) );
+		if ( (int) Slotdesk_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE session_id = %d AND ' . Slotdesk_Availability::active_sql(), array( (int) $r['id'] ) ) ) {
+			return new WP_Error( 'sw_has_bookings', __( 'This date has bookings. Cancel it instead, so guests can be told.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
-		return self::out( SW_DB::delete( 'sessions', array( 'id' => (int) $r['id'] ) ) ? array( 'deleted' => true ) : null );
+		return self::out( Slotdesk_DB::delete( 'sessions', array( 'id' => (int) $r['id'] ) ) ? array( 'deleted' => true ) : null );
 	}
 
 	// ---- Staff and time off -------------------------------------------
@@ -465,7 +465,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function staff() {
-		return rest_ensure_response( SW_Catalog::staff() );
+		return rest_ensure_response( Slotdesk_Catalog::staff() );
 	}
 
 	/**
@@ -475,7 +475,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function staff_member( $r ) {
-		return self::out( SW_Catalog::staff_member( (int) $r['id'] ) );
+		return self::out( Slotdesk_Catalog::staff_member( (int) $r['id'] ) );
 	}
 
 	/**
@@ -487,7 +487,7 @@ class SW_Rest_Admin {
 	public static function save_staff( $r ) {
 		$in = $r->get_params();
 		unset( $in['id'] );
-		return self::out( SW_Catalog::save_staff( $in, (int) $r['id'] ), $r['id'] ? 200 : 201 );
+		return self::out( Slotdesk_Catalog::save_staff( $in, (int) $r['id'] ), $r['id'] ? 200 : 201 );
 	}
 
 	/**
@@ -497,7 +497,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function delete_staff( $r ) {
-		return self::out( SW_Catalog::delete_staff( (int) $r['id'] ) );
+		return self::out( Slotdesk_Catalog::delete_staff( (int) $r['id'] ) );
 	}
 
 	/**
@@ -507,7 +507,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function time_off( $r ) {
-		return rest_ensure_response( SW_Schedule::time_off_list( (int) $r['staffId'], (int) $r['serviceId'], SW_DB::add_days( SW_DB::today(), -30 ) ) );
+		return rest_ensure_response( Slotdesk_Schedule::time_off_list( (int) $r['staffId'], (int) $r['serviceId'], Slotdesk_DB::add_days( Slotdesk_DB::today(), -30 ) ) );
 	}
 
 	/**
@@ -517,7 +517,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function add_time_off( $r ) {
-		return self::out( SW_Schedule::add_time_off( $r->get_params() ), 201 );
+		return self::out( Slotdesk_Schedule::add_time_off( $r->get_params() ), 201 );
 	}
 
 	/**
@@ -527,7 +527,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function delete_time_off( $r ) {
-		return self::out( SW_Schedule::delete_time_off( (int) $r['id'] ) ? array( 'deleted' => true ) : null );
+		return self::out( Slotdesk_Schedule::delete_time_off( (int) $r['id'] ) ? array( 'deleted' => true ) : null );
 	}
 
 	// ---- Categories, locations, customers -----------------------------
@@ -539,7 +539,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function terms( $r ) {
-		return rest_ensure_response( SW_Catalog::terms( (string) $r['table'] ) );
+		return rest_ensure_response( Slotdesk_Catalog::terms( (string) $r['table'] ) );
 	}
 
 	/**
@@ -549,7 +549,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_term( $r ) {
-		return self::out( SW_Catalog::save_term( (string) $r['table'], $r->get_params(), (int) $r['id'] ), $r['id'] ? 200 : 201 );
+		return self::out( Slotdesk_Catalog::save_term( (string) $r['table'], $r->get_params(), (int) $r['id'] ), $r['id'] ? 200 : 201 );
 	}
 
 	/**
@@ -559,7 +559,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function delete_term( $r ) {
-		return self::out( SW_Catalog::delete_term( (string) $r['table'], (int) $r['id'] ) ? array( 'deleted' => true ) : null );
+		return self::out( Slotdesk_Catalog::delete_term( (string) $r['table'], (int) $r['id'] ) ? array( 'deleted' => true ) : null );
 	}
 
 	/**
@@ -569,7 +569,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function customers( $r ) {
-		return rest_ensure_response( SW_Bookings::customers( (string) $r['search'], (int) ( $r['limit'] ? $r['limit'] : 50 ) ) );
+		return rest_ensure_response( Slotdesk_Bookings::customers( (string) $r['search'], (int) ( $r['limit'] ? $r['limit'] : 50 ) ) );
 	}
 
 	// ---- Pricing and payments -----------------------------------------
@@ -582,7 +582,7 @@ class SW_Rest_Admin {
 	 */
 	public static function record_payment( $r ) {
 		$method = in_array( $r['method'], array( 'on_site', 'manual' ), true ) ? $r['method'] : 'on_site';
-		$row    = SW_Payments::record( (int) $r['id'], (float) $r['amount'], $method );
+		$row    = Slotdesk_Payments::record( (int) $r['id'], (float) $r['amount'], $method );
 		return self::out( is_wp_error( $row ) ? $row : self::full( $row ) );
 	}
 
@@ -592,7 +592,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function coupons() {
-		return rest_ensure_response( SW_Pricing::coupons() );
+		return rest_ensure_response( Slotdesk_Pricing::coupons() );
 	}
 
 	/**
@@ -602,7 +602,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_coupon( $r ) {
-		return self::out( SW_Pricing::save_coupon( $r->get_params(), (int) $r['id'] ), $r['id'] ? 200 : 201 );
+		return self::out( Slotdesk_Pricing::save_coupon( $r->get_params(), (int) $r['id'] ), $r['id'] ? 200 : 201 );
 	}
 
 	/**
@@ -613,14 +613,14 @@ class SW_Rest_Admin {
 	 */
 	public static function delete_coupon( $r ) {
 		$id = (int) $r['id'];
-		if ( ! SW_DB::find( 'coupons', $id ) ) {
-			return SW_Catalog::not_found();
+		if ( ! Slotdesk_DB::find( 'coupons', $id ) ) {
+			return Slotdesk_Catalog::not_found();
 		}
-		if ( (int) SW_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE coupon_id = %d', array( $id ) ) ) {
-			SW_DB::update( 'coupons', $id, array( 'active' => 0 ) );
+		if ( (int) Slotdesk_DB::value( 'SELECT COUNT(*) FROM {bookings} WHERE coupon_id = %d', array( $id ) ) ) {
+			Slotdesk_DB::update( 'coupons', $id, array( 'active' => 0 ) );
 			return rest_ensure_response( array( 'deleted' => false, 'disabled' => true ) );
 		}
-		SW_DB::delete( 'coupons', array( 'id' => $id ) );
+		Slotdesk_DB::delete( 'coupons', array( 'id' => $id ) );
 		return rest_ensure_response( array( 'deleted' => true, 'disabled' => false ) );
 	}
 
@@ -630,7 +630,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function rules() {
-		return rest_ensure_response( SW_Pricing::rules() );
+		return rest_ensure_response( Slotdesk_Pricing::rules() );
 	}
 
 	/**
@@ -640,7 +640,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_rule( $r ) {
-		return self::out( SW_Pricing::save_rule( $r->get_params(), (int) $r['id'] ), $r['id'] ? 200 : 201 );
+		return self::out( Slotdesk_Pricing::save_rule( $r->get_params(), (int) $r['id'] ), $r['id'] ? 200 : 201 );
 	}
 
 	/**
@@ -650,7 +650,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function delete_rule( $r ) {
-		return self::out( SW_DB::delete( 'price_rules', array( 'id' => (int) $r['id'] ) ) ? array( 'deleted' => true ) : null );
+		return self::out( Slotdesk_DB::delete( 'price_rules', array( 'id' => (int) $r['id'] ) ) ? array( 'deleted' => true ) : null );
 	}
 
 	/**
@@ -660,12 +660,12 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function quote( $r ) {
-		$svc = SW_Catalog::service( (int) $r['serviceId'] );
+		$svc = Slotdesk_Catalog::service( (int) $r['serviceId'] );
 		if ( ! $svc ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
-		$plan = SW_Bookings::resolve( $svc, $r->get_params(), true, (int) $r['ignore'] );
-		return is_wp_error( $plan ) ? $plan : rest_ensure_response( SW_Pricing::quote( $svc, $plan, SW_Bookings::extras_input( $r['extras'] ?? array() ), (string) $r['coupon'] ) );
+		$plan = Slotdesk_Bookings::resolve( $svc, $r->get_params(), true, (int) $r['ignore'] );
+		return is_wp_error( $plan ) ? $plan : rest_ensure_response( Slotdesk_Pricing::quote( $svc, $plan, Slotdesk_Bookings::extras_input( $r['extras'] ?? array() ), (string) $r['coupon'] ) );
 	}
 
 	// ---- Settings ------------------------------------------------------
@@ -678,11 +678,11 @@ class SW_Rest_Admin {
 	public static function settings() {
 		return rest_ensure_response(
 			array(
-				'settings'    => SW_Settings::all(),
-				'bookingPage'    => SW_Frontend::page_url(),
+				'settings'    => Slotdesk_Settings::all(),
+				'bookingPage'    => Slotdesk_Frontend::page_url(),
 				'siteName'       => get_bloginfo( 'name' ),
-				'hasWooCommerce' => SW_Payments::has_woocommerce(),
-				'accountPage'    => SW_Frontend::account_page_url(),
+				'hasWooCommerce' => Slotdesk_Payments::has_woocommerce(),
+				'accountPage'    => Slotdesk_Frontend::account_page_url(),
 			)
 		);
 	}
@@ -694,7 +694,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_settings( $r ) {
-		$saved = SW_Settings::update( $r->get_params() );
+		$saved = Slotdesk_Settings::update( $r->get_params() );
 		return is_wp_error( $saved ) ? $saved : self::settings();
 	}
 
@@ -706,8 +706,8 @@ class SW_Rest_Admin {
 	public static function business_hours() {
 		return rest_ensure_response(
 			array(
-				'week'     => (object) SW_Schedule::week( 'business', 0 ),
-				'closures' => SW_Schedule::time_off_list( 0, 0, SW_DB::add_days( SW_DB::today(), -30 ) ),
+				'week'     => (object) Slotdesk_Schedule::week( 'business', 0 ),
+				'closures' => Slotdesk_Schedule::time_off_list( 0, 0, Slotdesk_DB::add_days( Slotdesk_DB::today(), -30 ) ),
 			)
 		);
 	}
@@ -719,7 +719,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_business_hours( $r ) {
-		$saved = SW_Schedule::save_week( 'business', 0, (array) $r['week'] );
+		$saved = Slotdesk_Schedule::save_week( 'business', 0, (array) $r['week'] );
 		return is_wp_error( $saved ) ? $saved : self::business_hours();
 	}
 
@@ -735,9 +735,9 @@ class SW_Rest_Admin {
 	public static function emails() {
 		return rest_ensure_response(
 			array(
-				'templates'    => array_values( SW_Templates::all() ),
-				'placeholders' => SW_Templates::placeholders(),
-				'sendTo'       => SW_Notify::business_email(),
+				'templates'    => array_values( Slotdesk_Templates::all() ),
+				'placeholders' => Slotdesk_Templates::placeholders(),
+				'sendTo'       => Slotdesk_Notify::business_email(),
 			)
 		);
 	}
@@ -749,7 +749,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_email( $r ) {
-		return self::out( SW_Templates::save( str_replace( '-', ':', (string) $r['key'] ), array_intersect_key( $r->get_params(), array_flip( array( 'subject', 'body', 'enabled' ) ) ) ) );
+		return self::out( Slotdesk_Templates::save( str_replace( '-', ':', (string) $r['key'] ), array_intersect_key( $r->get_params(), array_flip( array( 'subject', 'body', 'enabled' ) ) ) ) );
 	}
 
 	/**
@@ -759,7 +759,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function reset_email( $r ) {
-		return self::out( SW_Templates::reset( str_replace( '-', ':', (string) $r['key'] ) ) );
+		return self::out( Slotdesk_Templates::reset( str_replace( '-', ':', (string) $r['key'] ) ) );
 	}
 
 	/**
@@ -770,40 +770,40 @@ class SW_Rest_Admin {
 	 * @return array|WP_Error [ subject, html ]
 	 */
 	private static function render_email( $r ) {
-		$tpl = SW_Templates::get( str_replace( '-', ':', (string) $r['key'] ) );
+		$tpl = Slotdesk_Templates::get( str_replace( '-', ':', (string) $r['key'] ) );
 		if ( ! $tpl ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
 		$subject = isset( $r['subject'] ) && '' !== trim( (string) $r['subject'] ) ? sanitize_text_field( (string) $r['subject'] ) : $tpl['subject'];
 		$body    = isset( $r['body'] ) && '' !== trim( (string) $r['body'] ) ? sanitize_textarea_field( (string) $r['body'] ) : $tpl['body'];
-		$latest  = SW_DB::rows( "SELECT * FROM {bookings} WHERE customer_id > 0 ORDER BY id DESC LIMIT 1" );
-		$link    = SW_Frontend::page_url();
+		$latest  = Slotdesk_DB::rows( "SELECT * FROM {bookings} WHERE customer_id > 0 ORDER BY id DESC LIMIT 1" );
+		$link    = Slotdesk_Frontend::page_url();
 		if ( $latest ) {
 			$row  = $latest[0];
-			$vars = SW_Notify::vars( SW_Bookings::format( $row ), $row, $tpl['audience'] );
-			$link = 'team' === $tpl['audience'] ? SW_Admin::url( 'bookings/' . $row['id'] ) : SW_Frontend::booking_url( $row );
+			$vars = Slotdesk_Notify::vars( Slotdesk_Bookings::format( $row ), $row, $tpl['audience'] );
+			$link = 'team' === $tpl['audience'] ? Slotdesk_Admin::url( 'bookings/' . $row['id'] ) : Slotdesk_Frontend::booking_url( $row );
 		} else {
 			$vars = array(
 				'first_name'    => 'Ana',
 				'customer_name' => 'Ana Jović',
-				'service'       => __( 'Haircut', 'slotwise' ),
-				'date'          => date_i18n( get_option( 'date_format' ), strtotime( SW_DB::add_days( SW_DB::today(), 3 ) ) ),
+				'service'       => __( 'Haircut', 'slotdesk' ),
+				'date'          => date_i18n( get_option( 'date_format' ), strtotime( Slotdesk_DB::add_days( Slotdesk_DB::today(), 3 ) ) ),
 				'time'          => '10:00',
 				'ref'           => 'SW-ABC234',
-				'business_name' => SW_Notify::business_name(),
+				'business_name' => Slotdesk_Notify::business_name(),
 				'details'       => '',
 			);
 			$vars['when'] = $vars['date'] . ', 10:00–11:00';
 		}
 		$vars += array(
 			'old_when'     => $vars['when'] ?? '',
-			'account_link' => SW_Frontend::account_page_url(),
+			'account_link' => Slotdesk_Frontend::account_page_url(),
 		);
 		if ( '' === ( $vars['reason_line'] ?? '' ) ) {
-			$vars['reason_line'] = __( 'Reason:', 'slotwise' ) . ' ' . __( 'Something came up at work.', 'slotwise' );
+			$vars['reason_line'] = __( 'Reason:', 'slotdesk' ) . ' ' . __( 'Something came up at work.', 'slotdesk' );
 		}
-		list( $subject, $html ) = SW_Templates::render( $subject, $body, $vars );
-		return array( $subject, SW_Notify::wrap( $html, $link, $tpl['button'] ) );
+		list( $subject, $html ) = Slotdesk_Templates::render( $subject, $body, $vars );
+		return array( $subject, Slotdesk_Notify::wrap( $html, $link, $tpl['button'] ) );
 	}
 
 	/**
@@ -833,11 +833,11 @@ class SW_Rest_Admin {
 		if ( is_wp_error( $out ) ) {
 			return $out;
 		}
-		$to   = SW_Notify::business_email();
-		$sent = (bool) wp_mail( $to, '[' . __( 'Test', 'slotwise' ) . '] ' . $out[0], $out[1], array( 'Content-Type: text/html; charset=UTF-8' ) );
+		$to   = Slotdesk_Notify::business_email();
+		$sent = (bool) wp_mail( $to, '[' . __( 'Test', 'slotdesk' ) . '] ' . $out[0], $out[1], array( 'Content-Type: text/html; charset=UTF-8' ) );
 		return $sent
 			? rest_ensure_response( array( 'sent' => true, 'to' => $to ) )
-			: new WP_Error( 'sw_mail', __( 'WordPress could not send the email. Check your site’s email settings or an SMTP plugin.', 'slotwise' ), array( 'status' => 500 ) );
+			: new WP_Error( 'sw_mail', __( 'WordPress could not send the email. Check your site’s email settings or an SMTP plugin.', 'slotdesk' ), array( 'status' => 500 ) );
 	}
 
 	/**
@@ -847,7 +847,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function messages( $r ) {
-		return rest_ensure_response( SW_Notify::history( (int) $r['booking'], 200 ) );
+		return rest_ensure_response( Slotdesk_Notify::history( (int) $r['booking'], 200 ) );
 	}
 
 	// ------------------------------------------------------------------
@@ -862,7 +862,7 @@ class SW_Rest_Admin {
 	 */
 	public static function waitlist( $r ) {
 		return rest_ensure_response(
-			SW_Waitlist::query(
+			Slotdesk_Waitlist::query(
 				array(
 					'status'  => (string) ( $r['status'] ?? 'open' ),
 					'service' => (int) $r['service'],
@@ -878,7 +878,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function remove_waitlist( $r ) {
-		return self::out( SW_Waitlist::remove( (int) $r['id'] ) );
+		return self::out( Slotdesk_Waitlist::remove( (int) $r['id'] ) );
 	}
 
 	/**
@@ -888,8 +888,8 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function notify_waitlist( $r ) {
-		$row = SW_DB::find( 'waitlist', (int) $r['id'] );
-		return self::out( $row ? SW_Waitlist::format( SW_Waitlist::notify( $row ) ) : null );
+		$row = Slotdesk_DB::find( 'waitlist', (int) $r['id'] );
+		return self::out( $row ? Slotdesk_Waitlist::format( Slotdesk_Waitlist::notify( $row ) ) : null );
 	}
 
 	// ------------------------------------------------------------------
@@ -904,11 +904,11 @@ class SW_Rest_Admin {
 	public static function integrations() {
 		return rest_ensure_response(
 			array(
-				'feeds'    => SW_Feeds::all(),
-				'webhooks' => SW_Webhooks::all(),
-				'events'   => SW_Webhooks::events(),
-				'log'      => array_slice( SW_Webhooks::log(), 0, 20 ),
-				'google'   => SW_Google::status(),
+				'feeds'    => Slotdesk_Feeds::all(),
+				'webhooks' => Slotdesk_Webhooks::all(),
+				'events'   => Slotdesk_Webhooks::events(),
+				'log'      => array_slice( Slotdesk_Webhooks::log(), 0, 20 ),
+				'google'   => Slotdesk_Google::status(),
 			)
 		);
 	}
@@ -921,11 +921,11 @@ class SW_Rest_Admin {
 	 */
 	public static function reset_feed( $r ) {
 		$scope = (string) $r['scope'];
-		if ( ! in_array( $scope, array_column( SW_Feeds::all(), 'scope' ), true ) ) {
-			return SW_Catalog::not_found();
+		if ( ! in_array( $scope, array_column( Slotdesk_Feeds::all(), 'scope' ), true ) ) {
+			return Slotdesk_Catalog::not_found();
 		}
-		SW_Feeds::reset( $scope );
-		return rest_ensure_response( SW_Feeds::all() );
+		Slotdesk_Feeds::reset( $scope );
+		return rest_ensure_response( Slotdesk_Feeds::all() );
 	}
 
 	/**
@@ -935,7 +935,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_webhooks( $r ) {
-		return self::out( SW_Webhooks::save( (array) $r['webhooks'] ) );
+		return self::out( Slotdesk_Webhooks::save( (array) $r['webhooks'] ) );
 	}
 
 	/**
@@ -945,7 +945,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function test_webhook( $r ) {
-		return self::out( SW_Webhooks::test( (string) $r['id'] ) );
+		return self::out( Slotdesk_Webhooks::test( (string) $r['id'] ) );
 	}
 
 	/**
@@ -955,7 +955,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function save_google( $r ) {
-		return self::out( SW_Google::save_client( $r->get_params() ) );
+		return self::out( Slotdesk_Google::save_client( $r->get_params() ) );
 	}
 
 	/**
@@ -965,9 +965,9 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function update_google( $r ) {
-		$out = SW_Google::update( str_replace( '-', ':', (string) $r['key'] ), $r->get_params() );
+		$out = Slotdesk_Google::update( str_replace( '-', ':', (string) $r['key'] ), $r->get_params() );
 		if ( ! is_wp_error( $out ) ) {
-			SW_Google::backfill( str_replace( '-', ':', (string) $r['key'] ) );
+			Slotdesk_Google::backfill( str_replace( '-', ':', (string) $r['key'] ) );
 		}
 		return self::out( $out );
 	}
@@ -979,7 +979,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function disconnect_google( $r ) {
-		return rest_ensure_response( SW_Google::disconnect( str_replace( '-', ':', (string) $r['key'] ) ) );
+		return rest_ensure_response( Slotdesk_Google::disconnect( str_replace( '-', ':', (string) $r['key'] ) ) );
 	}
 
 	/**
@@ -989,7 +989,7 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public static function google_calendars( $r ) {
-		return self::out( SW_Google::calendars( str_replace( '-', ':', (string) $r['key'] ) ) );
+		return self::out( Slotdesk_Google::calendars( str_replace( '-', ':', (string) $r['key'] ) ) );
 	}
 
 	/**
@@ -999,13 +999,13 @@ class SW_Rest_Admin {
 	 * @return WP_REST_Response
 	 */
 	public static function sync_google() {
-		$read   = SW_Google::refresh_busy();
-		$pushed = SW_Google::backfill();
+		$read   = Slotdesk_Google::refresh_busy();
+		$pushed = Slotdesk_Google::backfill();
 		return rest_ensure_response(
 			array(
 				'calendars' => $read,
 				'pushed'    => $pushed,
-				'google'    => SW_Google::status(),
+				'google'    => Slotdesk_Google::status(),
 			)
 		);
 	}
@@ -1018,10 +1018,10 @@ class SW_Rest_Admin {
 	 */
 	public static function export( $r ) {
 		$what = (string) $r['what'];
-		$csv  = 'customers' === $what ? SW_Feeds::customers_csv() : SW_Feeds::bookings_csv( $r->get_params() );
+		$csv  = 'customers' === $what ? Slotdesk_Feeds::customers_csv() : Slotdesk_Feeds::bookings_csv( $r->get_params() );
 		return rest_ensure_response(
 			array(
-				'filename' => 'slotwise-' . $what . '-' . SW_DB::today() . '.csv',
+				'filename' => 'slotdesk-' . $what . '-' . Slotdesk_DB::today() . '.csv',
 				'csv'      => $csv,
 			)
 		);

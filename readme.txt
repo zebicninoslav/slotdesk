@@ -1,4 +1,4 @@
-=== Slotwise – Booking for Appointments, Events and Rentals ===
+=== Slotdesk – Booking for Appointments, Events and Rentals ===
 Contributors: zebicninoslav
 Tags: booking, appointments, scheduling, reservations, calendar
 Requires at least: 6.4
@@ -12,7 +12,7 @@ One booking system for appointments with staff, events with seats and rentals by
 
 == Description ==
 
-Most booking plugins do one thing well and sell the rest as add-ons. **Slotwise puts three kinds of booking in one plugin**, so a hairdresser, a tour guide and a cabin owner can all use it, and so can one business that does all three.
+Most booking plugins do one thing well and sell the rest as add-ons. **Slotdesk puts three kinds of booking in one plugin**, so a hairdresser, a tour guide and a cabin owner can all use it, and so can one business that does all three.
 
 * **Appointments with staff.** Haircuts, massages, consultations, lessons and group classes with several places per time slot.
 * **Events with seats.** Tours, workshops and classes on set dates, each with its own number of seats.
@@ -45,43 +45,43 @@ Most booking plugins do one thing well and sell the rest as add-ons. **Slotwise 
 * Capability checks on every admin route and nonces on the Google connection.
 * Every database query is prepared. Customer text is escaped on output.
 * Public booking routes use a private reference and key for existing bookings, a hidden spam field and a limit of attempts per visitor.
-* Works with the block editor (Slotwise block) and with the `[slotwise]` and `[slotwise_account]` shortcodes.
+* Works with the block editor (Slotdesk block) and with the `[slotdesk]` and `[slotdesk_account]` shortcodes.
 * Uses WordPress' own React (`wp-element`). No tracking and no front-end ads.
 * Fully translatable.
 
 = External services =
 
-Slotwise makes no external requests by default. Two features, both off until you set them up, connect to other services:
+Slotdesk makes no external requests by default. Two features, both off until you set them up, connect to other services:
 
-**Google Calendar (optional).** If you connect a calendar in Slotwise → Settings → Integrations, the plugin talks to Google using the Google Cloud OAuth client that you create and enter yourself. It sends your bookings (service name, time, customer name and email, and the booking reference) to the calendar you choose, and reads the busy times of that calendar. Nothing goes to the plugin author. Disconnecting revokes the access.
+**Google Calendar (optional).** If you connect a calendar in Slotdesk → Settings → Integrations, the plugin talks to Google using the Google Cloud OAuth client that you create and enter yourself. It sends your bookings (service name, time, customer name and email, and the booking reference) to the calendar you choose, and reads the busy times of that calendar. Nothing goes to the plugin author. Disconnecting revokes the access.
 Services: Google OAuth and Google Calendar API (`accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com`).
 Terms: https://policies.google.com/terms
 Privacy: https://policies.google.com/privacy
 
-**Webhooks (optional).** If you add a webhook in Slotwise → Settings → Integrations, booking details (reference, service, time, customer name, email and phone, price and status) are sent to the web address you enter, each time the events you chose happen. You choose the receiver, for example Zapier, Make or your own server. Each request is signed with a secret that only you and the receiver know.
+**Webhooks (optional).** If you add a webhook in Slotdesk → Settings → Integrations, booking details (reference, service, time, customer name, email and phone, price and status) are sent to the web address you enter, each time the events you chose happen. You choose the receiver, for example Zapier, Make or your own server. Each request is signed with a secret that only you and the receiver know.
 
 **WooCommerce (optional).** If WooCommerce is active and you turn on online payment for a service, bookings become WooCommerce orders and payment is handled by the gateways of your shop.
 
 = Privacy =
 
-Slotwise stores the details customers enter when they book (name, email, phone and your own form answers) in your own WordPress database, and sends them by email as set up in the plugin. It sets no cookies. In the visitor's browser it can remember the name, email and phone they last used, and the private "My bookings" link, in local storage so the form is filled in next time; this stays in the browser and is not sent anywhere. Uninstalling the plugin removes its tables and settings, unless you define `SLOTWISE_KEEP_DATA`.
+Slotdesk stores the details customers enter when they book (name, email, phone and your own form answers) in your own WordPress database, and sends them by email as set up in the plugin. It sets no cookies. In the visitor's browser it can remember the name, email and phone they last used, and the private "My bookings" link, in local storage so the form is filled in next time; this stays in the browser and is not sent anywhere. Uninstalling the plugin removes its tables and settings, unless you define `SLOTDESK_KEEP_DATA`.
 
 = Source code =
 
-The readable source of the booking widget and the admin app is in the `src` folder, and `build` contains the compiled files. The development repository, with build instructions and tests, is on GitHub: https://github.com/zebicninoslav/slotwise
+The readable source of the booking widget and the admin app is in the `src` folder, and `build` contains the compiled files. The development repository, with build instructions and tests, is on GitHub: https://github.com/zebicninoslav/slotdesk
 
 == Installation ==
 
-1. Install Slotwise from **Plugins → Add New** (search for "Slotwise") and activate it.
-2. A **Book online** page (shortcode `[slotwise]`) and a **My bookings** page (`[slotwise_account]`) are created for you.
-3. Open **Slotwise** in the admin menu, add your services and staff, and check your business hours.
+1. Install Slotdesk from **Plugins → Add New** (search for "Slotdesk") and activate it.
+2. A **Book online** page (shortcode `[slotdesk]`) and a **My bookings** page (`[slotdesk_account]`) are created for you.
+3. Open **Slotdesk** in the admin menu, add your services and staff, and check your business hours.
 4. Optional: for online payment, install WooCommerce and choose the payment option in each service.
 
 == Frequently Asked Questions ==
 
 = How do I put the booking form on a page? =
 
-Use the **Slotwise** block, or add `[slotwise]` to any page. Slotwise creates a "Book online" page when you activate it.
+Use the **Slotdesk** block, or add `[slotdesk]` to any page. Slotdesk creates a "Book online" page when you activate it.
 
 = Can I use it for more than one kind of business? =
 
@@ -101,7 +101,7 @@ No. They get a private link in every email to view, change or cancel their booki
 
 = Does Google Calendar sync need my Google account? =
 
-It needs your own Google Cloud OAuth client. The Integrations screen walks you through it and gives you the redirect address to copy. Slotwise never uses keys of the plugin author.
+It needs your own Google Cloud OAuth client. The Integrations screen walks you through it and gives you the redirect address to copy. Slotdesk never uses keys of the plugin author.
 
 = Does it send emails? =
 
@@ -109,7 +109,7 @@ Yes: confirmations, approvals, changes, cancellations, reminders and thank-you e
 
 = What happens to my data if I delete the plugin? =
 
-The tables and settings are removed. To keep them, add `define( 'SLOTWISE_KEEP_DATA', true );` to `wp-config.php` before deleting.
+The tables and settings are removed. To keep them, add `define( 'SLOTDESK_KEEP_DATA', true );` to `wp-config.php` before deleting.
 
 = Can I translate it? =
 

@@ -3,7 +3,7 @@
  * Webhooks: booking events sent as signed JSON to Zapier, Make, n8n or
  * your own server. Deliveries run in the background and are retried.
  *
- * @package Slotwise
+ * @package Slotdesk
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,10 +11,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Webhooks.
  */
-class SW_Webhooks {
+class Slotdesk_Webhooks {
 
-	const OPTION = 'slotwise_webhooks';
-	const LOG    = 'slotwise_webhook_log';
+	const OPTION = 'slotdesk_webhooks';
+	const LOG    = 'slotdesk_webhook_log';
 
 	/**
 	 * Retry delays in seconds after a failed delivery.
@@ -28,12 +28,12 @@ class SW_Webhooks {
 	 */
 	public static function events() {
 		return array(
-			'booking.created'   => __( 'New booking', 'slotwise' ),
-			'booking.confirmed' => __( 'Booking confirmed', 'slotwise' ),
-			'booking.cancelled' => __( 'Booking cancelled or declined', 'slotwise' ),
-			'booking.moved'     => __( 'Booking moved to another time', 'slotwise' ),
-			'booking.paid'      => __( 'Payment received', 'slotwise' ),
-			'waitlist.joined'   => __( 'Someone joined a waiting list', 'slotwise' ),
+			'booking.created'   => __( 'New booking', 'slotdesk' ),
+			'booking.confirmed' => __( 'Booking confirmed', 'slotdesk' ),
+			'booking.cancelled' => __( 'Booking cancelled or declined', 'slotdesk' ),
+			'booking.moved'     => __( 'Booking moved to another time', 'slotdesk' ),
+			'booking.paid'      => __( 'Payment received', 'slotdesk' ),
+			'waitlist.joined'   => __( 'Someone joined a waiting list', 'slotdesk' ),
 		);
 	}
 
@@ -41,24 +41,24 @@ class SW_Webhooks {
 	 * Hooks.
 	 */
 	public static function init() {
-		add_action( 'slotwise_booking_created', fn( $row ) => self::booking( 'booking.created', $row ), 30 );
+		add_action( 'slotdesk_booking_created', fn( $row ) => self::booking( 'booking.created', $row ), 30 );
 		add_action(
-			'slotwise_booking_status',
+			'slotdesk_booking_status',
 			function ( $row, $old ) {
 				if ( 'approved' === $row['status'] && 'approved' !== $old ) {
 					self::booking( 'booking.confirmed', $row );
-				} elseif ( in_array( $row['status'], array( 'cancelled', 'rejected' ), true ) && in_array( $old, SW_Bookings::ACTIVE, true ) ) {
+				} elseif ( in_array( $row['status'], array( 'cancelled', 'rejected' ), true ) && in_array( $old, Slotdesk_Bookings::ACTIVE, true ) ) {
 					self::booking( 'booking.cancelled', $row );
 				}
 			},
 			30,
 			2
 		);
-		add_action( 'slotwise_booking_moved', fn( $row ) => self::booking( 'booking.moved', $row ), 30 );
-		add_action( 'slotwise_booking_rescheduled', fn( $row ) => self::booking( 'booking.moved', $row ), 30 );
-		add_action( 'slotwise_booking_paid', fn( $row ) => self::booking( 'booking.paid', $row ), 30 );
-		add_action( 'slotwise_waitlist_joined', fn( $row ) => self::dispatch( 'waitlist.joined', array( 'waitlist' => SW_Waitlist::format( $row ) ) ), 30 );
-		add_action( 'slotwise_webhook_send', array( __CLASS__, 'deliver' ), 10, 4 );
+		add_action( 'slotdesk_booking_moved', fn( $row ) => self::booking( 'booking.moved', $row ), 30 );
+		add_action( 'slotdesk_booking_rescheduled', fn( $row ) => self::booking( 'booking.moved', $row ), 30 );
+		add_action( 'slotdesk_booking_paid', fn( $row ) => self::booking( 'booking.paid', $row ), 30 );
+		add_action( 'slotdesk_waitlist_joined', fn( $row ) => self::dispatch( 'waitlist.joined', array( 'waitlist' => Slotdesk_Waitlist::format( $row ) ) ), 30 );
+		add_action( 'slotdesk_webhook_send', array( __CLASS__, 'deliver' ), 10, 4 );
 	}
 
 	/**
@@ -84,11 +84,11 @@ class SW_Webhooks {
 		foreach ( array_values( $in ) as $i => $h ) {
 			$url = esc_url_raw( trim( (string) ( $h['url'] ?? '' ) ) );
 			if ( ! preg_match( '~^https?://[^/\s]+~i', $url ) ) {
-				return new WP_Error( 'sw_url', __( 'Each webhook needs a full address starting with https://', 'slotwise' ), array( 'status' => 400, 'field' => 'url', 'index' => $i ) );
+				return new WP_Error( 'sw_url', __( 'Each webhook needs a full address starting with https://', 'slotdesk' ), array( 'status' => 400, 'field' => 'url', 'index' => $i ) );
 			}
 			$events = array_values( array_intersect( $keys, (array) ( $h['events'] ?? array() ) ) );
 			if ( ! $events ) {
-				return new WP_Error( 'sw_events', __( 'Choose at least one event for each webhook.', 'slotwise' ), array( 'status' => 400, 'field' => 'events', 'index' => $i ) );
+				return new WP_Error( 'sw_events', __( 'Choose at least one event for each webhook.', 'slotdesk' ), array( 'status' => 400, 'field' => 'events', 'index' => $i ) );
 			}
 			$id    = isset( $h['id'], $old[ $h['id'] ] ) ? $h['id'] : 'wh_' . strtolower( wp_generate_password( 10, false ) );
 			$prev  = $old[ $id ] ?? array();
@@ -116,7 +116,7 @@ class SW_Webhooks {
 		if ( ! self::all() ) {
 			return;
 		}
-		self::dispatch( $event, array( 'booking' => SW_Bookings::format( SW_DB::find( 'bookings', $row['id'] ) ?? $row ) ) );
+		self::dispatch( $event, array( 'booking' => Slotdesk_Bookings::format( Slotdesk_DB::find( 'bookings', $row['id'] ) ?? $row ) ) );
 	}
 
 	/**
@@ -135,7 +135,7 @@ class SW_Webhooks {
 		$n       = 0;
 		foreach ( self::all() as $h ) {
 			if ( $h['active'] && in_array( $event, $h['events'], true ) ) {
-				wp_schedule_single_event( time(), 'slotwise_webhook_send', array( $h['id'], $event, $payload, 1 ) );
+				wp_schedule_single_event( time(), 'slotdesk_webhook_send', array( $h['id'], $event, $payload, 1 ) );
 				++$n;
 			}
 		}
@@ -164,10 +164,10 @@ class SW_Webhooks {
 				'redirection' => 2,
 				'headers'     => array(
 					'Content-Type'        => 'application/json',
-					'User-Agent'          => 'Slotwise/' . SLOTWISE_VERSION,
-					'X-Slotwise-Event'    => $event,
-					'X-Slotwise-Delivery' => $id . '-' . substr( md5( $body ), 0, 12 ),
-					'X-Slotwise-Signature' => 'sha256=' . hash_hmac( 'sha256', $body, $hook['secret'] ),
+					'User-Agent'          => 'Slotdesk/' . SLOTDESK_VERSION,
+					'X-Slotdesk-Event'    => $event,
+					'X-Slotdesk-Delivery' => $id . '-' . substr( md5( $body ), 0, 12 ),
+					'X-Slotdesk-Signature' => 'sha256=' . hash_hmac( 'sha256', $body, $hook['secret'] ),
 				),
 				'body'        => $body,
 			)
@@ -176,7 +176,7 @@ class SW_Webhooks {
 		$ok     = $status >= 200 && $status < 300;
 		$error  = is_wp_error( $res ) ? $res->get_error_message() : ( $ok ? '' : 'HTTP ' . $status );
 		if ( ! $ok && 'ping' !== $event && $attempt <= count( self::RETRY ) ) {
-			wp_schedule_single_event( time() + self::RETRY[ $attempt - 1 ], 'slotwise_webhook_send', array( $id, $event, $payload, $attempt + 1 ) );
+			wp_schedule_single_event( time() + self::RETRY[ $attempt - 1 ], 'slotdesk_webhook_send', array( $id, $event, $payload, $attempt + 1 ) );
 		}
 		self::record( $id, $event, $status, $ok, $error, $attempt );
 		return array(
@@ -195,9 +195,9 @@ class SW_Webhooks {
 	public static function test( $id ) {
 		$hook = array_column( self::all(), null, 'id' )[ $id ] ?? null;
 		if ( ! $hook ) {
-			return SW_Catalog::not_found();
+			return Slotdesk_Catalog::not_found();
 		}
-		$latest = SW_DB::rows( 'SELECT * FROM {bookings} ORDER BY id DESC LIMIT 1' );
+		$latest = Slotdesk_DB::rows( 'SELECT * FROM {bookings} ORDER BY id DESC LIMIT 1' );
 		return self::deliver(
 			$id,
 			'ping',
@@ -206,7 +206,7 @@ class SW_Webhooks {
 				'sentAt'  => gmdate( 'c' ),
 				'site'    => home_url( '/' ),
 				'test'    => true,
-				'booking' => $latest ? SW_Bookings::format( $latest[0] ) : null,
+				'booking' => $latest ? Slotdesk_Bookings::format( $latest[0] ) : null,
 			)
 		);
 	}
@@ -226,7 +226,7 @@ class SW_Webhooks {
 		foreach ( $list as &$h ) {
 			if ( $h['id'] === $id ) {
 				$h['lastStatus'] = $ok ? 'ok' : ( $error ? $error : 'failed' );
-				$h['lastAt']     = SW_DB::now();
+				$h['lastAt']     = Slotdesk_DB::now();
 			}
 		}
 		unset( $h );
@@ -242,7 +242,7 @@ class SW_Webhooks {
 				'ok'      => $ok,
 				'error'   => $error,
 				'attempt' => $attempt,
-				'at'      => SW_DB::now(),
+				'at'      => Slotdesk_DB::now(),
 			)
 		);
 		update_option( self::LOG, array_slice( $log, 0, 50 ), false );
