@@ -126,6 +126,9 @@ $GLOBALS['sw_http'] = function ( $method, $url, $args ) use ( $jwt ) {
 		}
 		return $GLOBALS['g_revoked'] ? array( 400, '{"error":"invalid_grant"}' ) : array( 200, json_encode( array( 'access_token' => 'AT2', 'expires_in' => 3600 ) ) );
 	}
+	if ( 'https://openidconnect.googleapis.com/v1/userinfo' === $url ) {
+		return array( 200, json_encode( array( 'email' => 'ana.salon@gmail.com' ) ) );
+	}
 	if ( false !== strpos( $url, '/revoke' ) ) {
 		return array( 200, '' );
 	}

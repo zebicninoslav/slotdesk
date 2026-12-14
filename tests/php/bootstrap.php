@@ -123,6 +123,7 @@ function sw_http( $method, $url, $args ) {
 	$r = isset( $GLOBALS['sw_http'] ) ? call_user_func( $GLOBALS['sw_http'], $method, $url, $args ) : array( 200, '{}' );
 	return $r instanceof WP_Error ? $r : array( 'response' => array( 'code' => $r[0] ), 'body' => $r[1] );
 }
+function wp_remote_get( $url, $args = array() ) { return sw_http( 'GET', $url, $args ); }
 function wp_remote_post( $url, $args = array() ) { return sw_http( 'POST', $url, $args ); }
 function wp_safe_remote_post( $url, $args = array() ) { return sw_http( 'POST', $url, $args ); }
 function wp_remote_request( $url, $args = array() ) { return sw_http( $args['method'] ?? 'GET', $url, $args ); }

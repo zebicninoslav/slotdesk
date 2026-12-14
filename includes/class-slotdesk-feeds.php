@@ -189,7 +189,7 @@ class Slotdesk_Feeds {
 	 * @return string
 	 */
 	private static function text( $s ) {
-		return str_replace( array( '\\', ';', ',', "\r\n", "\n" ), array( '\\\\', '\;', '\,', '\n', '\n' ), (string) $s );
+		return str_replace( array( '\\', ';', ',', "\r\n", "\n", "\r" ), array( '\\\\', '\;', '\,', '\n', '\n', '\n' ), (string) $s );
 	}
 
 	/**

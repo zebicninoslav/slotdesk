@@ -36,6 +36,7 @@ class Slotdesk_Frontend {
 						'category' => array( 'type' => 'number', 'default' => 0 ),
 						'staff'    => array( 'type' => 'number', 'default' => 0 ),
 					),
+					'supports'        => array( 'autoRegister' => true ),
 					'render_callback' => array( __CLASS__, 'shortcode' ),
 				)
 			);

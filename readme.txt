@@ -54,7 +54,7 @@ Most booking plugins do one thing well and sell the rest as add-ons. **Slotdesk 
 Slotdesk makes no external requests by default. Two features, both off until you set them up, connect to other services:
 
 **Google Calendar (optional).** If you connect a calendar in Slotdesk → Settings → Integrations, the plugin talks to Google using the Google Cloud OAuth client that you create and enter yourself. It sends your bookings (service name, time, customer name and email, and the booking reference) to the calendar you choose, and reads the busy times of that calendar. Nothing goes to the plugin author. Disconnecting revokes the access.
-Services: Google OAuth and Google Calendar API (`accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com`).
+Services: Google OAuth and Google Calendar API (`accounts.google.com`, `oauth2.googleapis.com`, `openidconnect.googleapis.com`, `www.googleapis.com`).
 Terms: https://policies.google.com/terms
 Privacy: https://policies.google.com/privacy
 

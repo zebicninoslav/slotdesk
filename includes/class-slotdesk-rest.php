@@ -140,7 +140,7 @@ class Slotdesk_Rest {
 	 */
 	private static function throttle( $bucket, $max = 10 ) {
 		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$key = 'sw_rl_' . $bucket . '_' . md5( $ip );
+		$key = 'slotdesk_rl_' . $bucket . '_' . md5( $ip );
 		$n   = (int) get_transient( $key );
 		if ( $n >= (int) apply_filters( 'slotdesk_rate_limit', $max, $bucket ) ) {
 			return new WP_Error( 'sw_slow', __( 'Too many attempts. Please wait a few minutes and try again.', 'slotdesk' ), array( 'status' => 429 ) );

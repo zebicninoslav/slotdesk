@@ -213,9 +213,16 @@ class Slotdesk_Google {
 			return new WP_Error( 'sw_google_refresh', __( 'Google did not give long-term access. Remove Slotdesk from your Google account’s third-party access and connect again.', 'slotdesk' ), array( 'status' => 400 ) );
 		}
 		$email = '';
-		if ( ! empty( $res['id_token'] ) ) {
-			$claims = json_decode( base64_decode( strtr( explode( '.', $res['id_token'] )[1] ?? '', '-_', '+/' ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
-			$email  = is_array( $claims ) ? (string) ( $claims['email'] ?? '' ) : '';
+		$info  = wp_remote_get(
+			'https://openidconnect.googleapis.com/v1/userinfo',
+			array(
+				'timeout' => 8,
+				'headers' => array( 'Authorization' => 'Bearer ' . $res['access_token'] ),
+			)
+		);
+		if ( ! is_wp_error( $info ) && 200 === (int) wp_remote_retrieve_response_code( $info ) ) {
+			$claims = json_decode( (string) wp_remote_retrieve_body( $info ), true );
+			$email  = is_array( $claims ) ? sanitize_email( (string) ( $claims['email'] ?? '' ) ) : '';
 		}
 		$d                       = self::data();
 		$d['connections'][ $key ] = array(

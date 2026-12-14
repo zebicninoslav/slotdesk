@@ -133,7 +133,7 @@ class Slotdesk_Account {
 		if ( ! is_email( $email ) ) {
 			return new WP_Error( 'sw_email', __( 'Please enter a valid email address.', 'slotdesk' ), array( 'status' => 400, 'field' => 'email' ) );
 		}
-		$key = 'sw_link_' . md5( strtolower( $email ) );
+		$key = 'slotdesk_link_' . md5( strtolower( $email ) );
 		if ( get_transient( $key ) ) {
 			return true; // One email per address every few minutes.
 		}
